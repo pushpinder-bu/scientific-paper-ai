@@ -10,7 +10,7 @@ The project is being developed incrementally, starting with a simple single-pape
 
 ## Project Status
 
-🚧 **Active development — Phase 1**
+**Active development — Phase 1**
 
 Current version: `v0.1.0`
 
