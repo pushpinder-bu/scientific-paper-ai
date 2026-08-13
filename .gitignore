@@ -1,4 +1,9 @@
 .env
+outputs/
+__pycache__/
+*.pyc
+
+.env
 data/
 __pycache__/
 *.pyc
@@ -13,7 +18,8 @@ __pycache__/
 .env
 
 # Local research data
-data/
+data/*.pdf
+data/.gitkeep
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
