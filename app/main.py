@@ -1,278 +1,818 @@
-import sys
-import os
+# app/main.py
 
-try:
-    from dotenv import load_dotenv
-except ModuleNotFoundError:
-    def load_dotenv():
-        return False
+import os
+import sys
+import argparse
+from pathlib import Path
+
+
+# ============================================================
+# PROJECT IMPORTS
+# ============================================================
+
+from .pdf_parser import (
+    extract_text_from_pdf,
+)
+
+from .summarizer import (
+    summarize_paper,
+)
 
 from .figure_extractor import (
     analyze_pdf_layout,
-    extract_pages_from_pdf
 )
 
-from .document import (
-    document_stats
-)
 
-load_dotenv()
+# ============================================================
+# PAPER / OUTPUT HELPERS
+# ============================================================
+
+def get_paper_id(
+    pdf_path
+):
+    """
+    Create a stable paper identifier from the PDF filename.
+
+    Example
+    -------
+    data/s41467-023-39099-9.pdf
+
+    becomes
+
+    s41467-023-39099-9
+    """
+
+    return Path(
+        pdf_path
+    ).stem
 
 
-def main():
+def create_output_directories(
+    pdf_path,
+    base_output_dir="outputs",
+):
+    """
+    Create paper-specific output directories.
 
-    if len(sys.argv) != 2:
+    Returns
+    -------
+    dict
+        Paths used by the rest of the pipeline.
+    """
 
-        print(
-            "\nUsage:"
+    paper_id = get_paper_id(
+        pdf_path
+    )
+
+    paper_dir = os.path.join(
+        base_output_dir,
+        paper_id,
+    )
+
+    summary_dir = os.path.join(
+        paper_dir,
+        "summary",
+    )
+
+    layout_dir = os.path.join(
+        paper_dir,
+        "layout_debug",
+    )
+
+    figures_dir = os.path.join(
+        paper_dir,
+        "figures",
+    )
+
+    figure_analysis_dir = os.path.join(
+        paper_dir,
+        "figure_analysis",
+    )
+
+    for directory in [
+        paper_dir,
+        summary_dir,
+        layout_dir,
+        figures_dir,
+        figure_analysis_dir,
+    ]:
+
+        os.makedirs(
+            directory,
+            exist_ok=True,
         )
 
-        print(
-            "python -m app.main "
-            "path/to/paper.pdf"
+    return {
+
+        "paper_id": (
+            paper_id
+        ),
+
+        "paper_dir": (
+            paper_dir
+        ),
+
+        "summary_dir": (
+            summary_dir
+        ),
+
+        "layout_dir": (
+            layout_dir
+        ),
+
+        "figures_dir": (
+            figures_dir
+        ),
+
+        "figure_analysis_dir": (
+            figure_analysis_dir
+        ),
+    }
+
+
+# ============================================================
+# TEXT DIAGNOSTICS
+# ============================================================
+
+def estimate_tokens(
+    text
+):
+    """
+    Rough diagnostic token estimate.
+
+    This is NOT used for API billing.
+    It is only a quick approximation.
+    """
+
+    if not text:
+
+        return 0
+
+    return int(
+        len(text)
+        /
+        4
+    )
+
+
+def print_text_diagnostics(
+    text
+):
+    """
+    Print basic information about extracted PDF text.
+    """
+
+    characters = len(
+        text
+    )
+
+    words = len(
+        text.split()
+    )
+
+    estimated_tokens = (
+        estimate_tokens(
+            text
+        )
+    )
+
+    print(
+        f"\nCharacters: "
+        f"{characters:,}"
+    )
+
+    print(
+        f"Words: "
+        f"{words:,}"
+    )
+
+    print(
+        f"Estimated tokens: "
+        f"~{estimated_tokens:,}"
+    )
+
+
+# ============================================================
+# SAVE SUMMARY
+# ============================================================
+
+def save_summary(
+    summary,
+    output_dir,
+):
+    """
+    Save generated paper summary as Markdown.
+    """
+
+    os.makedirs(
+        output_dir,
+        exist_ok=True,
+    )
+
+    output_path = os.path.join(
+        output_dir,
+        "paper_summary.md",
+    )
+
+    with open(
+        output_path,
+        "w",
+        encoding="utf-8",
+    ) as f:
+
+        f.write(
+            summary.strip()
         )
 
-        sys.exit(1)
+        f.write(
+            "\n"
+        )
 
-    pdf_path = sys.argv[1]
+    return output_path
+
+
+# ============================================================
+# SAVE EXTRACTED TEXT
+# ============================================================
+
+def save_extracted_text(
+    text,
+    output_dir,
+):
+    """
+    Save raw PDF text.
+
+    This is useful later for:
+        evidence synthesis
+        debugging
+        RAG
+        searching the paper
+    """
+
+    os.makedirs(
+        output_dir,
+        exist_ok=True,
+    )
+
+    output_path = os.path.join(
+        output_dir,
+        "extracted_text.txt",
+    )
+
+    with open(
+        output_path,
+        "w",
+        encoding="utf-8",
+    ) as f:
+
+        f.write(
+            text
+        )
+
+    return output_path
+
+
+# ============================================================
+# MAIN PAPER PIPELINE
+# ============================================================
+
+def process_paper(
+    pdf_path,
+    base_output_dir="outputs",
+    run_summary=True,
+    run_figures=True,
+    figure_dpi=150,
+):
+    """
+    Process one scientific paper.
+
+    Pipeline
+    --------
+    1. Extract PDF text
+    2. Save extracted text
+    3. Generate scientific text summary
+    4. Save summary as Markdown
+    5. Analyze paper layout / figures
+    """
+
+    # ========================================================
+    # VALIDATE INPUT
+    # ========================================================
 
     if not os.path.exists(
         pdf_path
     ):
 
-        print(
-            f"\nPDF not found: {pdf_path}"
+        raise FileNotFoundError(
+            f"PDF not found: {pdf_path}"
         )
 
-        sys.exit(1)
+    if not pdf_path.lower().endswith(
+        ".pdf"
+    ):
 
-    # ======================================================
-    # PDF text diagnostics
-    # ======================================================
+        raise ValueError(
+            "Input file must be a PDF."
+        )
+
+    # ========================================================
+    # OUTPUT DIRECTORIES
+    # ========================================================
+
+    paths = (
+        create_output_directories(
+            pdf_path=pdf_path,
+            base_output_dir=(
+                base_output_dir
+            ),
+        )
+    )
+
+    paper_id = paths[
+        "paper_id"
+    ]
 
     print(
-        f"\nReading PDF: {pdf_path}"
+        "\n"
+        + "=" * 80
     )
 
-    pages = extract_pages_from_pdf(
-        pdf_path
+    print(
+        "SCIENTIFIC PAPER AI"
     )
 
-    paper_text = "\n\n".join(
-        page["text"]
-        for page in pages
+    print(
+        "=" * 80
     )
 
-    stats = document_stats(
+    print(
+        f"\nPaper ID: "
+        f"{paper_id}"
+    )
+
+    print(
+        f"PDF: "
+        f"{pdf_path}"
+    )
+
+    print(
+        f"Output directory: "
+        f"{paths['paper_dir']}"
+    )
+
+    # ========================================================
+    # STEP 1 — PDF TEXT
+    # ========================================================
+
+    print(
+        "\n"
+        + "=" * 80
+    )
+
+    print(
+        "STEP 1 — READING PDF"
+    )
+
+    print(
+        "=" * 80
+    )
+
+    print(
+        f"\nReading PDF: "
+        f"{pdf_path}"
+    )
+
+    paper_text = (
+        extract_text_from_pdf(
+            pdf_path
+        )
+    )
+
+    if not paper_text.strip():
+
+        raise RuntimeError(
+            "No readable text was extracted "
+            "from the PDF."
+        )
+
+    print(
+        f"\nExtracted "
+        f"{len(paper_text):,} "
+        f"characters."
+    )
+
+    print_text_diagnostics(
         paper_text
     )
 
-    print(
-        f"\nPages with text: "
-        f"{len(pages)}"
+    extracted_text_path = (
+        save_extracted_text(
+            text=paper_text,
+            output_dir=(
+                paths[
+                    "summary_dir"
+                ]
+            ),
+        )
     )
 
     print(
-        f"Characters: "
-        f"{stats['characters']:,}"
+        f"\nExtracted text saved:"
     )
 
     print(
-        f"Words: "
-        f"{stats['words']:,}"
+        f"  {extracted_text_path}"
     )
 
-    print(
-        f"Estimated tokens: "
-        f"~{stats['estimated_tokens']:,}"
-    )
+    # ========================================================
+    # STEP 2 — TEXT-BASED SCIENTIFIC SUMMARY
+    # ========================================================
 
-    # ======================================================
-    # Layout analysis
-    # ======================================================
+    summary = None
+    summary_path = None
 
-    print(
-        "\n"
-        + "=" * 70
-    )
+    if run_summary:
 
-    print(
-        "ANALYZING PDF VISUAL LAYOUT"
-    )
+        print(
+            "\n"
+            + "=" * 80
+        )
 
-    print(
-        "=" * 70
-    )
+        print(
+            "STEP 2 — GENERATING "
+            "SCIENTIFIC SUMMARY"
+        )
 
-    results = analyze_pdf_layout(
-        pdf_path,
-        output_dir=(
-            "outputs/layout_debug"
-        ),
-        dpi=150
-    )
+        print(
+            "=" * 80
+        )
 
-    # ======================================================
-    # Summary
-    # ======================================================
+        print(
+            "\nGenerating scientific summary..."
+        )
 
-    print(
-        "\n"
-        + "=" * 70
-    )
+        summary = summarize_paper(
+            paper_text
+        )
 
-    print(
-        "LAYOUT SUMMARY"
-    )
+        if not summary:
 
-    print(
-        "=" * 70
-    )
+            raise RuntimeError(
+                "Summary generation returned "
+                "no output."
+            )
 
-    for result in results:
-
-        clusters = result[
-            "visual_clusters"
-        ]
-
-        captions = result.get(
-            "caption_blocks",
-            result.get(
-                "captions",
-                []
+        summary_path = (
+            save_summary(
+                summary=summary,
+                output_dir=(
+                    paths[
+                        "summary_dir"
+                    ]
+                ),
             )
         )
 
-        if (
-            clusters
-            or captions
-        ):
+        print(
+            "\n"
+            + "-" * 80
+        )
 
-            print(
-                f"\nPage {result['page']}"
+        print(
+            "TEXT SUMMARY"
+        )
+
+        print(
+            "-" * 80
+        )
+
+        print(
+            summary
+        )
+
+        print(
+            "\n"
+            + "-" * 80
+        )
+
+        print(
+            f"Summary saved:"
+        )
+
+        print(
+            f"  {summary_path}"
+        )
+
+    else:
+
+        print(
+            "\nSkipping text summarization."
+        )
+
+    # ========================================================
+    # STEP 3 — FIGURE / LAYOUT ANALYSIS
+    # ========================================================
+
+    layout_results = None
+
+    if run_figures:
+
+        print(
+            "\n"
+            + "=" * 80
+        )
+
+        print(
+            "STEP 3 — ANALYZING "
+            "FIGURES AND LAYOUT"
+        )
+
+        print(
+            "=" * 80
+        )
+
+        layout_results = (
+            analyze_pdf_layout(
+                pdf_path=pdf_path,
+                output_dir=(
+                    paths[
+                        "layout_dir"
+                    ]
+                ),
+                dpi=figure_dpi,
             )
+        )
 
-            print(
-                f"  Raster objects: "
-                f"{len(result['raster_objects'])}"
-            )
+        print(
+            "\nFigure/layout analysis complete."
+        )
 
-            print(
-                f"  Vector objects: "
-                f"{len(result['vector_objects'])}"
-            )
+        print(
+            "\nLayout outputs:"
+        )
 
-            print(
-                f"  Visual clusters: "
-                f"{len(clusters)}"
-            )
+        print(
+            f"  {paths['layout_dir']}"
+        )
 
-            print(
-                f"  Caption candidates: "
-                f"{len(captions)}"
-            )
+    else:
 
-            # Show the strongest candidate regions
+        print(
+            "\nSkipping figure/layout analysis."
+        )
 
-            for i, cluster in enumerate(
-                clusters[:5],
-                start=1
-            ):
-
-                print(
-                    f"\n    Visual region {i}:"
-                )
-
-                print(
-                    f"      bbox = "
-                    f"({cluster['x0']:.1f}, "
-                    f"{cluster['y0']:.1f}, "
-                    f"{cluster['x1']:.1f}, "
-                    f"{cluster['y1']:.1f})"
-                )
-
-                print(
-                    f"      objects = "
-                    f"{len(cluster['objects'])}"
-                )
-
-                print(
-                    f"      nearby text = "
-                    f"{len(cluster.get('text_objects', []))}"
-                )
-
-                print(
-                    f"      score = "
-                    f"{cluster['score']:.2f}"
-                )
-
-    # ======================================================
-    # Output
-    # ======================================================
+    # ========================================================
+    # FINAL OUTPUT SUMMARY
+    # ========================================================
 
     print(
         "\n"
-        + "=" * 70
+        + "=" * 80
     )
 
     print(
-        "DEBUG OUTPUT"
+        "PROCESSING COMPLETE"
     )
 
     print(
-        "=" * 70
+        "=" * 80
     )
 
     print(
-        "\nRendered pages:"
+        f"\nPaper:"
     )
 
     print(
-        "outputs/layout_debug/rendered/"
+        f"  {paper_id}"
     )
 
     print(
-        "\nLayout debug images:"
+        "\nPaper directory:"
     )
 
     print(
-        "outputs/layout_debug/debug/"
+        f"  {paths['paper_dir']}"
     )
 
     print(
-        "\nGeometry diagnostics:"
+        "\nExtracted text:"
     )
 
     print(
-        "outputs/layout_debug/geometry/"
+        f"  {extracted_text_path}"
+    )
+
+    if summary_path:
+
+        print(
+            "\nText summary:"
+        )
+
+        print(
+            f"  {summary_path}"
+        )
+
+    if run_figures:
+
+        registry_path = os.path.join(
+            paths[
+                "layout_dir"
+            ],
+            "figure_registry.json",
+        )
+
+        print(
+            "\nFigure registry:"
+        )
+
+        print(
+            f"  {registry_path}"
+        )
+
+        print(
+            "\nRendered pages:"
+        )
+
+        print(
+            "  "
+            +
+            os.path.join(
+                paths[
+                    "layout_dir"
+                ],
+                "rendered",
+            )
+        )
+
+        print(
+            "\nDebug pages:"
+        )
+
+        print(
+            "  "
+            +
+            os.path.join(
+                paths[
+                    "layout_dir"
+                ],
+                "debug",
+            )
+        )
+
+    print(
+        "\nFigure crops will go in:"
     )
 
     print(
-        "\nMetadata:"
+        f"  {paths['figures_dir']}"
     )
 
     print(
-        "outputs/layout_debug/"
-        "layout_metadata.json"
+        "\nFigure LLM analyses will go in:"
+    )
+
+    print(
+        f"  {paths['figure_analysis_dir']}"
     )
 
     print(
         "\n"
-        + "=" * 70
+        + "=" * 80
     )
 
-    print(
-        "LLM NOT CALLED."
+    return {
+
+        "paper_id": (
+            paper_id
+        ),
+
+        "pdf_path": (
+            pdf_path
+        ),
+
+        "paper_text": (
+            paper_text
+        ),
+
+        "summary": (
+            summary
+        ),
+
+        "summary_path": (
+            summary_path
+        ),
+
+        "extracted_text_path": (
+            extracted_text_path
+        ),
+
+        "layout_results": (
+            layout_results
+        ),
+
+        "paths": (
+            paths
+        ),
+    }
+
+
+# ============================================================
+# COMMAND-LINE INTERFACE
+# ============================================================
+
+def main():
+
+    parser = argparse.ArgumentParser(
+        description=(
+            "Scientific paper AI processing pipeline."
+        )
     )
 
-    print(
-        "VISION MODEL NOT CALLED."
+    # --------------------------------------------------------
+    # PDF
+    # --------------------------------------------------------
+
+    parser.add_argument(
+        "pdf",
+        help=(
+            "Path to scientific PDF."
+        ),
     )
 
-    print(
-        "=" * 70
+    # --------------------------------------------------------
+    # OUTPUT DIRECTORY
+    # --------------------------------------------------------
+
+    parser.add_argument(
+        "--output-dir",
+        default="outputs",
+        help=(
+            "Base output directory. "
+            "Default: outputs"
+        ),
+    )
+
+    # --------------------------------------------------------
+    # PIPELINE CONTROL
+    # --------------------------------------------------------
+
+    parser.add_argument(
+        "--no-summary",
+        action="store_true",
+        help=(
+            "Skip LLM text summarization."
+        ),
+    )
+
+    parser.add_argument(
+        "--no-figures",
+        action="store_true",
+        help=(
+            "Skip figure/layout analysis."
+        ),
+    )
+
+    # --------------------------------------------------------
+    # FIGURE RENDERING
+    # --------------------------------------------------------
+
+    parser.add_argument(
+        "--figure-dpi",
+        type=int,
+        default=150,
+        help=(
+            "DPI used when rendering PDF pages "
+            "for figure analysis. Default: 150"
+        ),
+    )
+
+    args = parser.parse_args()
+
+    # ========================================================
+    # RUN
+    # ========================================================
+
+    process_paper(
+        pdf_path=args.pdf,
+
+        base_output_dir=(
+            args.output_dir
+        ),
+
+        run_summary=(
+            not args.no_summary
+        ),
+
+        run_figures=(
+            not args.no_figures
+        ),
+
+        figure_dpi=(
+            args.figure_dpi
+        ),
     )
 
 
 if __name__ == "__main__":
+
     main()

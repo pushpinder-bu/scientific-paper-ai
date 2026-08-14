@@ -1,3 +1,155 @@
+REPRODUCIBILITY_INSTRUCTIONS = """
+REPRODUCIBILITY ASSESSMENT
+==========================
+
+Evaluate whether an independent researcher could reproduce the major
+experiments and analyses described in this paper using the information
+and resources reported by the authors.
+
+This is NOT the same as evaluating whether the scientific conclusions
+are convincing.
+
+Assess reproducibility using information from:
+- Methods
+- Supplementary Methods when available
+- figure legends
+- reported protocols
+- cited external protocols
+- data availability statements
+- code availability statements
+- software and package information
+- statistical methods
+- replicate descriptions
+- accession numbers
+- repositories
+- reagent/resource identifiers when reported
+
+Do NOT assume that missing information exists.
+
+However, do not automatically penalize the paper when a procedure is
+not fully repeated in the manuscript if the authors clearly cite an
+external protocol or provide another accessible reproducibility
+resource.
+
+Distinguish carefully between:
+
+1. WELL DOCUMENTED
+   Information sufficient for another researcher to reproduce the work.
+
+2. AVAILABLE BY REFERENCE
+   The manuscript explicitly points to another protocol, repository,
+   dataset, codebase, or publication containing the required details.
+
+3. UNCLEAR
+   Some information is provided, but important details remain ambiguous.
+
+4. NOT REPORTED
+   The information required for reproduction could not be identified
+   in the supplied paper evidence.
+
+Do not convert "not reported" into "poorly performed."
+
+Evaluate, when relevant:
+
+WET-LAB EXPERIMENTS
+- cell lines / organisms / biological material
+- culture conditions
+- differentiation conditions
+- media composition
+- reagent identity
+- reagent concentrations
+- treatment timing
+- seeding density / cell numbers
+- sorting strategy
+- antibodies
+- instrumentation
+- sample preparation
+- biological versus technical replicates
+- independent experimental repeats
+
+SEQUENCING / OMICS
+- library preparation
+- sequencing platform
+- preprocessing
+- filtering / QC thresholds
+- normalization
+- reference genome / annotation
+- software
+- software versions
+- major parameters
+- statistical analysis
+- accession numbers
+- raw and processed data availability
+
+COMPUTATIONAL ANALYSES
+- code availability
+- repository URL or identifier if reported
+- software/package versions
+- environment information
+- parameters
+- random seeds when relevant
+- input datasets
+- preprocessing
+- benchmark definitions
+- statistical procedures
+
+CLINICAL STUDIES
+- registration
+- protocol availability
+- inclusion/exclusion criteria
+- intervention details
+- endpoint definitions
+- randomization
+- blinding
+- statistical analysis plan
+- missing-data handling
+- participant flow
+
+Assign an overall reproducibility rating using ONLY:
+
+excellent
+good
+moderate
+limited
+poor
+
+Interpretation:
+
+excellent:
+Major experiments/analyses appear reproducible from the manuscript
+plus explicitly supplied resources, with only trivial details missing.
+
+good:
+Most important procedures are reproducible, but a small number of
+details require clarification or external resources.
+
+moderate:
+The overall approach can probably be reproduced, but several important
+experimental or computational details are missing or ambiguous.
+
+limited:
+Important components cannot be reproduced reliably from the reported
+information.
+
+poor:
+Major experiments or analyses lack enough methodological information
+or accessible resources for meaningful reproduction.
+
+The assessment must explain WHY the rating was assigned.
+
+Be specific. For example, prefer:
+
+"STARsolo version and alignment parameters were not reported"
+
+over:
+
+"More computational details would improve reproducibility."
+
+Also identify which missing information would most materially improve
+reproducibility.
+"""
+
+
 def build_chunk_prompt(
     chunk_id,
     total_chunks,
@@ -456,6 +608,8 @@ What important scientific questions remain unresolved?
 Include other information that could be useful when answering
 future questions about this paper.
 
+{REPRODUCIBILITY_INSTRUCTIONS}
+
 ============================================================
 OUTPUT FORMAT
 ============================================================
@@ -503,6 +657,10 @@ Use exactly these headings:
 ## Authors' Interpretation
 
 ## Evidence Strength
+
+## Reproducibility Assessment
+
+## Reproducibility Gaps
 
 ## Limitations and Caveats
 
@@ -616,6 +774,8 @@ Do not overwhelm the reader with every number.
 
 Select numbers that materially support the conclusions.
 
+{REPRODUCIBILITY_INSTRUCTIONS}
+
 ============================================================
 FINAL OUTPUT
 ============================================================
@@ -651,6 +811,18 @@ FINAL OUTPUT
 ## Unexpected Findings
 
 ## Evidence vs Interpretation
+
+## Reproducibility Assessment
+
+Include the overall reproducibility rating using exactly one of:
+excellent, good, moderate, limited, poor.
+
+Explain why the rating was assigned.
+
+## Reproducibility Gaps
+
+Identify the missing information or inaccessible resources that would
+most materially improve reproducibility.
 
 ## Limitations
 

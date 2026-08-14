@@ -67,6 +67,23 @@ def extract_pages_from_pdf(pdf_path):
     return pages
 
 
+def extract_text_from_pdf(pdf_path):
+    """
+    Extract all readable PDF text as one string.
+    """
+
+    pages = extract_pages_from_pdf(
+        pdf_path
+    )
+
+    return "\n\n".join(
+        page[
+            "text"
+        ]
+        for page in pages
+    )
+
+
 # ============================================================
 # TEXT OBJECTS
 # ============================================================
