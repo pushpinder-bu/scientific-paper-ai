@@ -606,6 +606,57 @@ The application will:
 4. Generate a structured scientific summary
 5. Print the summary to the terminal
 
+## Generating Review Reports
+
+After the evidence pipeline has produced `paper_evidence.json`, generate the
+reader-friendly Quick Review and comprehensive Deep Review with:
+
+```bash
+python -m app.report_generator \
+    --evidence outputs/PAPER_ID/paper_evidence.json
+```
+
+The report generator writes both Markdown and PDF versions directly, using
+ReportLab. A separate LaTeX, Pandoc, or R installation is not required.
+
+```text
+outputs/PAPER_ID/reports/
+├── quick_review.md
+├── quick_review.pdf
+├── deep_review.md
+├── deep_review.pdf
+└── assets/
+    ├── workflow.png
+    └── evidence_regions/
+```
+
+The Quick Review is designed as a compact two-page-style summary. It includes
+three prioritized findings and one quality-approved figure that best supports
+the paper's central result. The Deep Review retains the full workflow,
+methodological assessment, evidence gallery, reproducibility discussion, and
+critical evaluation.
+
+Use conservative demo mode to minimize repeated visuals:
+
+```bash
+python -m app.report_generator \
+    --evidence outputs/PAPER_ID/paper_evidence.json \
+    --demo-mode
+```
+
+Use presentation mode to display only evidence regions that pass visual
+quality screening:
+
+```bash
+python -m app.report_generator \
+    --evidence outputs/PAPER_ID/paper_evidence.json \
+    --presentation-mode
+```
+
+Evidence references distinguish main, Extended Data, and Supplementary
+figures. Grouped references such as `Figure 1E-G` map to one evidence crop and
+are deduplicated when several panel references support the same finding.
+
 ---
 
 # Development Principles

@@ -113,6 +113,69 @@ def normalize_reference_key(text):
 # PANEL REFERENCE PARSING
 # ============================================================
 
+def expand_panel_expression(expression):
+    """Expand panel expressions such as A-C or A,C,E-G."""
+
+    if not expression:
+
+        return []
+
+    expression = normalize_dashes(
+        expression
+    )
+    panels = []
+
+    for part in re.split(
+        r"\s*,\s*",
+        expression,
+    ):
+        part = part.strip()
+
+        if not part:
+
+            continue
+
+        range_match = re.fullmatch(
+            r"([A-Za-z])\s*-\s*([A-Za-z])",
+            part,
+        )
+
+        if range_match:
+            first = range_match.group(1).lower()
+            last = range_match.group(2).lower()
+            start = ord(first)
+            end = ord(last)
+
+            if end < start:
+                expanded = [first]
+
+            else:
+                expanded = [
+                    chr(code)
+                    for code in range(
+                        start,
+                        end + 1,
+                    )
+                ]
+
+        else:
+            single_match = re.fullmatch(
+                r"[A-Za-z]",
+                part,
+            )
+            expanded = (
+                [part.lower()]
+                if single_match
+                else []
+            )
+
+        for panel in expanded:
+            if panel not in panels:
+                panels.append(panel)
+
+    return panels
+
+
 def parse_panel_reference(reference):
     """
     Parse references such as:
@@ -132,122 +195,151 @@ def parse_panel_reference(reference):
 
         return None
 
+    original = str(reference)
     text = normalize_dashes(
-        reference
-    )
+        original
+    ).strip()
 
-    text = re.sub(
-        r"\bfigure\b",
-        "",
+    # ========================================================
+    # TABLES
+    # ========================================================
+
+    extended_table_match = re.search(
+        r"\bextended\s+data\s+table\s*(\d+)",
         text,
         flags=re.IGNORECASE,
     )
 
-    text = re.sub(
-        r"\bfig\.?\b",
-        "",
+    if extended_table_match:
+        number = int(
+            extended_table_match.group(1)
+        )
+
+        return {
+            "kind": "extended_table",
+            "number": number,
+            "panels": [],
+            "canonical": f"Extended Data Table {number}",
+            "original": original,
+        }
+
+    table_match = re.search(
+        r"\btable\s*(\d+)",
         text,
         flags=re.IGNORECASE,
     )
 
-    text = text.strip()
+    if table_match:
+        number = int(
+            table_match.group(1)
+        )
 
-    match = re.search(
+        return {
+            "kind": "table",
+            "number": number,
+            "panels": [],
+            "canonical": f"Table {number}",
+            "original": original,
+        }
+
+    # ========================================================
+    # EXTENDED DATA FIGURE
+    # ========================================================
+
+    extended_match = re.search(
+        r"\bextended\s+data\s+"
+        r"(?:fig(?:ure)?\.?\s*)?"
         r"(\d+)"
         r"\s*"
-        r"([A-Za-z])?"
-        r"(?:\s*-\s*([A-Za-z]))?",
+        r"([A-Za-z](?:\s*[-,]\s*[A-Za-z])*)?",
         text,
+        flags=re.IGNORECASE,
     )
 
-    if not match:
+    if extended_match:
+        number = int(
+            extended_match.group(1)
+        )
+        panels = expand_panel_expression(
+            extended_match.group(2)
+        )
+        canonical = (
+            f"Extended Data Figure {number}"
+        )
 
+        return {
+            "kind": "extended",
+            "number": number,
+            "panels": panels,
+            "canonical": canonical,
+            "original": original,
+        }
+
+    # ========================================================
+    # SUPPLEMENTARY FIGURE
+    # ========================================================
+
+    supp_match = re.search(
+        r"\b(?:supplementary|supplemental)\s+"
+        r"fig(?:ure)?\.?\s*"
+        r"(\d+)"
+        r"\s*"
+        r"([A-Za-z](?:\s*[-,]\s*[A-Za-z])*)?",
+        text,
+        flags=re.IGNORECASE,
+    )
+
+    if supp_match:
+        number = int(
+            supp_match.group(1)
+        )
+        panels = expand_panel_expression(
+            supp_match.group(2)
+        )
+        canonical = (
+            f"Supplementary Figure {number}"
+        )
+
+        return {
+            "kind": "supplementary",
+            "number": number,
+            "panels": panels,
+            "canonical": canonical,
+            "original": original,
+        }
+
+    # ========================================================
+    # MAIN FIGURE
+    # ========================================================
+
+    main_match = re.search(
+        r"(?:\bfig(?:ure)?\.?\s*)?"
+        r"(\d+)"
+        r"\s*"
+        r"([A-Za-z](?:\s*[-,]\s*[A-Za-z])*)?",
+        text,
+        flags=re.IGNORECASE,
+    )
+
+    if not main_match:
         return None
 
-    figure_number = int(
-        match.group(1)
+    number = int(
+        main_match.group(1)
     )
-
-    first_panel = match.group(2)
-
-    last_panel = match.group(3)
-
-    # --------------------------------------------------------
-    # Entire figure
-    # --------------------------------------------------------
-
-    if not first_panel:
-
-        return {
-            "figure_number": figure_number,
-            "panels": [],
-            "canonical": (
-                f"Figure {figure_number}"
-            ),
-        }
-
-    first_panel = (
-        first_panel.lower()
+    panels = expand_panel_expression(
+        main_match.group(2)
     )
-
-    # --------------------------------------------------------
-    # Single panel
-    # --------------------------------------------------------
-
-    if not last_panel:
-
-        return {
-            "figure_number": figure_number,
-            "panels": [
-                first_panel
-            ],
-            "canonical": (
-                f"Figure "
-                f"{figure_number}"
-                f"{first_panel.upper()}"
-            ),
-        }
-
-    last_panel = (
-        last_panel.lower()
+    canonical = (
+        f"Figure {number}"
     )
-
-    start = ord(
-        first_panel
-    )
-
-    end = ord(
-        last_panel
-    )
-
-    if end < start:
-
-        panels = [
-            first_panel
-        ]
-
-    else:
-
-        panels = [
-            chr(code)
-
-            for code
-            in range(
-                start,
-                end + 1,
-            )
-        ]
 
     return {
-        "figure_number": figure_number,
+        "kind": "main",
+        "number": number,
         "panels": panels,
-        "canonical": (
-            f"Figure "
-            f"{figure_number}"
-            f"{first_panel.upper()}"
-            f"-"
-            f"{last_panel.upper()}"
-        ),
+        "canonical": canonical,
+        "original": original,
     }
 
 
@@ -255,25 +347,96 @@ def parse_panel_reference(reference):
 # REGISTRY / PAGE LOOKUP
 # ============================================================
 
-def find_figure_registry_entry(
-    registry,
-    figure_number,
-):
+def normalize_registry_kind(entry):
+    """Return the normalized figure kind for a registry entry."""
 
-    target = (
-        f"figure {figure_number}"
+    kind = str(
+        entry.get(
+            "kind",
+            "",
+        )
+    ).strip().lower()
+
+    if kind in {
+        "main",
+        "extended",
+        "supplementary",
+    }:
+
+        return kind
+
+    parsed = parse_panel_reference(
+        entry.get(
+            "figure",
+            "",
+        )
     )
 
+    return (
+        parsed["kind"]
+        if parsed
+        else None
+    )
+
+
+def registry_entry_number(entry):
+    """Return the numeric figure identifier for a registry entry."""
+
+    number = entry.get(
+        "number"
+    )
+
+    if number is not None:
+        try:
+            return int(number)
+        except (TypeError, ValueError):
+            pass
+
+    figure_name = str(
+        entry.get(
+            "figure",
+            "",
+        )
+    )
+    match = re.search(
+        r"(\d+)",
+        figure_name,
+    )
+
+    if match:
+        return int(
+            match.group(1)
+        )
+
+    return None
+
+
+def find_figure_registry_entry(
+    registry,
+    parsed_reference,
+):
+    """Match both figure type and number."""
+
+    wanted_kind = parsed_reference[
+        "kind"
+    ]
+    wanted_number = parsed_reference[
+        "number"
+    ]
+
     for entry in registry:
+        entry_kind = normalize_registry_kind(
+            entry
+        )
+        entry_number = registry_entry_number(
+            entry
+        )
 
-        name = str(
-            entry.get(
-                "figure",
-                ""
-            )
-        ).strip().lower()
-
-        if name == target:
+        if (
+            entry_kind == wanted_kind
+            and
+            entry_number == wanted_number
+        ):
 
             return entry
 
@@ -1155,40 +1318,47 @@ def make_reference_aliases(
         figure1g
     """
 
-    figure_number = parsed[
-        "figure_number"
+    kind = parsed[
+        "kind"
+    ]
+
+    number = parsed[
+        "number"
     ]
 
     panels = parsed[
         "panels"
     ]
 
-    aliases = set()
+    if kind == "main":
+        prefix = f"figure{number}"
 
-    aliases.add(
-        normalize_reference_key(
-            parsed[
-                "canonical"
-            ]
-        )
-    )
+    elif kind == "extended":
+        prefix = f"extendeddatafigure{number}"
 
-    if not panels:
-
-        aliases.add(
-            f"figure"
-            f"{figure_number}"
-        )
+    elif kind == "supplementary":
+        prefix = f"supplementaryfigure{number}"
 
     else:
+        prefix = f"{kind}{number}"
 
-        for panel in panels:
+    aliases = {
+        prefix
+    }
 
-            aliases.add(
-                f"figure"
-                f"{figure_number}"
-                f"{panel}"
-            )
+    for panel in panels:
+        aliases.add(
+            f"{prefix}"
+            f"{panel.lower()}"
+        )
+
+    if len(panels) > 1:
+        aliases.add(
+            f"{prefix}"
+            f"{panels[0].lower()}"
+            f"-"
+            f"{panels[-1].lower()}"
+        )
 
     return sorted(
         aliases
@@ -1204,8 +1374,17 @@ def evidence_filename(
 ):
 
     figure_number = parsed[
-        "figure_number"
+        "number"
     ]
+
+    figure_prefix = {
+        "main": "Figure",
+        "extended": "Extended_Data_Figure",
+        "supplementary": "Supplementary_Figure",
+    }.get(
+        parsed["kind"],
+        "Figure",
+    )
 
     panels = parsed[
         "panels"
@@ -1214,7 +1393,7 @@ def evidence_filename(
     if not panels:
 
         return (
-            f"Figure_"
+            f"{figure_prefix}_"
             f"{figure_number}"
             f"_evidence.png"
         )
@@ -1242,7 +1421,7 @@ def evidence_filename(
         )
 
     return (
-        f"Figure_"
+        f"{figure_prefix}_"
         f"{figure_number}"
         f"{panel_text}"
         f"_evidence.png"
@@ -1284,24 +1463,42 @@ def crop_evidence_region(
 
         return None
 
+    if parsed[
+        "kind"
+    ] in {
+        "table",
+        "extended_table",
+    }:
+        print(
+            f"INFO: {parsed['canonical']} "
+            f"is a table; keeping it as textual evidence "
+            f"rather than creating a figure crop."
+        )
+
+        return None
+
     figure_number = (
         parsed[
-            "figure_number"
+            "number"
         ]
     )
+
+    figure_kind = parsed[
+        "kind"
+    ]
 
     figure_entry = (
         find_figure_registry_entry(
             registry,
-            figure_number,
+            parsed,
         )
     )
 
     if figure_entry is None:
 
         print(
-            f"WARNING: Figure "
-            f"{figure_number} not found."
+            f"WARNING: {parsed['canonical']} "
+            f"not found in figure registry."
         )
 
         return None
@@ -1467,6 +1664,10 @@ def crop_evidence_region(
             figure_number
         ),
 
+        "figure_kind": (
+            figure_kind
+        ),
+
         "requested_panels": (
             [
                 x.upper()
@@ -1540,11 +1741,19 @@ def parsed_reference_covers(
 
     if (
         candidate[
-            "figure_number"
+            "kind"
         ]
         !=
         other[
-            "figure_number"
+            "kind"
+        ]
+        or
+        candidate[
+            "number"
+        ]
+        !=
+        other[
+            "number"
         ]
     ):
 

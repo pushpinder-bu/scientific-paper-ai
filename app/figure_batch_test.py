@@ -1,6 +1,7 @@
 # app/figure_batch_test.py
 
 import os
+import re
 import argparse
 import json
 import time
@@ -28,6 +29,200 @@ def sanitize_name(text):
     )
 
 
+# ============================================================
+# FIGURE NUMBER PARSING
+# ============================================================
+
+def figure_sort_key(value):
+    """
+    Natural-ish sorting for figure numbers.
+
+    Examples
+    --------
+    1
+    2
+    10
+    2A
+
+    rather than lexical:
+    1
+    10
+    2
+    """
+
+    text = str(value).strip()
+
+    match = re.match(
+        r"^(\d+)([A-Za-z]*)$",
+        text
+    )
+
+    if match:
+
+        number = int(
+            match.group(1)
+        )
+
+        suffix = (
+            match.group(2)
+            .lower()
+        )
+
+        return (
+            number,
+            suffix
+        )
+
+    return (
+        10**9,
+        text.lower()
+    )
+
+
+# ============================================================
+# AUTOMATIC FIGURE DISCOVERY
+# ============================================================
+
+def discover_main_figures(
+    registry_path
+):
+    """
+    Read figure_registry.json and identify all main-paper figures.
+
+    Supplementary / Extended Data figures are excluded.
+
+    Returns
+    -------
+    list[str]
+
+    Example
+    -------
+    ["1", "2", "3", "4", "5", "6"]
+    """
+
+    registry = load_figure_registry(
+        registry_path
+    )
+
+    figures = []
+
+    for entry in registry:
+
+        # ----------------------------------------------------
+        # Preferred: use explicit registry kind
+        # ----------------------------------------------------
+
+        kind = str(
+            entry.get(
+                "kind",
+                ""
+            )
+        ).strip().lower()
+
+        figure_name = str(
+            entry.get(
+                "figure",
+                ""
+            )
+        ).strip()
+
+        number = str(
+            entry.get(
+                "number",
+                ""
+            )
+        ).strip()
+
+        # ----------------------------------------------------
+        # Exclude Supplementary / Extended Data
+        # ----------------------------------------------------
+
+        lower_name = (
+            figure_name.lower()
+        )
+
+        is_supplementary = (
+            kind in {
+                "supplementary",
+                "extended"
+            }
+
+            or
+
+            "supplement" in lower_name
+
+            or
+
+            "extended data" in lower_name
+        )
+
+        if is_supplementary:
+            continue
+
+        # ----------------------------------------------------
+        # Explicit main figure
+        # ----------------------------------------------------
+
+        if kind == "main":
+
+            if number:
+                figures.append(
+                    number
+                )
+
+            continue
+
+        # ----------------------------------------------------
+        # Fallback for older registries that may not
+        # contain "kind".
+        # ----------------------------------------------------
+
+        match = re.match(
+            r"^Figure\s+([0-9]+[A-Za-z]?)$",
+            figure_name,
+            re.IGNORECASE
+        )
+
+        if match:
+
+            figures.append(
+                match.group(1)
+            )
+
+    # --------------------------------------------------------
+    # Deduplicate
+    # --------------------------------------------------------
+
+    figures = list(
+        dict.fromkeys(
+            figures
+        )
+    )
+
+    # --------------------------------------------------------
+    # Natural sorting
+    # --------------------------------------------------------
+
+    figures.sort(
+        key=figure_sort_key
+    )
+
+    if not figures:
+
+        raise RuntimeError(
+            "\nNo main figures were found in:\n"
+            f"{registry_path}\n\n"
+            "Check figure_registry.json to confirm that "
+            "figures were detected correctly."
+        )
+
+    return figures
+
+
+# ============================================================
+# SAVE ANALYSIS
+# ============================================================
+
 def save_analysis(
     figure_name,
     result,
@@ -48,17 +243,27 @@ def save_analysis(
     )
 
     if mode == "legend":
-        suffix = "image_plus_legend"
+
+        suffix = (
+            "image_plus_legend"
+        )
 
     elif mode == "no-legend":
-        suffix = "image_only"
+
+        suffix = (
+            "image_only"
+        )
 
     else:
+
         suffix = mode
 
     output_path = os.path.join(
         output_dir,
-        f"{safe_name}_{suffix}.md"
+        (
+            f"{safe_name}_"
+            f"{suffix}.md"
+        )
     )
 
     with open(
@@ -68,11 +273,17 @@ def save_analysis(
     ) as f:
 
         f.write(
-            result["analysis"]
+            result[
+                "analysis"
+            ]
         )
 
     return output_path
 
+
+# ============================================================
+# SAVE BATCH SUMMARY
+# ============================================================
 
 def save_batch_summary(
     records,
@@ -81,6 +292,17 @@ def save_batch_summary(
     """
     Save API usage / cost information for all calls.
     """
+
+    directory = os.path.dirname(
+        output_path
+    )
+
+    if directory:
+
+        os.makedirs(
+            directory,
+            exist_ok=True
+        )
 
     with open(
         output_path,
@@ -97,6 +319,56 @@ def save_batch_summary(
 
 
 # ============================================================
+# DISPLAY DISCOVERED FIGURES
+# ============================================================
+
+def print_figure_selection(
+    figures,
+    automatic=False,
+):
+    print(
+        "\n"
+        + "=" * 80
+    )
+
+    print(
+        "FIGURE SELECTION"
+    )
+
+    print(
+        "=" * 80
+    )
+
+    if automatic:
+
+        print(
+            "\nAutomatically discovered "
+            "main figures:"
+        )
+
+    else:
+
+        print(
+            "\nManually requested figures:"
+        )
+
+    print(
+        "\n  "
+        +
+        ", ".join(
+            f"Figure {x}"
+            for x
+            in figures
+        )
+    )
+
+    print(
+        f"\nTotal figures: "
+        f"{len(figures)}"
+    )
+
+
+# ============================================================
 # MAIN
 # ============================================================
 
@@ -109,15 +381,40 @@ def main():
         )
     )
 
-    parser.add_argument(
-        "--figures",
-        nargs="+",
-        required=True,
+    # ========================================================
+    # FIGURE SELECTION
+    # ========================================================
+
+    figure_group = (
+        parser.add_mutually_exclusive_group(
+            required=True
+        )
+    )
+
+    figure_group.add_argument(
+        "--all",
+        action="store_true",
         help=(
-            "Figures to analyze. Example: "
-            "--figures 2 3"
+            "Automatically discover and analyze "
+            "all main figures in figure_registry.json. "
+            "Supplementary and Extended Data figures "
+            "are excluded."
         ),
     )
+
+    figure_group.add_argument(
+        "--figures",
+        nargs="+",
+        help=(
+            "Analyze only selected figures. "
+            "Useful for debugging. "
+            "Example: --figures 2 3"
+        ),
+    )
+
+    # ========================================================
+    # MODE
+    # ========================================================
 
     parser.add_argument(
         "--mode",
@@ -133,6 +430,10 @@ def main():
             "both = run both experiments."
         ),
     )
+
+    # ========================================================
+    # INPUT / OUTPUT PATHS
+    # ========================================================
 
     parser.add_argument(
         "--registry",
@@ -164,11 +465,19 @@ def main():
         ),
     )
 
+    # ========================================================
+    # IMAGE SETTINGS
+    # ========================================================
+
     parser.add_argument(
         "--dpi",
         type=int,
         default=150,
     )
+
+    # ========================================================
+    # LLM SETTINGS
+    # ========================================================
 
     parser.add_argument(
         "--model",
@@ -198,6 +507,10 @@ def main():
         ],
     )
 
+    # ========================================================
+    # DRY RUN
+    # ========================================================
+
     parser.add_argument(
         "--dry-run",
         action="store_true",
@@ -207,6 +520,37 @@ def main():
     )
 
     args = parser.parse_args()
+
+    # ========================================================
+    # DETERMINE FIGURES
+    # ========================================================
+
+    if args.all:
+
+        figures = (
+            discover_main_figures(
+                registry_path=(
+                    args.registry
+                )
+            )
+        )
+
+        automatic = True
+
+    else:
+
+        figures = [
+            str(x)
+            for x
+            in args.figures
+        ]
+
+        automatic = False
+
+    print_figure_selection(
+        figures=figures,
+        automatic=automatic,
+    )
 
     # ========================================================
     # DETERMINE MODES
@@ -235,11 +579,14 @@ def main():
     total_output_tokens = 0
     total_cost = 0.0
 
+    successful_figures = []
+    failed_figures = []
+
     # ========================================================
     # LOOP THROUGH FIGURES
     # ========================================================
 
-    for figure_number in args.figures:
+    for figure_number in figures:
 
         print(
             "\n"
@@ -247,7 +594,8 @@ def main():
         )
 
         print(
-            f"PREPARING FIGURE {figure_number}"
+            f"PREPARING FIGURE "
+            f"{figure_number}"
         )
 
         print(
@@ -255,18 +603,61 @@ def main():
         )
 
         # ----------------------------------------------------
-        # Crop only once
+        # Crop figure
         # ----------------------------------------------------
 
-        figure_data = (
-            crop_figure_from_registry(
-                figure=figure_number,
-                registry_path=args.registry,
-                rendered_dir=args.rendered_dir,
-                output_dir=args.figure_dir,
-                dpi=args.dpi,
+        try:
+
+            figure_data = (
+                crop_figure_from_registry(
+                    figure=figure_number,
+                    registry_path=(
+                        args.registry
+                    ),
+                    rendered_dir=(
+                        args.rendered_dir
+                    ),
+                    output_dir=(
+                        args.figure_dir
+                    ),
+                    dpi=args.dpi,
+                )
             )
-        )
+
+        except Exception as error:
+
+            print(
+                "\nWARNING: Figure "
+                f"{figure_number} "
+                "could not be prepared."
+            )
+
+            print(
+                f"Reason: {error}"
+            )
+
+            failed_figures.append(
+                {
+                    "figure": (
+                        figure_number
+                    ),
+
+                    "stage": (
+                        "crop"
+                    ),
+
+                    "error": (
+                        str(error)
+                    ),
+                }
+            )
+
+            # ------------------------------------------------
+            # Don't let one problematic figure stop
+            # the entire paper.
+            # ------------------------------------------------
+
+            continue
 
         figure_name = (
             figure_data[
@@ -312,9 +703,13 @@ def main():
             f"{len(original_caption):,}"
         )
 
-        # ----------------------------------------------------
-        # Dry-run: crop only
-        # ----------------------------------------------------
+        successful_figures.append(
+            figure_name
+        )
+
+        # ====================================================
+        # DRY RUN
+        # ====================================================
 
         if args.dry_run:
 
@@ -325,7 +720,7 @@ def main():
             continue
 
         # ====================================================
-        # RUN REQUESTED MODES
+        # LLM ANALYSIS
         # ====================================================
 
         for mode in modes:
@@ -343,6 +738,10 @@ def main():
             print(
                 "-" * 80
             )
+
+            # ------------------------------------------------
+            # Caption
+            # ------------------------------------------------
 
             if mode == "legend":
 
@@ -362,30 +761,77 @@ def main():
                 )
 
             # ------------------------------------------------
-            # API call
+            # API CALL
             # ------------------------------------------------
 
-            result = (
-                analyze_scientific_figure(
-                    image_path=image_path,
-                    figure_name=figure_name,
-                    caption=caption_for_model,
-                    manuscript_context=None,
-                    model=args.model,
-                    reasoning_effort=args.reasoning,
-                    image_detail=args.detail,
+            try:
+
+                result = (
+                    analyze_scientific_figure(
+                        image_path=(
+                            image_path
+                        ),
+                        figure_name=(
+                            figure_name
+                        ),
+                        caption=(
+                            caption_for_model
+                        ),
+                        manuscript_context=None,
+                        model=args.model,
+                        reasoning_effort=(
+                            args.reasoning
+                        ),
+                        image_detail=(
+                            args.detail
+                        ),
+                    )
                 )
-            )
+
+            except Exception as error:
+
+                print(
+                    "\nWARNING: LLM analysis "
+                    f"failed for {figure_name}."
+                )
+
+                print(
+                    f"Reason: {error}"
+                )
+
+                failed_figures.append(
+                    {
+                        "figure": (
+                            figure_name
+                        ),
+
+                        "mode": mode,
+
+                        "stage": (
+                            "llm"
+                        ),
+
+                        "error": (
+                            str(error)
+                        ),
+                    }
+                )
+
+                continue
 
             # ------------------------------------------------
-            # Save analysis
+            # SAVE
             # ------------------------------------------------
 
             analysis_path = (
                 save_analysis(
-                    figure_name=figure_name,
+                    figure_name=(
+                        figure_name
+                    ),
                     result=result,
-                    output_dir=args.analysis_dir,
+                    output_dir=(
+                        args.analysis_dir
+                    ),
                     mode=mode,
                 )
             )
@@ -409,7 +855,7 @@ def main():
             )
 
             # ------------------------------------------------
-            # Cost
+            # COST
             # ------------------------------------------------
 
             call_cost = None
@@ -450,6 +896,10 @@ def main():
                 ]
             )
 
+            # ------------------------------------------------
+            # RECORD
+            # ------------------------------------------------
+
             batch_records.append(
                 {
                     "figure": (
@@ -488,31 +938,19 @@ def main():
                 }
             )
 
-            # Small pause between API calls
+            # ------------------------------------------------
+            # SMALL PAUSE
+            # ------------------------------------------------
+
             time.sleep(
                 1
             )
 
     # ========================================================
-    # SAVE BATCH SUMMARY
+    # DRY-RUN SUMMARY
     # ========================================================
 
-    if not args.dry_run:
-
-        summary_path = os.path.join(
-            args.analysis_dir,
-            "batch_summary.json",
-        )
-
-        os.makedirs(
-            args.analysis_dir,
-            exist_ok=True,
-        )
-
-        save_batch_summary(
-            batch_records,
-            summary_path,
-        )
+    if args.dry_run:
 
         print(
             "\n"
@@ -520,7 +958,7 @@ def main():
         )
 
         print(
-            "BATCH COMPLETE"
+            "DRY RUN COMPLETE"
         )
 
         print(
@@ -528,27 +966,177 @@ def main():
         )
 
         print(
-            f"\nTotal input tokens: "
-            f"{total_input_tokens:,}"
+            f"\nFigures discovered/requested: "
+            f"{len(figures)}"
         )
 
         print(
-            f"Total output tokens: "
-            f"{total_output_tokens:,}"
+            f"Figures successfully prepared: "
+            f"{len(successful_figures)}"
         )
 
-        print(
-            f"Estimated total cost: "
-            f"${total_cost:.4f}"
-        )
+        if successful_figures:
+
+            print(
+                "\nPrepared:"
+            )
+
+            for name in successful_figures:
+
+                print(
+                    f"  - {name}"
+                )
+
+        if failed_figures:
+
+            print(
+                "\nFailures:"
+            )
+
+            for failure in failed_figures:
+
+                print(
+                    f"  - "
+                    f"{failure['figure']}: "
+                    f"{failure['error']}"
+                )
 
         print(
-            f"\nBatch summary:"
+            "\nAPI NOT CALLED."
         )
 
+        return
+
+    # ========================================================
+    # SAVE BATCH SUMMARY
+    # ========================================================
+
+    summary_path = os.path.join(
+        args.analysis_dir,
+        "batch_summary.json",
+    )
+
+    os.makedirs(
+        args.analysis_dir,
+        exist_ok=True,
+    )
+
+    summary_data = {
+        "figures_requested": (
+            figures
+        ),
+
+        "automatic_figure_discovery": (
+            automatic
+        ),
+
+        "successful_figures": (
+            successful_figures
+        ),
+
+        "failed_figures": (
+            failed_figures
+        ),
+
+        "model": (
+            args.model
+        ),
+
+        "mode": (
+            args.mode
+        ),
+
+        "total_input_tokens": (
+            total_input_tokens
+        ),
+
+        "total_output_tokens": (
+            total_output_tokens
+        ),
+
+        "estimated_total_cost": (
+            total_cost
+        ),
+
+        "analyses": (
+            batch_records
+        ),
+    }
+
+    save_batch_summary(
+        summary_data,
+        summary_path,
+    )
+
+    # ========================================================
+    # FINAL SUMMARY
+    # ========================================================
+
+    print(
+        "\n"
+        + "=" * 80
+    )
+
+    print(
+        "BATCH COMPLETE"
+    )
+
+    print(
+        "=" * 80
+    )
+
+    print(
+        f"\nFigures discovered/requested: "
+        f"{len(figures)}"
+    )
+
+    print(
+        f"Figures successfully prepared: "
+        f"{len(successful_figures)}"
+    )
+
+    print(
+        f"Figure analyses completed: "
+        f"{len(batch_records)}"
+    )
+
+    print(
+        f"\nTotal input tokens: "
+        f"{total_input_tokens:,}"
+    )
+
+    print(
+        f"Total output tokens: "
+        f"{total_output_tokens:,}"
+    )
+
+    print(
+        f"Estimated total cost: "
+        f"${total_cost:.4f}"
+    )
+
+    if failed_figures:
+
         print(
-            summary_path
+            f"\nFailures: "
+            f"{len(failed_figures)}"
         )
+
+        for failure in failed_figures:
+
+            print(
+                f"  - "
+                f"{failure.get('figure')}: "
+                f"{failure.get('error')}"
+            )
+
+    print(
+        f"\nBatch summary:"
+    )
+
+    print(
+        summary_path
+    )
 
 
 if __name__ == "__main__":
