@@ -6,11 +6,20 @@ The project is being developed around three long-term capabilities:
 
 > **BUILD → QUERY → DISCOVER**
 
-- **BUILD** — convert papers into structured scientific evidence, including claims, figures, methods, limitations, public data/code resources, and independent computational checks where appropriate.
+- **BUILD** — convert papers into structured scientific evidence, including claims, figures, methods, limitations, public data/code resources, independent computational checks where appropriate, and claim-level external literature context.
 - **QUERY** — ask questions across papers, evidence, and deposited datasets.
 - **DISCOVER** — use accumulated literature, public data, and eventually internal research data to identify contradictions, unexplored relationships, and new testable hypotheses.
 
-The current implementation is focused primarily on **BUILD**, with the first data-aware components needed for future **QUERY** functionality now in place.
+The current implementation is deep on **BUILD** and has a working, if
+early, **QUERY** prototype layered on top of it: a local chat and browse UI
+that answers questions against the accumulated multi-paper evidence library,
+with structured-intent parsing, a per-paper entity index for gene/protein/
+marker alias resolution across papers, deterministic and optional LLM-
+synthesized answers, and per-turn scoping transparency. **DISCOVER**
+(cross-paper hypothesis generation) has not been started.
+
+The local structured-evidence QUERY v0.1 prototype is documented in
+[docs/QUERY_UI.md](docs/QUERY_UI.md).
 
 ---
 
@@ -146,6 +155,10 @@ Designed for approximately a **2–3 minute read** and includes:
 - main limitation
 - take-home message
 
+Literature context may inform a short interpretation sentence when useful, but
+Quick Review remains a fast orientation document rather than a literature
+review.
+
 #### Deep Review
 
 Designed as a more comprehensive critical review and includes:
@@ -160,6 +173,13 @@ Designed as a more comprehensive critical review and includes:
 - limitations and open questions
 - reproducibility
 - final assessment
+
+Deep Review can integrate the paper's own evidence, existing independent
+computational checks, and a concise selection of external literature context.
+It can distinguish direct support, related-but-not-direct support,
+novel/unresolved claims, mixed or contrasting evidence, and later studies that
+change interpretation. Literature retrieval does not automatically determine
+whether the target paper is correct and never overrides its internal evidence.
 
 ---
 
@@ -195,38 +215,196 @@ These labels refer only to the **independently testable component**, not to the 
 
 # BUILD → QUERY → DISCOVER
 
+## Claim-level literature context
+
+BUILD separates two forms of assessment. **Intrinsic critique** asks what
+evidence the paper itself provides. **Literature-context critique** asks how an
+important claim relates to earlier and subsequent published evidence without
+changing the target paper's evidence record.
+
+Production retrieval composes PubMed, Europe PMC, OpenAlex, and Crossref. It
+preserves provider provenance and search queries and applies a conservative
+claim-level evidence hierarchy:
+
+- **DIRECT**: independent work tests essentially the same scientific claim;
+  relationships may be supporting or contrasting.
+- **RELATED**: experimental work informs the same driver, mechanism, process,
+  or a closely related mechanistic component in a relevant context, without
+  reproducing the complete claim.
+- **FIELD_CONTEXT**: useful biological or methodological background that aids
+  interpretation but does not independently validate the claim.
+- Context-dependent, unclear, and rejected results remain distinguishable.
+
+Generic gene/pathway overlap is not sufficient for supporting evidence. A
+driver-centered claim normally retains its driver-anchor requirement, while a
+descriptive process claim is evaluated using biological-process, model,
+mechanistic-component, outcome, and experimental-evidence overlap. The target
+publication is hard-excluded from supporting itself. Zero direct evidence is
+valid, and absence of replication is not treated as contradiction. Paper
+evidence strength and external field alignment are separate concepts.
+
+Literature context has these CLI policies:
+
+- `off`: paper-only BUILD and intrinsic critique.
+- `targeted` (default): contextualize approximately 3–6 central or major claims using a small set of high-value external sources.
+- `full`: contextualize all eligible claims with broader retrieval; this is
+  still not a formal systematic review.
+- `deep`: backward-compatible alias for `full`; prefer `full` in new commands.
+
+```bash
+# Defaults: analysis off, literature context targeted, visuals curated
+python scripts/generate_paper_reports.py data/paper.pdf
+
+# Paper-only review
+python scripts/generate_paper_reports.py data/paper.pdf --literature-context off
+
+# Broader claim context
+python scripts/generate_paper_reports.py data/paper.pdf --literature-context full
+
+# Refresh literature context and reports while reusing paper extraction
+python scripts/generate_paper_reports.py data/paper.pdf --refresh-literature
+```
+
+Each retained source has a temporal relationship where metadata permits it:
+
+- **historical context**: literature published on or before the target's exact
+  publication date;
+- **subsequent context**: literature published after the target;
+- **current context**: all relevant evidence available at retrieval time.
+
+If exact dates are missing and both records share a year, the relationship is
+`UNKNOWN_SAME_YEAR`, not assumed historical. This matters because a claim may
+have been novel when published and later supported, challenged, or refined;
+retrospective evidence must not be presented as available to the authors.
+
+`claim_context.json` records claim search representations, retained sources,
+rejected candidates (including `TARGET_PUBLICATION`), evidence and relationship
+classes, publication metadata, historical/subsequent/current views, field
+alignment, paper evidence strength, provider provenance, and queries.
+`literature_context/retrieval_manifest.json` records provider routes, failures,
+timestamps, cache statistics, and auditable candidate/retention counts. These
+backend artifacts support the concise Deep Review context and future QUERY
+workflows; reports normally surface only one to three high-value sources per
+major claim.
+
+External retrieval failure is nonfatal: BUILD retains the paper-only assessment
+and marks contextualization incomplete.
+
+ClinicalTrials.gov may additionally be queried for clinical claims; registry
+records remain distinct from peer-reviewed outcome evidence. Configure the
+enabled set, for example, with
+`LITERATURE_PROVIDERS=pubmed,europepmc,openalex,crossref,clinicaltrials`.
+Optional `NCBI_API_KEY`, `NCBI_EMAIL`, `OPENALEX_EMAIL`, and `CROSSREF_EMAIL`
+values improve API etiquette or rate limits; no key is committed or required
+for basic access.
+
+For the handful of most relevant, open-access candidates per claim (`LITERATURE_FULLTEXT_TOP_N`,
+default 5), retrieval also downloads the source's own open-access PDF and extracts its text
+instead of classifying from the abstract alone, so the classifier -- and the "what this source
+found" summary it produces -- sees the paper's actual reported finding, not just an abstract-level
+gloss; set `LITERATURE_FULLTEXT=0` to disable this. (An earlier version of this fetched Europe
+PMC's `fullTextXML` REST endpoint instead; live testing showed that endpoint is not actually
+offered for the articles this pipeline retrieves, open access or not, so full-text mining now
+downloads the PDF Europe PMC does reliably advertise and extracts its text with PyMuPDF.) This is
+best-effort end to end: a missing PMCID, a subscription-required source, a network failure, or a
+PDF that yields no usable text all degrade silently back to abstract-only classification.
+`retrieval_manifest.json` reports `full_text_fetch_attempts` and `full_text_mined_sources` per
+paper so this is auditable without opening the Deep Review. Full-text mining is currently
+citation-only: it does not embed any figure images from the external source.
+
+Retrieval also searches for evidence a claim's own wording would never surface. Every query
+elsewhere is built from entities already named in the claim (the subject, the comparator, the
+outcome), so a real confound the paper never mentions -- a different marker known, from other
+work in the same system, to correlate with the one being tested -- would otherwise never
+generate a search at all. Before challenge-search, an LLM call is asked what else, not named
+in the claim, is independently known in this exact biological system to co-vary with the
+claim's subject or comparator and so could plausibly confound the comparison. A single call is
+unreliable for this: which well-established confound a model names first is somewhat random
+from one run to the next (it might propose EPCR on one run and CXCR4 on the next, both
+defensible), so the same question is asked three times independently and the results are
+merged -- candidates naming the same entity under different aliases (`"EPCR"` vs
+`"PROCR (EPCR, CD201)"`) are clustered together, and an entity multiple samples converge on
+independently is ranked ahead of one only a single sample guessed. The merged answer is never
+asserted as fact: it only becomes a new `CONFOUNDING_VARIABLE` challenge search, and whatever
+it retrieves still has to survive the same evidence-only classify_sources reasoning as every
+other source (see `classify_sources`'s explicit ban on using model memory instead of supplied
+text) before it can appear in a report. Requires an entity and a recognized cell type/model
+system to have something to ground the question in; degrades to whatever samples succeeded, or
+no candidates if every sample fails. `retrieval_manifest.json` reports `confound_candidates_generated`
+per paper (each candidate also carries `proposed_by_samples`, the number of the three samples
+that converged on it), and any that are actually retrieved and classified as contrasting or
+context-dependent show up under `challenge_sources_by_type.CONFOUNDING_VARIABLE` like any other
+challenge type.
+
+Every one of the merged candidates (up to `CONFOUND_MAX_MERGED_CANDIDATES`, currently 5) gets a
+challenge search -- `challenge_intents()` used to slice this to a separate, independent literal
+(`[:3]`) left over from before candidates were merged and ranked, so raising the merge cap to 5
+alone did nothing: a real, 2-of-3-samples confound (EPCR) ranked 4th behind three
+3-of-3 candidates and was silently dropped before a search for it was ever built, one step after
+the ensemble had already done its job of surfacing it. Both that slice and the overall intents
+cap now key off `CONFOUND_MAX_MERGED_CANDIDATES` directly so they can't fall out of sync with it
+again.
+
+A confound candidate is, by construction, a source about an entity the claim itself never
+names -- so `scientific_relevance()`'s ordinary test (does this source share the claim's own
+anchor/driver terms) would reject a real, on-topic confound source for the very reason it's
+useful. A `CONFOUNDING_VARIABLE`-tagged candidate is instead tested against the confound entity
+itself plus the claim's biological-system terms, so a source has to actually discuss the
+proposed confound in the right system to be retained, but is never penalized for lacking the
+original claim's own vocabulary.
+
+The Deep Review's "Evidence that qualifies the interpretation" paragraph synthesizes up to two
+retained challenge sources into prose: one classified `COMPARATOR_SUPPORT` and one whose
+`relationship_class` is `CONTEXT_DEPENDENT`. A single retained source can satisfy both at once
+(e.g. a paper that both supports the comparator marker elsewhere and shows the comparison is
+context-dependent), and the two lists are built independently, so that source is deduplicated
+by identity (DOI/PMID/title) before its sentence is written, rather than being cited twice
+verbatim in the same paragraph.
+
+A confound candidate can also, quite plausibly, already be one of the target paper's own
+citations -- the same prior-work lineage a paper builds on is often exactly where a real
+confound comes from. `citation_graph()` retrieves the paper's own references/citations
+(`retrieval_route="paper_reference"`) separately from, and generally before, the
+`CONFOUNDING_VARIABLE` challenge search runs for the same claim, so the same source can show up
+via both routes and get merged into one record by `deduplicate_sources()`. That merge used to
+only carry over the plural `challenge_intent_ids`/`challenge_intent_types` list fields, silently
+dropping the scalar `confound_entity`/`challenge_intent_type` tags a critical_challenge hit
+carries -- so a source that was genuinely retrieved as a confound candidate, but happened to be
+seen first via `paper_reference`, never got tagged and fell through to the ordinary
+claim-anchor relevance test instead of the confound-specific one, rejecting it for lacking the
+claim's own vocabulary (exactly the failure mode the confound-specific branch above exists to
+avoid). `deduplicate_sources()` now also fills in those scalar tags on merge, without touching
+`retrieval_route` itself, so the source keeps being treated as a historical citation for
+narrative purposes while still being recognized as a confound candidate for relevance testing.
+
+Provider responses are cached beneath each paper's `literature_context/provider_cache/`. Auditable provider routes, queries, failures, cache statistics, and result counts are written to `literature_context/retrieval_manifest.json`. Duplicate records are merged by DOI, PMID, PMCID, then normalized title and year while preserving every discovery provider in `retrieved_via`.
+
+Offline tests mock provider payloads. Live provider tests and the small retrieval benchmark are separate:
+
+```bash
+RUN_LITERATURE_INTEGRATION=1 pytest -m literature_integration
+python scripts/run_literature_retrieval_benchmark.py
+```
+
 ## 1. BUILD
 
 ### Goal
 
-Convert scientific papers and their associated public resources into structured, traceable scientific evidence.
+Convert a scientific publication and its associated public resources into
+structured, traceable evidence. The comprehensive backend is deliberately more
+detailed than the evidence selected for reader-facing reports.
 
 ```text
-Scientific Paper
-      │
-      ▼
-Text + Figures + Legends
-      │
-      ▼
-Scientific Summary
-      │
-      ▼
-Claims + Evidence + Methods + Statistics
-      │
-      ▼
-Public Data / Code Discovery
-      │
-      ▼
-Claim-Specific Resource Selection
-      │
-      ▼
-Independent Analysis
-      │
-      ▼
-Scientific Evidence Package
-      │
-      ├── Quick Review
-      └── Deep Review
+1. Paper parsing
+2. Figure and visual evidence extraction
+3. Scientific evidence extraction
+4. Scientific claim extraction
+5. Claim ↔ evidence mapping
+6. Public-resource discovery and claim-specific selection
+7. Independent-analysis eligibility/results where supported
+8. Claim-level external literature context
+9. Quick Review
+10. Deep Review
 ```
 
 ### Current BUILD capabilities
@@ -249,9 +427,13 @@ Scientific Evidence Package
 - [x] CUT&RUN integration
 - [x] multimodal claim assessment
 - [x] finding-centric evidence maps
+- [x] claim-level external literature retrieval and evidence classification
+- [x] historical, subsequent, and current literature views
+- [x] target-publication exclusion and auditable retrieval manifests
 - [x] Quick Review generation
 - [x] Deep Review generation
 - [x] report-level visual QC and deduplication
+- [x] per-paper entity index (canonicalized genes/markers/pathways/compounds)
 
 ### BUILD still under evaluation
 
@@ -294,6 +476,10 @@ User Question
 - Which papers report a role for VEGFA/KDR signaling?
 - What are the major unresolved questions in AT2 maturation?
 - Which studies disagree about the same mechanism?
+- Which claims across papers have direct independent support?
+- Which findings appeared novel at publication but were later replicated?
+- What prior evidence existed for a claim at the publication date?
+- Which claims remain unresolved across the library?
 
 ### Example data-aware questions
 
@@ -301,6 +487,224 @@ User Question
 - Which of those genes are also directly bound by the regulator?
 - Which published datasets show reduced FOXJ1 expression after perturbation?
 - Are the same pathways altered across multiple deposited datasets?
+
+### Entity index
+
+QUERY needs to recognize when two papers are talking about the same
+gene/protein/marker/pathway/compound even when they name it differently --
+one paper's "EPCR" is another's "PROCR" or "CD201". `app/entity_index.py`
+builds a per-paper `entities.json` alongside the existing BUILD outputs: one
+LLM call reads a paper's already-extracted `scientific_claims.json` and
+`paper_evidence.json` (never the raw PDF, the same post-hoc pattern
+`app/query/library.py` uses for `paper_index.json`) and returns a
+canonicalized entity list -- one entry per distinct entity, its aliases as
+used in that paper, and which claims/findings discuss it and in what role
+(measured marker, perturbation target, regulator, comparator marker, pathway
+context, or biomarker readout). A same-run merge step additionally catches
+any entity the model still split across two list items despite the
+canonicalization instruction, the same alias-token clustering
+`_confound_candidates` uses for independent confound-candidate samples.
+
+This directly fixes a real gap in `app/query/grounding.py`'s `ground_entity`:
+it previously classified entity support with a plain literal substring test,
+so asking about "EPCR" against a paper that only ever writes "PROCR" scored
+`ENTITY_ABSENT` even though the paper is squarely about that gene.
+`ground_entity` now first resolves the queried name against the library's
+entity index and expands the search to every known alias, and additionally
+treats a claim the entity index already links to that entity as supported
+evidence directly, rather than re-deriving it from a second substring pass.
+With no entity index built for a paper yet, behavior is unchanged.
+
+Three related integration fixes went in alongside this: `app/query/conversation.py`'s
+`run_conversation_turn` previously computed `ground_entity`'s alias-resolved
+result and then discarded it, re-filtering the keyword-retrieved records by a
+literal substring test on the raw query term -- silently undoing the alias
+resolution right after finding it. It now uses `ground_entity`'s result
+directly. Separately, `app/query/retrieval.py`'s general-purpose `retrieve()`
+excludes `"entity"` records by default (they duplicate claim/experiment text
+and would otherwise crowd out real evidence in keyword-ranked results) and
+only returns them when explicitly requested via `record_types=["entity"]`.
+
+The third fix is unrelated to entities but was found while exercising the
+Chat interface end-to-end: `_followup_scope` (also in `app/query/conversation.py`)
+previously had no case for a standalone "Which paper(s)/study/studies ..."
+question -- with no explicit paper mention and no reference pronoun, it fell
+through to the `active_conversation` fallback and silently inherited
+whatever single paper a *previous, unrelated* turn had narrowed the
+conversation to, searching only that one paper and never finding an answer
+that was actually elsewhere in the library. "Which paper(s)/study/studies"
+now explicitly resets scope to the full selected library instead. The
+existing cross-paper phrase detection in `parse_query_intent` and
+`retrieve()` also only matched the plural "which papers"/"which studies";
+singular "which paper"/"which study" is now recognized the same way.
+
+A fourth, deeper fix followed from real conversation transcripts: `parse_query_intent`
+(`app/query/intent.py`) originally recognized an entity-grounded question only
+through a small set of hand-written phrase patterns ("role of X", "effect does
+X have", ...). Any phrasing outside that set -- "What is the role of kmt2d?"
+(lowercase, so the `[A-Z]...` identifier regex found nothing) or "How is
+NKX2-1 useful?" (no matching phrase at all) -- silently fell through to noisy,
+unscoped generic retrieval with no signal that entity grounding had even been
+attempted. `app/query/library.py`'s `generate_paper_index()` now also
+aggregates each paper's `entities.json` into a per-paper `entity_vocabulary`
+map (`{name: entity_type}`, covering the canonical symbol and every alias);
+`parse_query_intent` falls back to matching the question against this
+library-wide vocabulary, case- and phrasing-independent, whenever none of the
+phrase patterns already set a target entity. This is additive: an existing
+phrase-pattern match is never overridden, so behavior for a paper with no
+entity index is unchanged.
+
+Building this surfaced one more real bug in `ground_entity`'s mention
+resolution: an entity's `mentions` list names a bare claim id (e.g. `"C001"`),
+but claim ids are only unique *within* a paper -- every paper numbers its own
+claims starting at `C001`. The lookup dict in `_mentioned_claim_records` was
+keyed by id alone, so across a multi-paper library it silently resolved to
+whichever paper's same-numbered claim happened to be indexed last, attaching
+a completely unrelated paper's claim as "supporting evidence" for an entity
+it never mentions. It is now keyed by `(paper_id, record_id)`, scoped to the
+matched entity's own paper.
+
+This work also surfaced (and fixed) a cap issue: `app/entity_index.py`'s
+`ENTITY_MAX_COUNT` bounds the JSON schema's `maxItems` for the LLM's
+structured output, so it is a hard ceiling the model cannot exceed even when
+a paper genuinely discusses more distinct entities. `Kang2025` -- a
+cytokine/marker-dense paper -- hit the old cap of 40 exactly and lost a real,
+claim-cited entity (`NKX2-1`) before ranking even got to it; the
+vocabulary-based fix above cannot recognize an entity that was never indexed
+in the first place. The cap is now 60 (comfortable headroom above every
+paper indexed so far). Any paper that was at or near the old cap needs its
+`entities.json` regenerated to pick up the entities it previously lost --
+run `python scripts/generate_entity_index.py outputs/Kang2025` (or `--all` to
+refresh every paper) and then `python scripts/generate_paper_index.py --all`
+so the regenerated `entity_vocabulary` is picked up.
+
+Two more real bugs turned up replaying an actual multi-question chat session
+end-to-end (not just one question at a time): first, `_followup_scope`
+(`app/query/conversation.py`) still had no case for a standalone question
+that names its *own* new entity -- e.g. asking "What is the role of KMT2D?"
+right after an unrelated single-paper question about a different gene fell
+through to the `active_conversation` fallback and silently searched only
+the *previous* question's paper, producing a confident but wrong
+`NOT_ANSWERABLE` for a gene a completely different paper discusses at
+length. `_followup_scope` now also resets to the full selected library
+whenever the new question resolves its own `target_entity` (via a phrase
+pattern or the vocabulary match above) and no explicit reference word ties
+it to the prior turn -- an explicit continuation ("that", "those", "which
+paper", ...) still takes priority and is unaffected.
+
+Second, `finalize_answerability` (`app/query/capabilities.py`) only
+downgraded `assess_answerability`'s generic `"ANSWERABLE"` default when
+retrieval came back empty *and* the question had a specific required
+capability or measurement. A question with neither (an entity name that
+was never recognized, or any topic the selected papers just don't discuss)
+kept the generic `ANSWERABLE` status even with zero matching records --
+displaying an `ANSWERABLE` badge above an answer that plainly said no
+evidence was found. It now downgrades to `NOT_ANSWERABLE` whenever
+retrieval finds nothing, regardless of whether a specific capability was
+required, so the badge and the answer text can no longer contradict each
+other.
+
+Third: `_followup_scope`'s remaining fallback -- reached only when a
+question carries no explicit continuation signal (a pronoun, "which
+paper", a self-resolved entity) -- used to inherit `state.active_paper_scope`
+(the *previous* question's paper) under an `"active_conversation"` label.
+That is wrong far more often than it helps: "What are different types of
+cells in lung?" asked right after an unrelated single-paper question about
+a different gene returned only that one prior paper's evidence, as if it
+were a complete answer to a question that plainly should search the whole
+library. The fallback now always defaults to the full selected library
+instead. The trade-off is real and deliberate: a genuine multi-turn
+drill-down that wants to stay narrowed without re-naming the paper each
+time now has to say "that"/"it"/"they" to signal the continuation --
+before, it happened automatically. Every existing continuation signal
+(pronouns, "first one", "which paper", a same-question entity match) is
+checked before this fallback and still takes priority, so a properly
+signaled follow-up is unaffected; two existing tests exercising sequential
+drill-down questions were updated to include the pronoun this now
+requires.
+
+Fourth (unrelated to scoping, found while chasing why the "Use configured
+LLM synthesis" toggle stayed disabled): `app/query_ui.py` never called
+`load_dotenv()`, unlike every other entry point in this project
+(`app/main.py`, `app/llm.py`, ...). `OPENAI_API_KEY` in `.env` was
+therefore invisible to Streamlit's process even when correctly set, so the
+toggle's `disabled=not bool(os.getenv("OPENAI_API_KEY"))` check always
+came back disabled. `app/query_ui.py` now loads `.env` too.
+
+Fifth: once the toggle worked, there was no way to tell *after the fact*
+whether a given chat answer had actually been composed by the LLM or had
+silently fallen back to the deterministic template (e.g. because the
+toggle happened to read as unchecked for that specific turn, or the API
+key wasn't visible in that process) -- both `deterministic_answer` and
+`llm_answer` returned answers shaped identically apart from their prose.
+Both now tag their result with `"mode": "deterministic"` or `"mode":
+"llm"`, and a fallback inside `llm_answer` also records
+`"llm_fallback_reason"` (`"not_answerable_or_no_records"` or
+`"missing_openai_api_key"`). `app/query_ui.py` shows this next to each
+answer's answerability badge (e.g. "ANSWERABLE · 🤖 LLM-synthesized" vs
+"ANSWERABLE · 📋 Template"), so which mode actually produced a given
+answer is never a guess.
+
+### Chat debug transparency
+
+Each chat answer now has a "How this was scoped" expander next to
+"Supporting evidence", showing `scope_source` (e.g. `new_entity_question`,
+`previous_results`, `ui_selection`), the papers actually searched, the
+resolved `target_entity`/`entity_type` and `entity_grounding_status` when
+applicable, `query_type`, and which papers the answer actually drew from.
+This is the same internal state that took several rounds of back-and-forth
+to surface while debugging the scope-stickiness and answerability bugs
+above -- it's now visible directly in the UI, so a wrong-looking answer is
+diagnosable in one glance instead of a guessing game.
+
+### Methodology questions ("controls", "workflow", author citations)
+
+Three more real gaps turned up asking questions someone would actually ask
+to use a paper's methods in their own work -- "What are the controls used
+in Golden et al." and "Tell me the workflow used by Vanuytsel et al.":
+
+`_paper_mentions` (`app/query/intent.py`) only recognized an author-citation
+alias ("Vanuytsel et al.") when introduced by "in/from/within" -- "used *by*
+Vanuytsel et al." was never scoped to that paper at all. A citation-shaped
+alias ("`<Surname> et al`" or "`<Surname> <Year>`") is now recognized
+wherever it appears in the question, no preposition required; a bare
+surname alone still needs the contextual check, since alone it could
+collide with an ordinary word.
+
+`retrieve()`'s scoring (`app/query/retrieval.py`) never looked at an
+experiment record's `controls`/`protocols` fields at all -- neither for
+token-overlap scoring nor in the pre-score relevance filter -- so "the
+controls used" and a control literally labeled `"WT"` shared no token, and
+the record was discarded before scoring ever ran. `controls`/`protocols`
+(plus `groups`/`readouts`/`model_system`/`cell_types`/`tissues`) now feed
+the token-overlap scorer, methodology keywords ("control(s)", "workflow",
+"protocol(s)", "procedure") join the existing zero-overlap bypass list
+(alongside "limitation", "public data", ...), and `_intent_boost` directly
+boosts an experiment record when the question asks about controls/workflow
+and that record actually has them populated.
+
+Separately, `paper_evidence.json`'s paper-level `workflow_steps`,
+`controls`, and `experimental_design` -- distinct from any per-experiment
+`controls`/`protocols`, and present even for a paper with no
+`experiments.json` at all (e.g. `Kim_NatureComm`) -- were not indexed by
+any record type, so a methodology question about such a paper had nothing
+to find even though the answer was sitting in already-extracted BUILD
+output. They're now folded into the existing paper-level `"method"`
+record, and `deterministic_answer` prints their actual content (numbered
+workflow steps, named controls and their purpose) instead of falling
+through to a generic "title only" line.
+
+```bash
+# Generate entities.json for one paper (reads existing BUILD JSON, no PDF)
+python scripts/generate_entity_index.py outputs/PaperID
+
+# Generate it for every paper with scientific_claims.json under outputs/
+python scripts/generate_entity_index.py --all
+
+# Regenerate paper_index.json (e.g. to pick up entity_vocabulary after
+# entities.json changes) -- local/deterministic, no LLM or network call
+python scripts/generate_paper_index.py --all
+```
 
 ### Planned QUERY capabilities
 
@@ -314,6 +718,10 @@ User Question
 - [ ] analysis-module dispatch for new computational questions
 - [ ] source-linked answers
 - [ ] provenance for newly generated analyses
+
+Structured `claim_context.json` metadata is designed to support these future
+cross-paper questions, but complete claim-context aggregation is not yet a
+finished QUERY capability.
 
 ---
 
@@ -476,6 +884,10 @@ outputs/PAPER_ID/
 ├── paper_evidence.json
 ├── scientific_claims.json
 ├── paper_finding_evidence_map.json
+├── claim_context.json
+├── literature_context/
+│   ├── retrieval_manifest.json
+│   └── provider_cache/
 │
 ├── public_data/
 │   ├── public_resources.json
@@ -547,6 +959,11 @@ The prototype has successfully performed:
 - expression + genomic-occupancy integration
 - calibrated claim-level assessment
 - evidence-integrated Quick and Deep Reviews
+- a QUERY chat/browse prototype answering questions against the accumulated
+  multi-paper library, including methodology questions ("what were the
+  controls", "what was the workflow") and author-citation-scoped questions
+  ("...used by Vanuytsel et al."), with deterministic and optional
+  LLM-synthesized answers and a per-turn scoping/provenance breakdown
 
 This should be considered a **proof of concept**, not evidence that all future paper types can already be analyzed automatically.
 
@@ -576,11 +993,23 @@ Never commit `.env` or API credentials.
 
 ## Basic paper processing
 
-For supported papers, the current reusable workflow can be initiated with:
+For supported papers, the recommended routine BUILD is:
 
 ```bash
-python scripts/generate_paper_reports.py data/new_paper.pdf
+python scripts/generate_paper_reports.py data/new_paper.pdf \
+  --paper-id Smith2026 \
+  --analysis-policy selective \
+  --literature-context targeted \
+  --visual-policy curated
 ```
+
+`selective` makes supported high-value independent checks eligible where
+existing resources/results permit them; `targeted` retrieves focused context
+for important claims; and `curated` keeps visuals concise. The actual
+`--analysis-policy` default is `off`, so request `selective` explicitly.
+
+For every runner option, default, rebuild rule, and worked command example, see
+[the `generate_paper_reports.py` command guide](scripts/README_generate_paper_reports.md).
 
 Completed stages are reused where possible to avoid repeating unnecessary API calls.
 
@@ -678,8 +1107,30 @@ The workflow will be evaluated using papers with different designs, including:
 - [ ] improve automated regression testing
 - [ ] formalize a scientific-evaluation benchmark
 - [ ] stabilize the evidence schema
-- [ ] begin persistent multi-paper library design
-- [ ] design the first Query prototype
+- [x] design and build the first QUERY prototype (chat + browse UI, entity
+      index, structured-intent parsing over the multi-paper library)
+- [ ] keep hardening QUERY against real methodology/multi-entity questions
+      before broadening scope (current explicit priority; see "Planned QUERY
+      capabilities" above)
+- [ ] freeze/stabilize the drifting test fixtures under `outputs/` that a
+      handful of existing tests assert against directly
+
+### Product-surface direction (not yet started)
+
+Discussed but deliberately not started yet, in priority order once QUERY
+hardening is far enough along:
+
+- a landing page with a summary table of the paper library, from which
+  someone can open a paper's Quick/Deep Review
+- an upload flow that runs BUILD on a paper of the user's choosing and
+  produces a Quick and Deep Review they can read, print, and (eventually)
+  listen to
+- a QUERY page for searching the library, as described above
+
+Audio narration ("listen to" a review) is being treated as a forward design
+constraint now -- report content should stay structured/spoken-friendly
+rather than assuming a printed/visual-only reader -- without building
+text-to-speech itself yet.
 
 ---
 
@@ -759,3 +1210,52 @@ Scientific Paper AI is an experimental research-software project focused on comb
 > **scientific literature + AI + evidence modeling + computational biology**
 
 into a system that makes scientific knowledge more structured, testable, and useful for research.
+## Experimental context, analysis policy, and Report V3
+
+Paper evidence may include an optional, query-oriented `experimental_context` object. It records raw and normalized labels, source evidence, uncertainty, models, protocols, factors and comparisons, perturbations, controls, timepoints, assays, and replicate structure. Historical evidence files without this object remain supported.
+
+The comprehensive backend can also store an optional `experiments` collection,
+or the same collection in a sibling `experiments.json`. Each experiment records
+claim links, normalized filter fields, explicit comparisons, controls, timing,
+readouts, replicate units, figure panels, statistics, resources, provenance,
+and uncertainty. Scientifically distinct experiments remain separate even when
+they use the same perturbation.
+
+Report selection follows `backend evidence -> finding importance -> report mode
+-> text/figure budget -> rendered report`. Quick Review selects only the
+highest-priority orientation material; Deep Review selects all major findings
+and decisive evidence; future Query reads the comprehensive structured backend.
+Report omission never removes backend evidence.
+
+Independent analysis is governed separately from public-resource discovery:
+
+- `off`: the normal BUILD default; discover and map resources, but do not download large data or run biological analysis.
+- `selective`: an explicitly requested additive layer; mark supported,
+  high-value checks for major claims as eligible and reuse existing results
+  where available.
+- `full`: mark all applicable supported checks as eligible; potentially more
+  data- and compute-intensive.
+
+The canonical `generate_paper_reports.py` entry point currently controls
+eligibility and reuse but does not launch new modality-specific independent-
+analysis runners.
+
+Create the machine-readable decision before report generation:
+
+```bash
+python -m app.analysis_policy \
+  --analysis-policy selective \
+  --claims outputs/<paper_id>/scientific_claims.json \
+  --finding-map outputs/<paper_id>/paper_finding_evidence_map.json \
+  --resource-map outputs/<paper_id>/public_data/claim_resource_map.json \
+  --paper-root outputs/<paper_id> \
+  --output outputs/<paper_id>/analysis_decision.json
+```
+
+Generate the current six-section review with `python -m app.report_generator ... --report-architecture v4 --analysis-policy off --experimental-context ... --experiments ... --analysis-decision ...`. Backend files remain comprehensive; reports select only the evidence needed to interpret major findings, while future query workflows can expose additional depth.
+
+`python scripts/generate_paper_reports.py data/<paper>.pdf --analysis-policy selective`
+reuses valid extracted text, figures, paper evidence, experiment records,
+claims, resources, literature context, and existing policy-specific results.
+Selective validation evidence is additive and must not overwrite paper-derived
+evidence.

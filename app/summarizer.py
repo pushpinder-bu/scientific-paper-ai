@@ -1,7 +1,4 @@
-try:
-    from openai import OpenAI
-except ModuleNotFoundError:
-    OpenAI = None
+from .llm import LLMClient
 
 from .chunker import (
     create_chunks
@@ -53,12 +50,12 @@ def summarize_chunk(
     Analyze one scientific-paper chunk.
     """
 
-    response = client.responses.create(
+    return client.generate(
+        system_prompt="",
+        user_prompt=prompt,
         model=model,
-        input=prompt
+        task="summarizer",
     )
-
-    return response.output_text
 
 
 def synthesize_summaries(
@@ -86,12 +83,12 @@ def synthesize_summaries(
         combined
     )
 
-    response = client.responses.create(
+    return client.generate(
+        system_prompt="",
+        user_prompt=prompt,
         model=model,
-        input=prompt
+        task="summarizer",
     )
-
-    return response.output_text
 
 
 def text_to_pages(
@@ -129,15 +126,14 @@ def summarize_paper(
     if not chunks:
         return ""
 
-    if OpenAI is None:
-
+    try:
+        client = LLMClient()
+    except ModuleNotFoundError as error:
         raise ModuleNotFoundError(
             "The openai package is required for text summarization. "
             "Install dependencies with pip install -r requirements.txt, "
             "or run app.main with --no-summary."
-        )
-
-    client = OpenAI()
+        ) from error
 
     chunk_prompts = prepare_chunk_prompts(
         chunks

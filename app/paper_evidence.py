@@ -12,7 +12,8 @@ except ModuleNotFoundError:
     import fitz as pymupdf
 
 from dotenv import load_dotenv
-from openai import OpenAI
+
+from .llm import LLMClient
 
 from .paper_evidence_prompts import (
     PAPER_EVIDENCE_SYSTEM_PROMPT,
@@ -20,7 +21,7 @@ from .paper_evidence_prompts import (
 )
 
 from .paper_evidence_schema import (
-    PAPER_EVIDENCE_SCHEMA,
+    PAPER_EVIDENCE_GENERATION_SCHEMA,
 )
 
 
@@ -439,8 +440,6 @@ def generate_paper_evidence(
     Generate a structured scientific evidence object.
     """
 
-    client = OpenAI()
-
     user_prompt = (
         build_paper_evidence_prompt(
             text_summary=text_summary,
@@ -451,109 +450,22 @@ def generate_paper_evidence(
         )
     )
 
-    response = client.responses.create(
-
+    evidence, usage, response_id = LLMClient().generate_structured(
+        system_prompt=PAPER_EVIDENCE_SYSTEM_PROMPT,
+        user_prompt=user_prompt,
+        schema=PAPER_EVIDENCE_GENERATION_SCHEMA,
+        schema_name="paper_evidence",
+        schema_description="Structured scientific evidence record for a research paper.",
         model=model,
-
-        reasoning={
-            "effort": reasoning_effort
-        },
-
-        input=[
-            {
-                "role": "developer",
-                "content": [
-                    {
-                        "type": "input_text",
-                        "text": (
-                            PAPER_EVIDENCE_SYSTEM_PROMPT
-                        )
-                    }
-                ]
-            },
-
-            {
-                "role": "user",
-                "content": [
-                    {
-                        "type": "input_text",
-                        "text": user_prompt
-                    }
-                ]
-            }
-        ],
-
-        text={
-            "format": {
-                "type": "json_schema",
-
-                "name": (
-                    "paper_evidence"
-                ),
-
-                "description": (
-                    "Structured scientific evidence "
-                    "record for a research paper."
-                ),
-
-                "schema": (
-                    PAPER_EVIDENCE_SCHEMA
-                ),
-
-                "strict": True,
-            }
-        }
+        reasoning_effort=reasoning_effort,
+        task="paper_evidence",
     )
-
-    if not response.output_text:
-
-        raise RuntimeError(
-            "The API returned no structured output."
-        )
-
-    try:
-
-        evidence = json.loads(
-            response.output_text
-        )
-
-    except json.JSONDecodeError as error:
-
-        raise RuntimeError(
-            "Structured output could not be "
-            "decoded as JSON."
-        ) from error
-
-    usage = {
-        "input_tokens": 0,
-        "output_tokens": 0,
-    }
-
-    if response.usage is not None:
-
-        usage[
-            "input_tokens"
-        ] = (
-            response.usage.input_tokens
-            or
-            0
-        )
-
-        usage[
-            "output_tokens"
-        ] = (
-            response.usage.output_tokens
-            or
-            0
-        )
 
     return (
         evidence,
         usage,
-        response.id,
+        response_id,
     )
-
-
 # ============================================================
 # SAVE OUTPUT
 # ============================================================

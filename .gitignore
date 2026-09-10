@@ -239,3 +239,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local scratch / agent tooling (not project source)
+tmp/
+.agents/
+_to_delete/

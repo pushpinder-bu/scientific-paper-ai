@@ -1544,6 +1544,22 @@ def crop_evidence_region(
 
         return None
 
+    # Some preprints encode a full-page figure as vectors while exposing only
+    # the running-header raster as the registry's visual cluster. A very short
+    # full-width bbox is therefore not credible figure geometry. Recover the
+    # printable page region before panel-label inference rather than emitting
+    # a thin, unreadable strip.
+    page_width=float(page_metadata.get("page_width") or 0)
+    page_height=float(page_metadata.get("page_height") or 0)
+    registry_bbox=figure_bbox.copy()
+    geometry_fallback=False
+    if page_width and page_height and (
+        bbox_height(figure_bbox) < page_height*.18
+        or bbox_width(figure_bbox) < page_width*.30
+    ):
+        figure_bbox={"x0":page_width*.025,"y0":page_height*.035,"x1":page_width*.975,"y1":page_height*.94}
+        geometry_fallback=True
+
     labels = (
         get_figure_panel_labels(
             page_metadata,
@@ -1697,6 +1713,12 @@ def crop_evidence_region(
         "bbox": (
             evidence_bbox
         ),
+
+        "registry_bbox": registry_bbox,
+
+        "geometry_fallback": geometry_fallback,
+
+        "geometry_fallback_reason": "implausibly_small_registry_bbox" if geometry_fallback else None,
 
         "aliases": (
             make_reference_aliases(

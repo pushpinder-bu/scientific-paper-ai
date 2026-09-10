@@ -55,6 +55,7 @@ def get_paper_id(
 def create_output_directories(
     pdf_path,
     base_output_dir="outputs",
+    paper_id=None,
 ):
     """
     Create paper-specific output directories.
@@ -65,9 +66,7 @@ def create_output_directories(
         Paths used by the rest of the pipeline.
     """
 
-    paper_id = get_paper_id(
-        pdf_path
-    )
+    paper_id = paper_id or get_paper_id(pdf_path)
 
     paper_dir = os.path.join(
         base_output_dir,
@@ -284,6 +283,7 @@ def save_extracted_text(
 def process_paper(
     pdf_path,
     base_output_dir="outputs",
+    paper_id_override=None,
     run_summary=True,
     run_figures=True,
     figure_dpi=150,
@@ -330,6 +330,7 @@ def process_paper(
             base_output_dir=(
                 base_output_dir
             ),
+            paper_id=paper_id_override,
         )
     )
 
@@ -756,6 +757,7 @@ def main():
             "Default: outputs"
         ),
     )
+    parser.add_argument("--paper-id", default=None, help="Optional safe output identifier.")
 
     # --------------------------------------------------------
     # PIPELINE CONTROL
@@ -803,6 +805,7 @@ def main():
         base_output_dir=(
             args.output_dir
         ),
+        paper_id_override=args.paper_id,
 
         run_summary=(
             not args.no_summary

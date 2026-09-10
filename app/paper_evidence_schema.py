@@ -1,5 +1,10 @@
 # app/paper_evidence_schema.py
 
+import copy
+
+from .experimental_context_schema import EXPERIMENTAL_CONTEXT_SCHEMA
+from .experiment_schema import EXPERIMENT_SCHEMA
+
 
 PAPER_EVIDENCE_SCHEMA = {
     "type": "object",
@@ -182,6 +187,13 @@ PAPER_EVIDENCE_SCHEMA = {
             }
         },
 
+        # Optional for backward compatibility with historical evidence files.
+        "experimental_context": EXPERIMENTAL_CONTEXT_SCHEMA,
+        "experiments": {
+            "type": "array",
+            "items": EXPERIMENT_SCHEMA,
+        },
+
         # ====================================================
         # WORKFLOW
         # ====================================================
@@ -292,6 +304,20 @@ PAPER_EVIDENCE_SCHEMA = {
                             "moderate",
                             "low"
                         ]
+                    },
+                    "structured_subfindings": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": False,
+                            "properties": {
+                                "subfinding_id": {"type": "string"},
+                                "finding": {"type": "string"},
+                                "figure_panels": {"type": "array", "items": {"type": "string"}},
+                                "source_evidence": {"type": "array", "items": {"type": "string"}}
+                            },
+                            "required": ["subfinding_id", "finding", "figure_panels", "source_evidence"]
+                        }
                     }
                 },
                 "required": [
@@ -1044,3 +1070,10 @@ PAPER_EVIDENCE_SCHEMA = {
         "key_takeaway"
     ]
 }
+
+# Historical storage remains backward compatible, while new strict structured
+# output must populate the comprehensive additions. This avoids making old JSON
+# invalid solely because it predates experiment-level extraction.
+PAPER_EVIDENCE_GENERATION_SCHEMA = copy.deepcopy(PAPER_EVIDENCE_SCHEMA)
+PAPER_EVIDENCE_GENERATION_SCHEMA["required"].extend(["experimental_context", "experiments"])
+PAPER_EVIDENCE_GENERATION_SCHEMA["properties"]["major_findings"]["items"]["required"].append("structured_subfindings")
