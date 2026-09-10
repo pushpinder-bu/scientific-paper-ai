@@ -1,0 +1,288 @@
+{
+  "paper_id": "Lin2026",
+  "claims": [
+    {
+      "claim_id": "C001",
+      "claim_text": "ITGA3-based sorting yields a higher frequency of functional long-term repopulating HSCs after xenotransplantation than CD49f sorting, measured as SCID-repopulating cell frequency in human mobilized peripheral blood CD34+ HSPCs.",
+      "search_representation": {
+        "claim_id": "C001",
+        "claim_text": "ITGA3-based sorting yields a higher frequency of functional long-term repopulating HSCs after xenotransplantation than CD49f sorting, measured as SCID-repopulating cell frequency in human mobilized peripheral blood CD34+ HSPCs.",
+        "subject_entities": [
+          "ITGA3-based",
+          "CD49f",
+          "CD34"
+        ],
+        "subject": "ITGA3",
+        "comparator": "CD49f",
+        "perturbation_or_exposure": "",
+        "direction": "higher",
+        "outcome": "SCID-repopulating cell frequency; long-term repopulating activity",
+        "biological_process": "model_performance",
+        "cell_type": [
+          "hematopoietic stem cells",
+          "hematopoietic stem and progenitor cells",
+          "CD34+ cells"
+        ],
+        "tissue": [
+          "mobilized peripheral blood",
+          "peripheral blood"
+        ],
+        "species": [
+          "human",
+          "mouse"
+        ],
+        "model_system": [
+          "Mobilized peripheral blood CD34+ HSPCs (adult donors)",
+          "NSG xenotransplant recipients"
+        ],
+        "assay_readout": [
+          "xenotransplantation"
+        ],
+        "temporal_context": [],
+        "functional_endpoint": [
+          "SCID-repopulating cell frequency",
+          "long-term repopulating activity"
+        ],
+        "important_synonyms": [
+          "hematopoietic stem cell",
+          "haematopoietic stem cell",
+          "HSC",
+          "HSPC",
+          "CD34+",
+          "engraftment",
+          "repopulation",
+          "repopulating activity",
+          "long-term repopulation",
+          "transplantation",
+          "xenotransplantation",
+          "SCID-repopulating cell",
+          "SRC"
+        ],
+        "claim_type": "marker",
+        "literature_decomposition": {
+          "direct_claim": "ITGA3-based sorting yields a higher frequency of functional long-term repopulating HSCs after xenotransplantation than CD49f sorting, measured as SCID-repopulating cell frequency in human mobilized peripheral blood CD34+ HSPCs.",
+          "biological_components": [],
+          "model_system_context": [
+            "Mobilized peripheral blood CD34+ HSPCs (adult donors)",
+            "NSG xenotransplant recipients"
+          ],
+          "methodological_context": [],
+          "boundary_conditions": []
+        },
+        "experimental_contrasts": [
+          {
+            "additional_co_defining_variables": [
+              {
+                "group_a": [
+                  "EPCR",
+                  "CD133"
+                ],
+                "group_b": [
+                  "CD38"
+                ]
+              }
+            ]
+          }
+        ],
+        "contrast_anchors": [
+          "EPCR",
+          "CD133",
+          "CD38"
+        ],
+        "alternative_attribution_hypotheses": [],
+        "anchor_terms": [
+          "ITGA3-based",
+          "long-term",
+          "HSCs",
+          "CD49f",
+          "SCID-repopulating",
+          "CD34",
+          "HSPCs",
+          "Mobilized peripheral blood CD34 HSPCs adult donors",
+          "NSG xenotransplant recipients",
+          "EPCR",
+          "CD133",
+          "CD38"
+        ],
+        "specific_anchor_terms": [
+          "ITGA3-based",
+          "HSCs",
+          "CD49f",
+          "SCID-repopulating",
+          "CD34",
+          "HSPCs",
+          "Mobilized peripheral blood CD34 HSPCs adult donors",
+          "NSG xenotransplant recipients",
+          "EPCR",
+          "CD133",
+          "CD38"
+        ],
+        "rare_anchor_terms": [
+          "ITGA3-based",
+          "long-term",
+          "HSCs",
+          "SCID-repopulating",
+          "HSPCs",
+          "Mobilized peripheral blood CD34 HSPCs adult donors",
+          "NSG xenotransplant recipients",
+          "EPCR",
+          "CD133",
+          "CD38"
+        ],
+        "unique_anchor_terms": [
+          "SCID-repopulating",
+          "EPCR",
+          "CD133",
+          "CD38"
+        ],
+        "model_anchor_terms": [
+          "Mobilized peripheral blood CD34 HSPCs adult donors",
+          "NSG xenotransplant recipients"
+        ],
+        "context_terms": [
+          "Mobilized",
+          "peripheral",
+          "blood",
+          "CD34",
+          "HSPCs",
+          "adult",
+          "donors",
+          "NSG",
+          "xenotransplant",
+          "recipients"
+        ],
+        "outcome_terms": [
+          "functional",
+          "long-term",
+          "repopulating",
+          "HSCs",
+          "after",
+          "xenotransplantation",
+          "than",
+          "CD49f",
+          "sorting",
+          "measured",
+          "SCID-repopulating",
+          "frequency",
+          "mobilized",
+          "peripheral",
+          "blood",
+          "CD34",
+          "HSPCs"
+        ],
+        "key_outcome_terms": [
+          "functional",
+          "long-term",
+          "repopulating",
+          "HSCs",
+          "xenotransplantation",
+          "CD49f",
+          "sorting",
+          "measured",
+          "SCID-repopulating",
+          "frequency",
+          "mobilized",
+          "peripheral",
+          "CD34",
+          "HSPCs"
+        ],
+        "claim_components": {
+          "driver": "",
+          "driver_terms": [],
+          "driver_aliases": [],
+          "alias_context_terms": [],
+          "molecular_effect_terms": [],
+          "downstream_entities": [
+            "ITGA3-based",
+            "CD49f",
+            "CD34"
+          ],
+          "phenotype_terms": [
+            "functional",
+            "long-term",
+            "repopulating",
+            "HSCs",
+            "xenotransplantation",
+            "CD49f",
+            "sorting",
+            "measured",
+            "SCID-repopulating",
+            "frequency",
+            "mobilized",
+            "peripheral",
+            "CD34",
+            "HSPCs"
+          ]
+        },
+        "requires_driver_anchor": false
+      },
+      "field_alignment": "NOVEL_OR_UNRESOLVED",
+      "paper_evidence_strength": "STRONG",
+      "current_context": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "all_sources": [
+          {
+            "title": "Comparative marker enrichment strategies for ex vivo expanded human hematopoietic stem cells",
+            "authors": [
+              "Okafor A",
+              "Lindqvist B"
+            ],
+            "year": 2019,
+            "doi": "10.1/fixture-c001-historical",
+            "relevant_excerpt_or_summary": "identified ITGA3 as a functional marker of ex vivo expanded long-term repopulating human hematopoietic stem cells, outperforming CD49f-based sorting in xenotransplantation assays.",
+            "relationship_class": "RELATED_SUPPORTING",
+            "evidence_level": "RELATED_SUPPORTING_EVIDENCE",
+            "temporal_relationship": "HISTORICAL",
+            "retrieval_route": "claim_search",
+            "publication_subtype": "FULL_ARTICLE",
+            "peer_review_status": "peer_reviewed",
+            "scientific_relevance_score": 30
+          }
+        ]
+      },
+      "challenge_search_status": "performed",
+      "challenge_evidence": [
+        {
+          "title": "Comparator-marker enrichment retains partial function across alternative culture conditions",
+          "authors": [
+            "Halvorsen D",
+            "Petrova C"
+          ],
+          "year": 2020,
+          "doi": "10.1/fixture-c001-comparator",
+          "relevant_excerpt_or_summary": "demonstrated that CD49f-based enrichment retains functional long-term repopulating cells under alternative culture conditions.",
+          "relationship_class": "CONTEXT_DEPENDENT",
+          "evidence_level": "RELATED_SUPPORTING_EVIDENCE",
+          "temporal_relationship": "CURRENT",
+          "retrieval_route": "claim_search",
+          "publication_subtype": "FULL_ARTICLE",
+          "peer_review_status": "peer_reviewed",
+          "scientific_relevance_score": 30,
+          "challenge_type": "COMPARATOR_SUPPORT",
+          "evidence_weight": "FULL_TEXT",
+          "relationship_confidence": 0.8
+        },
+        {
+          "title": "Enrichment marker performance varies with donor source and culture duration",
+          "authors": [
+            "Ferreira M",
+            "Lindqvist B"
+          ],
+          "year": 2021,
+          "doi": "10.1/fixture-c001-boundary",
+          "relevant_excerpt_or_summary": "found that ITGA3-based enrichment advantage narrows in longer cultures and cord-blood donor material relative to mobilized peripheral blood.",
+          "relationship_class": "CONTEXT_DEPENDENT",
+          "evidence_level": "RELATED_SUPPORTING_EVIDENCE",
+          "temporal_relationship": "CURRENT",
+          "retrieval_route": "claim_search",
+          "publication_subtype": "FULL_ARTICLE",
+          "peer_review_status": "peer_reviewed",
+          "scientific_relevance_score": 30,
+          "challenge_type": "CONTEXT_SPECIFIC",
+          "evidence_weight": "FULL_TEXT",
+          "relationship_confidence": 0.7
+        }
+      ]
+    }
+  ]
+}

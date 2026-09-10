@@ -1,0 +1,1446 @@
+{
+  "schema_version": "2.1",
+  "paper_id": "Lin2026",
+  "report_organization": "major_scientific_findings",
+  "interpretation_rule": "Paper evidence is canonical; independent evidence is optional and additive.",
+  "relationship_provenance": [],
+  "findings": [
+    {
+      "finding_id": "C001",
+      "experiment_ids": [
+        "EXP1"
+      ],
+      "structured_subfindings": [],
+      "finding": "Short-term (4-day) clinically relevant culture remodels human CD34+ HSPCs toward myeloid-associated transcriptional programs and reduces CD38 mRNA and surface protein expression.",
+      "paper_claim": "Short-term (4-day) clinically relevant culture remodels human CD34+ HSPCs toward myeloid-associated transcriptional programs and reduces CD38 mRNA and surface protein expression.",
+      "experimental_contrasts": [
+        {
+          "claim_id": "C001",
+          "comparison_id": "C001-EXP1-F1",
+          "comparison_text": "day 4 vs day 0",
+          "group_a": {
+            "label": "immediately post-thaw",
+            "focal_variable": "immediately post-thaw",
+            "positive_conditions": [],
+            "negative_conditions": [],
+            "treatments": [],
+            "perturbations": [],
+            "genotype": [],
+            "cell_type": [
+              "CD34+ HSPCs",
+              "CD34-positive hematopoietic stem and progenitor cells"
+            ],
+            "tissue_source": [
+              "mobilized peripheral blood",
+              "peripheral blood (mobilized)",
+              "peripheral blood"
+            ],
+            "timepoint": [],
+            "culture_condition": [
+              "SCGM + TPO, SCF, FLT3-L; 4 days",
+              "Ex vivo culture model (4 days)",
+              "ex vivo culture"
+            ],
+            "preprocessing": [],
+            "assay_readout": [
+              "single-cell RNA-seq",
+              "scRNA-seq",
+              "single-cell RNA sequencing",
+              "CD33, MPO, SPI1, CEBPA, IRF2BP2 up; CD38 down",
+              "Differential expression of lineage and stemness markers; cell-state composition",
+              "gene expression changes",
+              "cell-state frequencies"
+            ],
+            "other_defining_variables": [],
+            "intervention": {
+              "type": [],
+              "target": [],
+              "dose": [],
+              "duration": [],
+              "timing": [],
+              "vehicle_control": []
+            }
+          },
+          "group_b": {
+            "label": "4 days",
+            "focal_variable": "4 days",
+            "positive_conditions": [],
+            "negative_conditions": [],
+            "treatments": [],
+            "perturbations": [],
+            "genotype": [],
+            "cell_type": [
+              "CD34+ HSPCs",
+              "CD34-positive hematopoietic stem and progenitor cells"
+            ],
+            "tissue_source": [
+              "mobilized peripheral blood",
+              "peripheral blood (mobilized)",
+              "peripheral blood"
+            ],
+            "timepoint": [],
+            "culture_condition": [
+              "SCGM + TPO, SCF, FLT3-L; 4 days",
+              "Ex vivo culture model (4 days)",
+              "ex vivo culture"
+            ],
+            "preprocessing": [],
+            "assay_readout": [
+              "single-cell RNA-seq",
+              "scRNA-seq",
+              "single-cell RNA sequencing",
+              "CD33, MPO, SPI1, CEBPA, IRF2BP2 up; CD38 down",
+              "Differential expression of lineage and stemness markers; cell-state composition",
+              "gene expression changes",
+              "cell-state frequencies"
+            ],
+            "other_defining_variables": [],
+            "intervention": {
+              "type": [],
+              "target": [],
+              "dose": [],
+              "duration": [],
+              "timing": [],
+              "vehicle_control": []
+            }
+          },
+          "shared_variables": [
+            {
+              "variable": "cell_type",
+              "value": "CD34+ HSPCs"
+            },
+            {
+              "variable": "cell_type",
+              "value": "CD34-positive hematopoietic stem and progenitor cells"
+            },
+            {
+              "variable": "tissue_source",
+              "value": "mobilized peripheral blood"
+            },
+            {
+              "variable": "tissue_source",
+              "value": "peripheral blood (mobilized)"
+            },
+            {
+              "variable": "tissue_source",
+              "value": "peripheral blood"
+            },
+            {
+              "variable": "culture_condition",
+              "value": "SCGM + TPO, SCF, FLT3-L; 4 days"
+            },
+            {
+              "variable": "culture_condition",
+              "value": "Ex vivo culture model (4 days)"
+            },
+            {
+              "variable": "culture_condition",
+              "value": "ex vivo culture"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "single-cell RNA-seq"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "scRNA-seq"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "single-cell RNA sequencing"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "CD33, MPO, SPI1, CEBPA, IRF2BP2 up; CD38 down"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "Differential expression of lineage and stemness markers; cell-state composition"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "gene expression changes"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "cell-state frequencies"
+            }
+          ],
+          "differing_variables": [],
+          "intended_experimental_variables": [],
+          "additional_co_defining_variables": [],
+          "unresolved_variables": [
+            "group-specific timepoint was not recoverable"
+          ],
+          "contrast_class": "CLEAN_SINGLE_VARIABLE_COMPARISON",
+          "attribution_scope": [
+            "STRATEGY_LEVEL_SUPPORTED",
+            "FOCAL_VARIABLE_ISOLATED"
+          ],
+          "potential_alternative_attributions": [],
+          "evidence_provenance": [
+            {
+              "artifact": "experiments.json",
+              "experiment_id": "EXP1",
+              "factor": "preculture vs day 4"
+            },
+            {
+              "artifact": "paper_evidence.json",
+              "evidence": "operational group definitions and linked methods"
+            }
+          ],
+          "confidence": "MODERATE"
+        }
+      ],
+      "paper_evidence_types": [
+        "figure"
+      ],
+      "paper_evidence": [
+        {
+          "source": "Supplementary Fig. 1B-D",
+          "evidence_type": "figure",
+          "experiment": "scRNA-seq and flow cytometry",
+          "result": "Upregulation of CD33, MPO, SPI1, CEBPA, IRF2BP2 after 4 days; CD38 mRNA and surface protein downregulated.",
+          "supports_claim": "strongly"
+        },
+        {
+          "source": "Figure 1B",
+          "evidence_type": "figure",
+          "experiment": "scRNA-seq",
+          "result": "Preculture vs day-4 cells separate across a hematopoietic landscape, consistent with culture-induced transcriptional remodeling.",
+          "supports_claim": "partially"
+        }
+      ],
+      "paper_figures": [
+        "Supplementary Fig. 1B-D",
+        "Figure 1B"
+      ],
+      "independent_validation_status": "not_requested",
+      "independent_validation_result": "NOT TESTED",
+      "independent_validation_summary": "Independent reanalysis was not requested under analysis_policy=off.",
+      "untested_components": [
+        "Surface-protein CD38 reduction unless raw/processed flow cytometry data are deposited.",
+        "Generalizability across additional donors and culture regimens."
+      ],
+      "claim_resource_eligibility": {
+        "claim_id": "C001",
+        "claim": "Short-term (4-day) clinically relevant culture remodels human CD34+ HSPCs toward myeloid-associated transcriptional programs and reduces CD38 mRNA and surface protein expression.",
+        "required_evidence_modalities": [
+          "scrna",
+          "immunofluorescence",
+          "other"
+        ],
+        "component_modality_requirements": [
+          {
+            "component": "Transcript-level upregulation of myeloid-associated genes after culture.",
+            "modality": "scrna",
+            "originally_testable": true
+          },
+          {
+            "component": "Transcript-level downregulation of CD38 after culture.",
+            "modality": "scrna",
+            "originally_testable": true
+          },
+          {
+            "component": "Surface-protein CD38 reduction unless raw/processed flow cytometry data are deposited.",
+            "modality": "immunofluorescence",
+            "originally_testable": false
+          },
+          {
+            "component": "Generalizability across additional donors and culture regimens.",
+            "modality": "other",
+            "originally_testable": false
+          }
+        ],
+        "recommended_resources": {
+          "author_reproduction": {
+            "resource_id": null,
+            "reason": "No inspected resource has a modality capable of testing a meaningful claim component.",
+            "confidence": "none",
+            "validation_level": "author_derived_reproduction",
+            "eligible_for_claim_validation": false,
+            "validation_components_supported": [],
+            "unsupported_claim_components": [
+              "Transcript-level upregulation of myeloid-associated genes after culture.",
+              "Transcript-level downregulation of CD38 after culture.",
+              "Surface-protein CD38 reduction unless raw/processed flow cytometry data are deposited.",
+              "Generalizability across additional donors and culture regimens."
+            ],
+            "claim_coverage": "none"
+          },
+          "independent_expression_check": {
+            "resource_id": null,
+            "reason": "No inspected resource has a modality capable of testing a meaningful claim component.",
+            "confidence": "none",
+            "validation_level": "independent_expression_check",
+            "eligible_for_claim_validation": false,
+            "validation_components_supported": [],
+            "unsupported_claim_components": [
+              "Transcript-level upregulation of myeloid-associated genes after culture.",
+              "Transcript-level downregulation of CD38 after culture.",
+              "Surface-protein CD38 reduction unless raw/processed flow cytometry data are deposited.",
+              "Generalizability across additional donors and culture regimens."
+            ],
+            "claim_coverage": "none"
+          },
+          "independent_full_reanalysis": {
+            "resource_id": null,
+            "reason": "No inspected resource has a modality capable of testing a meaningful claim component.",
+            "confidence": "none",
+            "validation_level": "independent_full_reanalysis",
+            "eligible_for_claim_validation": false,
+            "validation_components_supported": [],
+            "unsupported_claim_components": [
+              "Transcript-level upregulation of myeloid-associated genes after culture.",
+              "Transcript-level downregulation of CD38 after culture.",
+              "Surface-protein CD38 reduction unless raw/processed flow cytometry data are deposited.",
+              "Generalizability across additional donors and culture regimens."
+            ],
+            "claim_coverage": "none"
+          },
+          "code_reproduction": {
+            "resource_id": null,
+            "reason": "No inspected resource has a modality capable of testing a meaningful claim component.",
+            "confidence": "none",
+            "validation_level": "code_reproduction",
+            "eligible_for_claim_validation": false,
+            "validation_components_supported": [],
+            "unsupported_claim_components": [
+              "Transcript-level upregulation of myeloid-associated genes after culture.",
+              "Transcript-level downregulation of CD38 after culture.",
+              "Surface-protein CD38 reduction unless raw/processed flow cytometry data are deposited.",
+              "Generalizability across additional donors and culture regimens."
+            ],
+            "claim_coverage": "none"
+          }
+        },
+        "multimodal_validation": {
+          "resources": [],
+          "validation_level": "multimodal_or_functional_validation",
+          "combined_validation_question": "No inspected combination of at least two claim-relevant modalities is available.",
+          "confidence": "none",
+          "eligible_for_claim_validation": false,
+          "claim_coverage": "none"
+        },
+        "supporting_context": []
+      }
+    },
+    {
+      "finding_id": "C002",
+      "experiment_ids": [
+        "EXP1",
+        "EXP2"
+      ],
+      "structured_subfindings": [],
+      "finding": "After 4 days of culture, ITGA3-based enrichment preserves a higher HSC/MPP-like fraction and stronger stemness-associated gene expression than CD49f-based enrichment.",
+      "paper_claim": "After 4 days of culture, ITGA3-based enrichment preserves a higher HSC/MPP-like fraction and stronger stemness-associated gene expression than CD49f-based enrichment.",
+      "experimental_contrasts": [
+        {
+          "claim_id": "C002",
+          "comparison_id": "C002-EXP2-F2",
+          "comparison_text": "day 4 vs day 0 within each sorting strategy",
+          "group_a": {
+            "label": "day 0",
+            "focal_variable": "day 0",
+            "positive_conditions": [],
+            "negative_conditions": [],
+            "treatments": [],
+            "perturbations": [],
+            "genotype": [],
+            "cell_type": [
+              "HSCs/MPPs",
+              "HSCs/MPPs (annotated)",
+              "hematopoietic stem cells",
+              "multipotent progenitors"
+            ],
+            "tissue_source": [
+              "mobilized peripheral blood",
+              "peripheral blood (mobilized)",
+              "peripheral blood"
+            ],
+            "timepoint": [],
+            "culture_condition": [
+              "preculture and 4-day cultured",
+              "Ex vivo culture (preculture vs day 4)",
+              "ex vivo culture"
+            ],
+            "preprocessing": [],
+            "assay_readout": [
+              "single-cell RNA-seq",
+              "scRNA-seq",
+              "single-cell RNA sequencing",
+              "HSC/MPP frequency by cluster annotation",
+              "Cell-state composition",
+              "cell-state frequencies",
+              "AVP; HLF; panel of 12 markers",
+              "Stemness gene expression",
+              "gene expression changes"
+            ],
+            "other_defining_variables": [],
+            "intervention": {
+              "type": [],
+              "target": [],
+              "dose": [],
+              "duration": [],
+              "timing": [],
+              "vehicle_control": []
+            }
+          },
+          "group_b": {
+            "label": "4 days",
+            "focal_variable": "4 days",
+            "positive_conditions": [],
+            "negative_conditions": [],
+            "treatments": [],
+            "perturbations": [],
+            "genotype": [],
+            "cell_type": [
+              "HSCs/MPPs",
+              "HSCs/MPPs (annotated)",
+              "hematopoietic stem cells",
+              "multipotent progenitors"
+            ],
+            "tissue_source": [
+              "mobilized peripheral blood",
+              "peripheral blood (mobilized)",
+              "peripheral blood"
+            ],
+            "timepoint": [],
+            "culture_condition": [
+              "preculture and 4-day cultured",
+              "Ex vivo culture (preculture vs day 4)",
+              "ex vivo culture"
+            ],
+            "preprocessing": [],
+            "assay_readout": [
+              "single-cell RNA-seq",
+              "scRNA-seq",
+              "single-cell RNA sequencing",
+              "HSC/MPP frequency by cluster annotation",
+              "Cell-state composition",
+              "cell-state frequencies",
+              "AVP; HLF; panel of 12 markers",
+              "Stemness gene expression",
+              "gene expression changes"
+            ],
+            "other_defining_variables": [],
+            "intervention": {
+              "type": [],
+              "target": [],
+              "dose": [],
+              "duration": [],
+              "timing": [],
+              "vehicle_control": []
+            }
+          },
+          "shared_variables": [
+            {
+              "variable": "cell_type",
+              "value": "HSCs/MPPs"
+            },
+            {
+              "variable": "cell_type",
+              "value": "HSCs/MPPs (annotated)"
+            },
+            {
+              "variable": "cell_type",
+              "value": "hematopoietic stem cells"
+            },
+            {
+              "variable": "cell_type",
+              "value": "multipotent progenitors"
+            },
+            {
+              "variable": "tissue_source",
+              "value": "mobilized peripheral blood"
+            },
+            {
+              "variable": "tissue_source",
+              "value": "peripheral blood (mobilized)"
+            },
+            {
+              "variable": "tissue_source",
+              "value": "peripheral blood"
+            },
+            {
+              "variable": "culture_condition",
+              "value": "preculture and 4-day cultured"
+            },
+            {
+              "variable": "culture_condition",
+              "value": "Ex vivo culture (preculture vs day 4)"
+            },
+            {
+              "variable": "culture_condition",
+              "value": "ex vivo culture"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "single-cell RNA-seq"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "scRNA-seq"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "single-cell RNA sequencing"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "HSC/MPP frequency by cluster annotation"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "Cell-state composition"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "cell-state frequencies"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "AVP; HLF; panel of 12 markers"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "Stemness gene expression"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "gene expression changes"
+            }
+          ],
+          "differing_variables": [],
+          "intended_experimental_variables": [],
+          "additional_co_defining_variables": [],
+          "unresolved_variables": [
+            "group-specific timepoint was not recoverable"
+          ],
+          "contrast_class": "CLEAN_SINGLE_VARIABLE_COMPARISON",
+          "attribution_scope": [
+            "STRATEGY_LEVEL_SUPPORTED",
+            "FOCAL_VARIABLE_ISOLATED"
+          ],
+          "potential_alternative_attributions": [],
+          "evidence_provenance": [
+            {
+              "artifact": "experiments.json",
+              "experiment_id": "EXP2",
+              "factor": "preculture vs day 4"
+            },
+            {
+              "artifact": "paper_evidence.json",
+              "evidence": "operational group definitions and linked methods"
+            }
+          ],
+          "confidence": "MODERATE"
+        }
+      ],
+      "paper_evidence_types": [
+        "figure"
+      ],
+      "paper_evidence": [
+        {
+          "source": "Figure 2A",
+          "evidence_type": "figure",
+          "experiment": "scRNA-seq",
+          "result": "HSC/MPP fraction: ITGA3+ increases 42%→81% vs CD49f+ decreases 69%→64% after culture.",
+          "supports_claim": "strongly"
+        },
+        {
+          "source": "Figure 2B",
+          "evidence_type": "figure",
+          "experiment": "scRNA-seq",
+          "result": "Higher AVP and HLF expression in cultured ITGA3+ vs CD49f+ (e.g., AVP logFC ~0.4; HLF logFC ~0.25; P<0.01 for representative donor).",
+          "supports_claim": "partially"
+        },
+        {
+          "source": "Figure 1C-D",
+          "evidence_type": "figure",
+          "experiment": "scRNA-seq",
+          "result": "Both fractions map to HSC/MPP region; greater transcriptional divergence between ITGA3+ and CD49f+ after culture (DE genes 436 preculture vs 813 day 4 for a representative donor).",
+          "supports_claim": "partially"
+        }
+      ],
+      "paper_figures": [
+        "Figure 2A-B",
+        "Figure 1C-D"
+      ],
+      "independent_validation_status": "not_requested",
+      "independent_validation_result": "NOT TESTED",
+      "independent_validation_summary": "Independent reanalysis was not requested under analysis_policy=off.",
+      "untested_components": [
+        "Sort gate specifics and purities if not deposited; exact annotation scheme if only summarized.",
+        "Generalization across donors if some donors’ raw data are not deposited."
+      ],
+      "claim_resource_eligibility": {
+        "claim_id": "C002",
+        "claim": "After 4 days of culture, ITGA3-based enrichment preserves a higher HSC/MPP-like fraction and stronger stemness-associated gene expression than CD49f-based enrichment.",
+        "required_evidence_modalities": [
+          "scrna",
+          "other"
+        ],
+        "component_modality_requirements": [
+          {
+            "component": "Relative HSC/MPP-state proportions in ITGA3+ vs CD49f+ at day 4 by reanalysis of scRNA-seq.",
+            "modality": "scrna",
+            "originally_testable": true
+          },
+          {
+            "component": "Differential expression of stemness-associated genes (e.g., AVP, HLF) between cultured ITGA3+ and CD49f+.",
+            "modality": "scrna",
+            "originally_testable": true
+          },
+          {
+            "component": "Sort gate specifics and purities if not deposited; exact annotation scheme if only summarized.",
+            "modality": "other",
+            "originally_testable": false
+          },
+          {
+            "component": "Generalization across donors if some donors’ raw data are not deposited.",
+            "modality": "other",
+            "originally_testable": false
+          }
+        ],
+        "recommended_resources": {
+          "author_reproduction": {
+            "resource_id": null,
+            "reason": "No inspected resource has a modality capable of testing a meaningful claim component.",
+            "confidence": "none",
+            "validation_level": "author_derived_reproduction",
+            "eligible_for_claim_validation": false,
+            "validation_components_supported": [],
+            "unsupported_claim_components": [
+              "Relative HSC/MPP-state proportions in ITGA3+ vs CD49f+ at day 4 by reanalysis of scRNA-seq.",
+              "Differential expression of stemness-associated genes (e.g., AVP, HLF) between cultured ITGA3+ and CD49f+.",
+              "Sort gate specifics and purities if not deposited; exact annotation scheme if only summarized.",
+              "Generalization across donors if some donors’ raw data are not deposited."
+            ],
+            "claim_coverage": "none"
+          },
+          "independent_expression_check": {
+            "resource_id": null,
+            "reason": "No inspected resource has a modality capable of testing a meaningful claim component.",
+            "confidence": "none",
+            "validation_level": "independent_expression_check",
+            "eligible_for_claim_validation": false,
+            "validation_components_supported": [],
+            "unsupported_claim_components": [
+              "Relative HSC/MPP-state proportions in ITGA3+ vs CD49f+ at day 4 by reanalysis of scRNA-seq.",
+              "Differential expression of stemness-associated genes (e.g., AVP, HLF) between cultured ITGA3+ and CD49f+.",
+              "Sort gate specifics and purities if not deposited; exact annotation scheme if only summarized.",
+              "Generalization across donors if some donors’ raw data are not deposited."
+            ],
+            "claim_coverage": "none"
+          },
+          "independent_full_reanalysis": {
+            "resource_id": null,
+            "reason": "No inspected resource has a modality capable of testing a meaningful claim component.",
+            "confidence": "none",
+            "validation_level": "independent_full_reanalysis",
+            "eligible_for_claim_validation": false,
+            "validation_components_supported": [],
+            "unsupported_claim_components": [
+              "Relative HSC/MPP-state proportions in ITGA3+ vs CD49f+ at day 4 by reanalysis of scRNA-seq.",
+              "Differential expression of stemness-associated genes (e.g., AVP, HLF) between cultured ITGA3+ and CD49f+.",
+              "Sort gate specifics and purities if not deposited; exact annotation scheme if only summarized.",
+              "Generalization across donors if some donors’ raw data are not deposited."
+            ],
+            "claim_coverage": "none"
+          },
+          "code_reproduction": {
+            "resource_id": null,
+            "reason": "No inspected resource has a modality capable of testing a meaningful claim component.",
+            "confidence": "none",
+            "validation_level": "code_reproduction",
+            "eligible_for_claim_validation": false,
+            "validation_components_supported": [],
+            "unsupported_claim_components": [
+              "Relative HSC/MPP-state proportions in ITGA3+ vs CD49f+ at day 4 by reanalysis of scRNA-seq.",
+              "Differential expression of stemness-associated genes (e.g., AVP, HLF) between cultured ITGA3+ and CD49f+.",
+              "Sort gate specifics and purities if not deposited; exact annotation scheme if only summarized.",
+              "Generalization across donors if some donors’ raw data are not deposited."
+            ],
+            "claim_coverage": "none"
+          }
+        },
+        "multimodal_validation": {
+          "resources": [],
+          "validation_level": "multimodal_or_functional_validation",
+          "combined_validation_question": "No inspected combination of at least two claim-relevant modalities is available.",
+          "confidence": "none",
+          "eligible_for_claim_validation": false,
+          "claim_coverage": "none"
+        },
+        "supporting_context": []
+      }
+    },
+    {
+      "finding_id": "C003",
+      "experiment_ids": [
+        "EXP3"
+      ],
+      "structured_subfindings": [],
+      "finding": "ITGA3-based sorting yields an approximately 10-fold higher frequency of functional long-term multilineage repopulating cells than CD49f-based sorting after 4 days of culture (NSG xenotransplant LDA).",
+      "paper_claim": "ITGA3-based sorting yields an approximately 10-fold higher frequency of functional long-term multilineage repopulating cells than CD49f-based sorting after 4 days of culture (NSG xenotransplant LDA).",
+      "experimental_contrasts": [
+        {
+          "claim_id": "C003",
+          "comparison_id": "C003-EXP2-F2",
+          "comparison_text": "day 4 vs day 0 within each sorting strategy",
+          "group_a": {
+            "label": "day 0",
+            "focal_variable": "day 0",
+            "positive_conditions": [],
+            "negative_conditions": [],
+            "treatments": [],
+            "perturbations": [],
+            "genotype": [],
+            "cell_type": [
+              "HSCs/MPPs",
+              "HSCs/MPPs (annotated)",
+              "hematopoietic stem cells",
+              "multipotent progenitors"
+            ],
+            "tissue_source": [
+              "mobilized peripheral blood",
+              "peripheral blood (mobilized)",
+              "peripheral blood"
+            ],
+            "timepoint": [],
+            "culture_condition": [
+              "preculture and 4-day cultured",
+              "Ex vivo culture (preculture vs day 4)",
+              "ex vivo culture"
+            ],
+            "preprocessing": [],
+            "assay_readout": [
+              "single-cell RNA-seq",
+              "scRNA-seq",
+              "single-cell RNA sequencing",
+              "HSC/MPP frequency by cluster annotation",
+              "Cell-state composition",
+              "cell-state frequencies",
+              "AVP; HLF; panel of 12 markers",
+              "Stemness gene expression",
+              "gene expression changes"
+            ],
+            "other_defining_variables": [],
+            "intervention": {
+              "type": [],
+              "target": [],
+              "dose": [],
+              "duration": [],
+              "timing": [],
+              "vehicle_control": []
+            }
+          },
+          "group_b": {
+            "label": "4 days",
+            "focal_variable": "4 days",
+            "positive_conditions": [],
+            "negative_conditions": [],
+            "treatments": [],
+            "perturbations": [],
+            "genotype": [],
+            "cell_type": [
+              "HSCs/MPPs",
+              "HSCs/MPPs (annotated)",
+              "hematopoietic stem cells",
+              "multipotent progenitors"
+            ],
+            "tissue_source": [
+              "mobilized peripheral blood",
+              "peripheral blood (mobilized)",
+              "peripheral blood"
+            ],
+            "timepoint": [],
+            "culture_condition": [
+              "preculture and 4-day cultured",
+              "Ex vivo culture (preculture vs day 4)",
+              "ex vivo culture"
+            ],
+            "preprocessing": [],
+            "assay_readout": [
+              "single-cell RNA-seq",
+              "scRNA-seq",
+              "single-cell RNA sequencing",
+              "HSC/MPP frequency by cluster annotation",
+              "Cell-state composition",
+              "cell-state frequencies",
+              "AVP; HLF; panel of 12 markers",
+              "Stemness gene expression",
+              "gene expression changes"
+            ],
+            "other_defining_variables": [],
+            "intervention": {
+              "type": [],
+              "target": [],
+              "dose": [],
+              "duration": [],
+              "timing": [],
+              "vehicle_control": []
+            }
+          },
+          "shared_variables": [
+            {
+              "variable": "cell_type",
+              "value": "HSCs/MPPs"
+            },
+            {
+              "variable": "cell_type",
+              "value": "HSCs/MPPs (annotated)"
+            },
+            {
+              "variable": "cell_type",
+              "value": "hematopoietic stem cells"
+            },
+            {
+              "variable": "cell_type",
+              "value": "multipotent progenitors"
+            },
+            {
+              "variable": "tissue_source",
+              "value": "mobilized peripheral blood"
+            },
+            {
+              "variable": "tissue_source",
+              "value": "peripheral blood (mobilized)"
+            },
+            {
+              "variable": "tissue_source",
+              "value": "peripheral blood"
+            },
+            {
+              "variable": "culture_condition",
+              "value": "preculture and 4-day cultured"
+            },
+            {
+              "variable": "culture_condition",
+              "value": "Ex vivo culture (preculture vs day 4)"
+            },
+            {
+              "variable": "culture_condition",
+              "value": "ex vivo culture"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "single-cell RNA-seq"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "scRNA-seq"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "single-cell RNA sequencing"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "HSC/MPP frequency by cluster annotation"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "Cell-state composition"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "cell-state frequencies"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "AVP; HLF; panel of 12 markers"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "Stemness gene expression"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "gene expression changes"
+            }
+          ],
+          "differing_variables": [],
+          "intended_experimental_variables": [],
+          "additional_co_defining_variables": [],
+          "unresolved_variables": [
+            "group-specific timepoint was not recoverable"
+          ],
+          "contrast_class": "CLEAN_SINGLE_VARIABLE_COMPARISON",
+          "attribution_scope": [
+            "STRATEGY_LEVEL_SUPPORTED",
+            "FOCAL_VARIABLE_ISOLATED"
+          ],
+          "potential_alternative_attributions": [],
+          "evidence_provenance": [
+            {
+              "artifact": "experiments.json",
+              "experiment_id": "EXP2",
+              "factor": "preculture vs day 4"
+            },
+            {
+              "artifact": "paper_evidence.json",
+              "evidence": "operational group definitions and linked methods"
+            }
+          ],
+          "confidence": "MODERATE"
+        }
+      ],
+      "paper_evidence_types": [
+        "figure"
+      ],
+      "paper_evidence": [
+        {
+          "source": "Figure 3A",
+          "evidence_type": "figure",
+          "experiment": "xenotransplantation (limiting dilution)",
+          "result": "At low doses, higher engraftment for ITGA3+ vs CD49f+ (e.g., 9/10 vs 4/10 at 500 cells; 6/10 vs 2/10 at 200 cells).",
+          "supports_claim": "strongly"
+        },
+        {
+          "source": "Figure 3B",
+          "evidence_type": "figure",
+          "experiment": "ELDA analysis",
+          "result": "Estimated SRC frequency: ITGA3+ ~1/210 (95% CI ~1/359–1/123) vs CD49f+ ~1/2117 (95% CI ~1/3862–1/1160), ~10-fold difference.",
+          "supports_claim": "strongly"
+        }
+      ],
+      "paper_figures": [
+        "Figure 3A-B"
+      ],
+      "independent_validation_status": "not_requested",
+      "independent_validation_result": "NOT TESTED",
+      "independent_validation_summary": "Independent reanalysis was not requested under analysis_policy=off.",
+      "untested_components": [
+        "Multilineage gating reproducibility and conditioning regimen effects without deposited FCS and methods specifics.",
+        "Donor-to-donor variability without multi-donor in vivo datasets."
+      ],
+      "claim_resource_eligibility": {
+        "claim_id": "C003",
+        "claim": "ITGA3-based sorting yields an approximately 10-fold higher frequency of functional long-term multilineage repopulating cells than CD49f-based sorting after 4 days of culture (NSG xenotransplant LDA).",
+        "required_evidence_modalities": [
+          "other",
+          "animal_phenotype"
+        ],
+        "component_modality_requirements": [
+          {
+            "component": "Recomputation of SRC frequency by ELDA if per-mouse engraftment data (engrafted yes/no by dose) are available.",
+            "modality": "other",
+            "originally_testable": true
+          },
+          {
+            "component": "Multilineage gating reproducibility and conditioning regimen effects without deposited FCS and methods specifics.",
+            "modality": "other",
+            "originally_testable": false
+          },
+          {
+            "component": "Donor-to-donor variability without multi-donor in vivo datasets.",
+            "modality": "animal_phenotype",
+            "originally_testable": false
+          }
+        ],
+        "recommended_resources": {
+          "author_reproduction": {
+            "resource_id": null,
+            "reason": "No inspected resource has a modality capable of testing a meaningful claim component.",
+            "confidence": "none",
+            "validation_level": "author_derived_reproduction",
+            "eligible_for_claim_validation": false,
+            "validation_components_supported": [],
+            "unsupported_claim_components": [
+              "Recomputation of SRC frequency by ELDA if per-mouse engraftment data (engrafted yes/no by dose) are available.",
+              "Multilineage gating reproducibility and conditioning regimen effects without deposited FCS and methods specifics.",
+              "Donor-to-donor variability without multi-donor in vivo datasets."
+            ],
+            "claim_coverage": "none"
+          },
+          "independent_expression_check": {
+            "resource_id": null,
+            "reason": "No inspected resource has a modality capable of testing a meaningful claim component.",
+            "confidence": "none",
+            "validation_level": "independent_expression_check",
+            "eligible_for_claim_validation": false,
+            "validation_components_supported": [],
+            "unsupported_claim_components": [
+              "Recomputation of SRC frequency by ELDA if per-mouse engraftment data (engrafted yes/no by dose) are available.",
+              "Multilineage gating reproducibility and conditioning regimen effects without deposited FCS and methods specifics.",
+              "Donor-to-donor variability without multi-donor in vivo datasets."
+            ],
+            "claim_coverage": "none"
+          },
+          "independent_full_reanalysis": {
+            "resource_id": null,
+            "reason": "No inspected resource has a modality capable of testing a meaningful claim component.",
+            "confidence": "none",
+            "validation_level": "independent_full_reanalysis",
+            "eligible_for_claim_validation": false,
+            "validation_components_supported": [],
+            "unsupported_claim_components": [
+              "Recomputation of SRC frequency by ELDA if per-mouse engraftment data (engrafted yes/no by dose) are available.",
+              "Multilineage gating reproducibility and conditioning regimen effects without deposited FCS and methods specifics.",
+              "Donor-to-donor variability without multi-donor in vivo datasets."
+            ],
+            "claim_coverage": "none"
+          },
+          "code_reproduction": {
+            "resource_id": null,
+            "reason": "No inspected resource has a modality capable of testing a meaningful claim component.",
+            "confidence": "none",
+            "validation_level": "code_reproduction",
+            "eligible_for_claim_validation": false,
+            "validation_components_supported": [],
+            "unsupported_claim_components": [
+              "Recomputation of SRC frequency by ELDA if per-mouse engraftment data (engrafted yes/no by dose) are available.",
+              "Multilineage gating reproducibility and conditioning regimen effects without deposited FCS and methods specifics.",
+              "Donor-to-donor variability without multi-donor in vivo datasets."
+            ],
+            "claim_coverage": "none"
+          }
+        },
+        "multimodal_validation": {
+          "resources": [],
+          "validation_level": "multimodal_or_functional_validation",
+          "combined_validation_question": "No inspected combination of at least two claim-relevant modalities is available.",
+          "confidence": "none",
+          "eligible_for_claim_validation": false,
+          "claim_coverage": "none"
+        },
+        "supporting_context": []
+      }
+    },
+    {
+      "finding_id": "C004",
+      "experiment_ids": [],
+      "structured_subfindings": [],
+      "finding": "Both ITGA3+ and CD49f+ fractions map to HSC/MPP regions pre-culture, but culture amplifies their transcriptional differences (more DE genes at day 4 than pre-culture).",
+      "paper_claim": "Both ITGA3+ and CD49f+ fractions map to HSC/MPP regions pre-culture, but culture amplifies their transcriptional differences (more DE genes at day 4 than pre-culture).",
+      "experimental_contrasts": [
+        {
+          "claim_id": "C004",
+          "comparison_id": "C004-EXP2-F1",
+          "comparison_text": "ITGA3+ vs CD49f+ at day 4",
+          "group_a": {
+            "label": "CD34+CD90+CD45RA−EPCR+CD133+ITGA3+",
+            "focal_variable": "CD34+CD90+CD45RA−EPCR+CD133+ITGA3+",
+            "positive_conditions": [
+              "CD34",
+              "CD90",
+              "EPCR",
+              "CD133",
+              "ITGA3"
+            ],
+            "negative_conditions": [
+              "CD45RA"
+            ],
+            "treatments": [],
+            "perturbations": [],
+            "genotype": [],
+            "cell_type": [
+              "HSCs/MPPs",
+              "HSCs/MPPs (annotated)",
+              "hematopoietic stem cells",
+              "multipotent progenitors"
+            ],
+            "tissue_source": [
+              "mobilized peripheral blood",
+              "peripheral blood (mobilized)",
+              "peripheral blood"
+            ],
+            "timepoint": [],
+            "culture_condition": [
+              "preculture and 4-day cultured",
+              "Ex vivo culture (preculture vs day 4)",
+              "ex vivo culture"
+            ],
+            "preprocessing": [],
+            "assay_readout": [
+              "single-cell RNA-seq",
+              "scRNA-seq",
+              "single-cell RNA sequencing",
+              "HSC/MPP frequency by cluster annotation",
+              "Cell-state composition",
+              "cell-state frequencies",
+              "AVP; HLF; panel of 12 markers",
+              "Stemness gene expression",
+              "gene expression changes"
+            ],
+            "other_defining_variables": [],
+            "intervention": {
+              "type": [],
+              "target": [],
+              "dose": [],
+              "duration": [],
+              "timing": [],
+              "vehicle_control": []
+            }
+          },
+          "group_b": {
+            "label": "CD34+CD38−CD90+CD45RA−CD49f+",
+            "focal_variable": "CD34+CD38−CD90+CD45RA−CD49f+",
+            "positive_conditions": [
+              "CD34",
+              "CD90",
+              "CD49f"
+            ],
+            "negative_conditions": [
+              "CD38",
+              "CD45RA"
+            ],
+            "treatments": [],
+            "perturbations": [],
+            "genotype": [],
+            "cell_type": [
+              "HSCs/MPPs",
+              "HSCs/MPPs (annotated)",
+              "hematopoietic stem cells",
+              "multipotent progenitors"
+            ],
+            "tissue_source": [
+              "mobilized peripheral blood",
+              "peripheral blood (mobilized)",
+              "peripheral blood"
+            ],
+            "timepoint": [],
+            "culture_condition": [
+              "preculture and 4-day cultured",
+              "Ex vivo culture (preculture vs day 4)",
+              "ex vivo culture"
+            ],
+            "preprocessing": [],
+            "assay_readout": [
+              "single-cell RNA-seq",
+              "scRNA-seq",
+              "single-cell RNA sequencing",
+              "HSC/MPP frequency by cluster annotation",
+              "Cell-state composition",
+              "cell-state frequencies",
+              "AVP; HLF; panel of 12 markers",
+              "Stemness gene expression",
+              "gene expression changes"
+            ],
+            "other_defining_variables": [],
+            "intervention": {
+              "type": [],
+              "target": [],
+              "dose": [],
+              "duration": [],
+              "timing": [],
+              "vehicle_control": []
+            }
+          },
+          "shared_variables": [
+            {
+              "variable": "positive_conditions",
+              "value": "CD34"
+            },
+            {
+              "variable": "positive_conditions",
+              "value": "CD90"
+            },
+            {
+              "variable": "negative_conditions",
+              "value": "CD45RA"
+            },
+            {
+              "variable": "cell_type",
+              "value": "HSCs/MPPs"
+            },
+            {
+              "variable": "cell_type",
+              "value": "HSCs/MPPs (annotated)"
+            },
+            {
+              "variable": "cell_type",
+              "value": "hematopoietic stem cells"
+            },
+            {
+              "variable": "cell_type",
+              "value": "multipotent progenitors"
+            },
+            {
+              "variable": "tissue_source",
+              "value": "mobilized peripheral blood"
+            },
+            {
+              "variable": "tissue_source",
+              "value": "peripheral blood (mobilized)"
+            },
+            {
+              "variable": "tissue_source",
+              "value": "peripheral blood"
+            },
+            {
+              "variable": "culture_condition",
+              "value": "preculture and 4-day cultured"
+            },
+            {
+              "variable": "culture_condition",
+              "value": "Ex vivo culture (preculture vs day 4)"
+            },
+            {
+              "variable": "culture_condition",
+              "value": "ex vivo culture"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "single-cell RNA-seq"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "scRNA-seq"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "single-cell RNA sequencing"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "HSC/MPP frequency by cluster annotation"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "Cell-state composition"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "cell-state frequencies"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "AVP; HLF; panel of 12 markers"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "Stemness gene expression"
+            },
+            {
+              "variable": "assay_readout",
+              "value": "gene expression changes"
+            }
+          ],
+          "differing_variables": [
+            {
+              "variable": "positive_conditions",
+              "group_a": [
+                "EPCR",
+                "CD133",
+                "ITGA3"
+              ],
+              "group_b": [
+                "CD49f"
+              ]
+            },
+            {
+              "variable": "negative_conditions",
+              "group_a": [],
+              "group_b": [
+                "CD38"
+              ]
+            }
+          ],
+          "intended_experimental_variables": [
+            {
+              "variable": "positive_conditions",
+              "group_a": [
+                "EPCR",
+                "CD133",
+                "ITGA3"
+              ],
+              "group_b": [
+                "CD49f"
+              ],
+              "values": [
+                "ITGA3",
+                "CD49f"
+              ]
+            }
+          ],
+          "additional_co_defining_variables": [
+            {
+              "variable": "positive_conditions",
+              "group_a": [
+                "EPCR",
+                "CD133"
+              ],
+              "group_b": [],
+              "values": [
+                "EPCR",
+                "CD133"
+              ]
+            },
+            {
+              "variable": "negative_conditions",
+              "group_a": [],
+              "group_b": [
+                "CD38"
+              ],
+              "values": [
+                "CD38"
+              ]
+            }
+          ],
+          "unresolved_variables": [
+            "group-specific timepoint was not recoverable",
+            "viability gating was not recoverable"
+          ],
+          "contrast_class": "COMPOSITE_STRATEGY_COMPARISON",
+          "attribution_scope": [
+            "STRATEGY_LEVEL_SUPPORTED",
+            "FOCAL_VARIABLE_NOT_ISOLATED"
+          ],
+          "potential_alternative_attributions": [
+            {
+              "variables": [
+                "EPCR",
+                "CD133"
+              ],
+              "hypothesis": "The observed group difference may partly reflect EPCR and CD133 rather than the named focal variable alone.",
+              "interpretation": "potential_alternative_attribution"
+            },
+            {
+              "variables": [
+                "CD38"
+              ],
+              "hypothesis": "The observed group difference may partly reflect CD38 rather than the named focal variable alone.",
+              "interpretation": "potential_alternative_attribution"
+            }
+          ],
+          "evidence_provenance": [
+            {
+              "artifact": "experiments.json",
+              "experiment_id": "EXP2",
+              "factor": "ITGA3+ vs CD49f+"
+            },
+            {
+              "artifact": "paper_evidence.json",
+              "evidence": "operational group definitions and linked methods"
+            }
+          ],
+          "confidence": "HIGH"
+        }
+      ],
+      "paper_evidence_types": [
+        "figure"
+      ],
+      "paper_evidence": [
+        {
+          "source": "Figure 1C",
+          "evidence_type": "figure",
+          "experiment": "scRNA-seq",
+          "result": "Both ITGA3+ and CD49f+ cells localize primarily to HSC/MPP-associated regions with residual dispersion to other states.",
+          "supports_claim": "partially"
+        },
+        {
+          "source": "Figure 1D",
+          "evidence_type": "figure",
+          "experiment": "scRNA-seq (DE analysis)",
+          "result": "Representative donor shows 436 DE genes preculture vs 813 DE genes day 4 between ITGA3+ and CD49f+ fractions, indicating greater divergence post-culture.",
+          "supports_claim": "partially"
+        }
+      ],
+      "paper_figures": [
+        "Figure 3A-B"
+      ],
+      "independent_validation_status": "not_requested",
+      "independent_validation_result": "NOT TESTED",
+      "independent_validation_summary": "Independent reanalysis was not requested under analysis_policy=off.",
+      "untested_components": [
+        "Exact clustering/annotation choices if code/parameters are unavailable.",
+        "Per-donor reproducibility without access to donor-stratified datasets."
+      ],
+      "claim_resource_eligibility": {
+        "claim_id": "C004",
+        "claim": "Both ITGA3+ and CD49f+ fractions map to HSC/MPP regions pre-culture, but culture amplifies their transcriptional differences (more DE genes at day 4 than pre-culture).",
+        "required_evidence_modalities": [
+          "scrna",
+          "other"
+        ],
+        "component_modality_requirements": [
+          {
+            "component": "Reproduction of fraction mapping to HSC/MPP-like clusters and comparison of DE gene counts pre- vs post-culture, if raw data and metadata are available.",
+            "modality": "scrna",
+            "originally_testable": true
+          },
+          {
+            "component": "Exact clustering/annotation choices if code/parameters are unavailable.",
+            "modality": "other",
+            "originally_testable": false
+          },
+          {
+            "component": "Per-donor reproducibility without access to donor-stratified datasets.",
+            "modality": "other",
+            "originally_testable": false
+          }
+        ],
+        "recommended_resources": {
+          "author_reproduction": {
+            "resource_id": null,
+            "reason": "No inspected resource has a modality capable of testing a meaningful claim component.",
+            "confidence": "none",
+            "validation_level": "author_derived_reproduction",
+            "eligible_for_claim_validation": false,
+            "validation_components_supported": [],
+            "unsupported_claim_components": [
+              "Reproduction of fraction mapping to HSC/MPP-like clusters and comparison of DE gene counts pre- vs post-culture, if raw data and metadata are available.",
+              "Exact clustering/annotation choices if code/parameters are unavailable.",
+              "Per-donor reproducibility without access to donor-stratified datasets."
+            ],
+            "claim_coverage": "none"
+          },
+          "independent_expression_check": {
+            "resource_id": null,
+            "reason": "No inspected resource has a modality capable of testing a meaningful claim component.",
+            "confidence": "none",
+            "validation_level": "independent_expression_check",
+            "eligible_for_claim_validation": false,
+            "validation_components_supported": [],
+            "unsupported_claim_components": [
+              "Reproduction of fraction mapping to HSC/MPP-like clusters and comparison of DE gene counts pre- vs post-culture, if raw data and metadata are available.",
+              "Exact clustering/annotation choices if code/parameters are unavailable.",
+              "Per-donor reproducibility without access to donor-stratified datasets."
+            ],
+            "claim_coverage": "none"
+          },
+          "independent_full_reanalysis": {
+            "resource_id": null,
+            "reason": "No inspected resource has a modality capable of testing a meaningful claim component.",
+            "confidence": "none",
+            "validation_level": "independent_full_reanalysis",
+            "eligible_for_claim_validation": false,
+            "validation_components_supported": [],
+            "unsupported_claim_components": [
+              "Reproduction of fraction mapping to HSC/MPP-like clusters and comparison of DE gene counts pre- vs post-culture, if raw data and metadata are available.",
+              "Exact clustering/annotation choices if code/parameters are unavailable.",
+              "Per-donor reproducibility without access to donor-stratified datasets."
+            ],
+            "claim_coverage": "none"
+          },
+          "code_reproduction": {
+            "resource_id": null,
+            "reason": "No inspected resource has a modality capable of testing a meaningful claim component.",
+            "confidence": "none",
+            "validation_level": "code_reproduction",
+            "eligible_for_claim_validation": false,
+            "validation_components_supported": [],
+            "unsupported_claim_components": [
+              "Reproduction of fraction mapping to HSC/MPP-like clusters and comparison of DE gene counts pre- vs post-culture, if raw data and metadata are available.",
+              "Exact clustering/annotation choices if code/parameters are unavailable.",
+              "Per-donor reproducibility without access to donor-stratified datasets."
+            ],
+            "claim_coverage": "none"
+          }
+        },
+        "multimodal_validation": {
+          "resources": [],
+          "validation_level": "multimodal_or_functional_validation",
+          "combined_validation_question": "No inspected combination of at least two claim-relevant modalities is available.",
+          "confidence": "none",
+          "eligible_for_claim_validation": false,
+          "claim_coverage": "none"
+        },
+        "supporting_context": []
+      }
+    }
+  ]
+}

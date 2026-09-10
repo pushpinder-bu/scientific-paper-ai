@@ -1,0 +1,1608 @@
+{
+  "pipeline_metadata": {
+    "response_id": "resp_0c0560999f01de6b006a958e3eb88087d2a21435c440f3162f",
+    "model": "gpt-5",
+    "input_tokens": 26142,
+    "output_tokens": 11926,
+    "source_summary": "/Users/Shared/UCE/scientific-paper-ai/outputs/Lin2026/summary/paper_summary.md",
+    "source_pdf": "/Users/Shared/UCE/scientific-paper-ai/data/Lin.pdf",
+    "figure_analysis_count": 3
+  },
+  "evidence": {
+    "paper_metadata": {
+      "title": "Uncovering molecular and functional dynamics of human hematopoietic stem cells during in vitro culture for cell therapy manufacturing",
+      "authors": [
+        "Juliana Xavier-Ferrucio",
+        "Matthew Ung",
+        "Fulton Norman",
+        "Bin E. Li",
+        "Nate Manalo",
+        "Lisa Pechilis",
+        "Gary Ge",
+        "Tirtha Chakraborty",
+        "Michelle I. Lin"
+      ],
+      "journal": "Cytotherapy",
+      "year": "2026",
+      "doi": "10.1016/j.jcyt.2026.102925",
+      "paper_type": "basic_science"
+    },
+    "quick_read": {
+      "one_sentence_conclusion": "After 4 days of clinically relevant culture, ITGA3-based sorting more reliably identifies functional human HSCs than the conventional CD49f strategy, yielding ~10-fold higher SRC frequency in xenotransplantation and stronger stemness signatures by scRNA-seq.",
+      "executive_summary": "This short report evaluates whether ITGA3 can outperform a conventional CD38/CD49f panel for tracking and enriching functional human hematopoietic stem cells (HSCs) after short-term ex vivo culture that mimics manufacturing conditions. Mobilized peripheral blood CD34+ cells from 4 adult donors were analyzed pre-culture and after 4 days in GMP-like maintenance conditions (SCGM + TPO, SCF, FLT3-L). Cells were sorted into ITGA3+ HSC-enriched and CD49f+ HSC-enriched fractions (plus bulk CD34+ reference) and profiled by single-cell RNA-seq. Culture broadly remodeled transcriptional states, including upregulation of myeloid-associated genes (CD33, MPO, SPI1, CEBPA, IRF2BP2) and loss of CD38 mRNA and surface protein. Both ITGA3+ and CD49f+ fractions mapped to HSC/MPP regions pre-culture, but diverged after culture: the ITGA3+ fraction became more strongly HSC/MPP-like (42% to 81%), while CD49f+ remained HSC/MPP-enriched but decreased slightly (69% to 64%). Stemness-associated genes (including AVP and HLF) were higher in cultured ITGA3+ versus CD49f+ cells (e.g., AVP logFC 0.4, HLF logFC 0.25; both P < 0.01). Functional limiting-dilution xenotransplantation (NSG mice, 16-week readout) demonstrated substantially higher engraftment at low doses for ITGA3+ cells (e.g., 9/10 vs 4/10 at 500 cells; 6/10 vs 2/10 at 200 cells). ELDA estimated SRC frequencies of ~1/210 (ITGA3+) versus ~1/2117 (CD49f+), a ~10-fold difference. These data indicate ITGA3-based sorting better preserves and enriches functional HSCs under culture conditions relevant to clinical manufacturing.",
+      "why_it_matters": "Accurate quantification of functional HSC dose is critical for transplant success but is confounded by culture-induced marker drift (e.g., CD38 downregulation) and phenotypic similarity between HSCs and progenitors. An ITGA3-based strategy that remains reliable after culture could improve release testing, dosing, and consistency of engineered HSPC therapies. This work provides molecular and in vivo functional validation that ITGA3 better tracks repopulating HSCs after short-term culture.",
+      "overall_confidence": "moderate",
+      "main_caveat": "Functional xenotransplant validation appears limited to cultured cells from a single donor, and only 4 donors were profiled overall; generalizability across sources (cord blood, bone marrow), longer culture windows, and GMP-scale processes remains to be established."
+    },
+    "scientific_objective": "To determine whether an ITGA3-based immunophenotyping strategy more accurately identifies and enriches functional human HSCs than a conventional CD38/CD49f-based strategy after short-term in vitro culture relevant to clinical manufacturing.",
+    "hypothesis": "Because culture downregulates CD38 and alters HSPC states, an ITGA3-based panel will better preserve and track functional, stem-like HSCs post-culture than the conventional CD49f strategy.",
+    "background_rationale": "Conventional HSC phenotyping (e.g., CD38) becomes unreliable after ex vivo culture due to transcriptional/epigenetic drift. Prior work identified ITGA3 as a marker of long-term repopulating HSCs in expanded cord blood. A culture-resilient marker set is needed to quantify functional HSC dose during manufacturing of gene-modified HSPC products.",
+    "study_models": [
+      {
+        "model": "Mobilized peripheral blood CD34+ HSPCs (adult donors)",
+        "species_or_population": "Homo sapiens (4 healthy adult donors; G-CSF + plerixafor mobilized)",
+        "role": "Source of human hematopoietic cells for culture, sorting, and scRNA-seq"
+      },
+      {
+        "model": "NSG xenotransplant recipients",
+        "species_or_population": "Mus musculus; NOD.Cg-KitW-41JTyr+ Prkdcscid Il2rgtm1Wjl/ThomJ; female; 6–8 weeks",
+        "role": "In vivo functional assay of long-term multilineage repopulating capacity (SRC frequency)"
+      }
+    ],
+    "experimental_design": [
+      "Donor-matched pre-culture (immediately post-thaw) versus day-4 culture comparison under GMP-like maintenance conditions (SCGM + TPO, SCF, FLT3-L).",
+      "FACS enrichment using two HSC panels: CD34+CD38−CD90+CD45RA−CD49f+ (conventional) versus CD34+CD90+CD45RA−EPCR+CD133+ITGA3+ (ITGA3 panel).",
+      "scRNA-seq (10x Genomics 3’ kit; Cell Ranger v6; Seurat v4.3) to define cell states and differential expression (Wilcoxon, BH correction).",
+      "Limiting-dilution xenotransplantation into NSG mice with 16-week multilineage engraftment readout; ELDA to estimate SRC frequency."
+    ],
+    "controls": [
+      {
+        "control": "Donor-matched sampling (no pooling)",
+        "purpose": "Control inter-donor variability when comparing time points and sort strategies",
+        "where_used": [
+          "All comparisons"
+        ]
+      },
+      {
+        "control": "Bulk CD34+ cells at both time points",
+        "purpose": "Reference for enrichment and culture effects",
+        "where_used": [
+          "scRNA-seq state composition and marker analyses"
+        ]
+      },
+      {
+        "control": "Nontransplanted NSG mice (n=10)",
+        "purpose": "Negative control for xenotransplant engraftment assays",
+        "where_used": [
+          "Limiting-dilution xenotransplantation"
+        ]
+      }
+    ],
+    "experimental_context": {
+      "schema_version": "1.0",
+      "species": [
+        {
+          "raw_label": "human mobilized peripheral blood CD34+ cells",
+          "raw_labels": [
+            "human mobilized peripheral blood CD34+ cells",
+            "adult donors"
+          ],
+          "normalized_labels": [
+            "Homo sapiens"
+          ],
+          "source_evidence": [
+            "Front matter; Methods CD34+ cell culture"
+          ],
+          "uncertainty": null,
+          "name": "Homo sapiens",
+          "strain": null,
+          "sex": null,
+          "age": null
+        },
+        {
+          "raw_label": "NSG mice (female, 6–8 weeks)",
+          "raw_labels": [
+            "NOD.Cg-KitW-41JTyr+Prkdcs-cidIl2rgtm1Wjl/ThomJ (NSG)",
+            "female 6–8 weeks"
+          ],
+          "normalized_labels": [
+            "Mus musculus",
+            "NSG mouse"
+          ],
+          "source_evidence": [
+            "Methods Mouse xenotransplant limiting dilution assay"
+          ],
+          "uncertainty": null,
+          "name": "Mus musculus",
+          "strain": "NSG",
+          "sex": "female",
+          "age": "6–8 weeks"
+        }
+      ],
+      "cell_types": [
+        {
+          "raw_label": "CD34+ HSPCs",
+          "raw_labels": [
+            "CD34+ HSPCs",
+            "CD34+ hematopoietic stem and progenitor cells"
+          ],
+          "normalized_labels": [
+            "CD34-positive hematopoietic stem and progenitor cells"
+          ],
+          "source_evidence": [
+            "Methods CD34+ cell culture"
+          ],
+          "uncertainty": null,
+          "name": "CD34-positive hematopoietic stem and progenitor cells",
+          "parent_tissue": "peripheral blood (mobilized)"
+        },
+        {
+          "raw_label": "HSCs/MPPs (scRNA-seq annotation)",
+          "raw_labels": [
+            "HSCs",
+            "MPPs",
+            "HSCs/MPPs"
+          ],
+          "normalized_labels": [
+            "hematopoietic stem cells",
+            "multipotent progenitors"
+          ],
+          "source_evidence": [
+            "Figure 1B-C; Figure 2A-B"
+          ],
+          "uncertainty": null,
+          "name": "hematopoietic stem cells",
+          "parent_tissue": "hematopoietic system"
+        }
+      ],
+      "tissues": [
+        {
+          "raw_label": "mobilized peripheral blood",
+          "raw_labels": [
+            "peripheral blood (mobilized)",
+            "mobilized peripheral blood"
+          ],
+          "normalized_labels": [
+            "peripheral blood"
+          ],
+          "source_evidence": [
+            "Methods CD34+ cell culture"
+          ],
+          "uncertainty": null
+        },
+        {
+          "raw_label": "mouse bone marrow (engraftment readout)",
+          "raw_labels": [
+            "bone marrow (engraftment readout)"
+          ],
+          "normalized_labels": [
+            "bone marrow"
+          ],
+          "source_evidence": [
+            "Methods Mouse xenotransplant limiting dilution assay"
+          ],
+          "uncertainty": null
+        }
+      ],
+      "experimental_models": [
+        {
+          "raw_label": "Human CD34+ HSPCs (donor-derived)",
+          "raw_labels": [
+            "CD34+ cells from 4 healthy adult donors"
+          ],
+          "normalized_labels": [
+            "primary human cells"
+          ],
+          "source_evidence": [
+            "Methods CD34+ cell culture"
+          ],
+          "uncertainty": null,
+          "model_id": "EM1",
+          "name": "Human mobilized peripheral blood CD34+ cells",
+          "model_type": "primary cells",
+          "species": "Homo sapiens",
+          "cell_type": "CD34+ HSPCs",
+          "tissue": "peripheral blood",
+          "description": "G-CSF + plerixafor mobilized; thawed and cultured 4 days in SCGM + cytokines"
+        },
+        {
+          "raw_label": "NSG mouse xenograft",
+          "raw_labels": [
+            "NOD.Cg-KitW-41JTyr+PrkdcscidIl2rgtm1Wjl/ThomJ"
+          ],
+          "normalized_labels": [
+            "NSG immunodeficient mouse"
+          ],
+          "source_evidence": [
+            "Methods Mouse xenotransplant limiting dilution assay"
+          ],
+          "uncertainty": null,
+          "model_id": "EM2",
+          "name": "NSG xenotransplant recipient",
+          "model_type": "in vivo model",
+          "species": "Mus musculus",
+          "cell_type": null,
+          "tissue": null,
+          "description": "Female; 6–8 weeks; sublethally irradiated prior to tail-vein injection"
+        }
+      ],
+      "protocols": [
+        {
+          "raw_label": "4-day maintenance culture",
+          "raw_labels": [
+            "GMP SCGM maintenance medium with TPO, SCF, FLT3-L; 0.75×10^6 cells/mL; 4 days"
+          ],
+          "normalized_labels": [
+            "ex vivo cell culture"
+          ],
+          "source_evidence": [
+            "Methods CD34+ cell culture"
+          ],
+          "uncertainty": null,
+          "protocol_id": "P1",
+          "name": "Short-term HSPC culture",
+          "category": "cell culture",
+          "description": "SCGM + TPO, SCF, FLT3-L; 0.75×10^6 cells/mL; 4 days; donor-matched samples",
+          "associated_models": [
+            "EM1"
+          ],
+          "associated_assays": [
+            "A1",
+            "A2"
+          ]
+        },
+        {
+          "raw_label": "FACS sorting using ITGA3 or CD49f panels",
+          "raw_labels": [
+            "CD34+CD38−CD90+CD45RA−CD49f+",
+            "CD34+CD90+CD45RA−EPCR+CD133+ITGA3+"
+          ],
+          "normalized_labels": [
+            "fluorescence-activated cell sorting"
+          ],
+          "source_evidence": [
+            "Methods Flow cytometry and cell sorting"
+          ],
+          "uncertainty": null,
+          "protocol_id": "P2",
+          "name": "HSC enrichment by FACS",
+          "category": "cell sorting",
+          "description": "Sort into ITGA3+ panel vs CD49f+ panel; gating in Supplementary Fig. 1A",
+          "associated_models": [
+            "EM1"
+          ],
+          "associated_assays": [
+            "A2",
+            "A3"
+          ]
+        },
+        {
+          "raw_label": "10x Genomics scRNA-seq pipeline",
+          "raw_labels": [
+            "10X Chromium 3’ kit; Cell Ranger v6.0.0; Seurat v4.3; GRCh38"
+          ],
+          "normalized_labels": [
+            "single-cell RNA sequencing"
+          ],
+          "source_evidence": [
+            "Methods Single-cell RNA sequencing"
+          ],
+          "uncertainty": null,
+          "protocol_id": "P3",
+          "name": "scRNA-seq and analysis",
+          "category": "genomics",
+          "description": "QC: <10% mito, >200 features, <100,000 counts; clustering/annotation per literature markers; ForceAtlas2 visualization",
+          "associated_models": [
+            "EM1"
+          ],
+          "associated_assays": [
+            "A1"
+          ]
+        },
+        {
+          "raw_label": "NSG xenotransplant LDA",
+          "raw_labels": [
+            "sublethal irradiation; tail-vein injection; 200–40,000 cells/mouse; 16-week readout; ELDA"
+          ],
+          "normalized_labels": [
+            "xenotransplantation"
+          ],
+          "source_evidence": [
+            "Methods Mouse xenotransplant limiting dilution assay"
+          ],
+          "uncertainty": null,
+          "protocol_id": "P4",
+          "name": "Limiting-dilution xenotransplant",
+          "category": "in vivo assay",
+          "description": "Female NSG mice; sublethally irradiated; serial doses of sorted cells; 16-week multilineage engraftment assessed by flow; ELDA for SRC frequency",
+          "associated_models": [
+            "EM2"
+          ],
+          "associated_assays": [
+            "A3"
+          ]
+        }
+      ],
+      "experimental_factors": [
+        {
+          "raw_label": "Culture time",
+          "raw_labels": [
+            "preculture (immediately post-thaw) vs Day 4"
+          ],
+          "normalized_labels": [
+            "time in culture"
+          ],
+          "source_evidence": [
+            "Methods; Results"
+          ],
+          "uncertainty": null,
+          "factor_id": "F1",
+          "factor": "Time in culture",
+          "factor_type": "time/treatment window",
+          "groups": [
+            "preculture",
+            "day 4"
+          ],
+          "reference_group": "preculture",
+          "comparison_groups": [
+            "day 4"
+          ]
+        },
+        {
+          "raw_label": "Enrichment panel",
+          "raw_labels": [
+            "ITGA3 panel",
+            "CD49f panel"
+          ],
+          "normalized_labels": [
+            "cell surface marker panel"
+          ],
+          "source_evidence": [
+            "Methods Flow cytometry and cell sorting"
+          ],
+          "uncertainty": null,
+          "factor_id": "F2",
+          "factor": "HSC enrichment strategy",
+          "factor_type": "genotype/phenotype selection",
+          "groups": [
+            "ITGA3+",
+            "CD49f+"
+          ],
+          "reference_group": "CD49f+",
+          "comparison_groups": [
+            "ITGA3+"
+          ]
+        }
+      ],
+      "perturbations": [
+        {
+          "raw_label": "Short-term cytokine culture",
+          "raw_labels": [
+            "SCGM + TPO, SCF, FLT3-L; 4 days"
+          ],
+          "normalized_labels": [
+            "cytokine treatment in culture"
+          ],
+          "source_evidence": [
+            "Methods CD34+ cell culture"
+          ],
+          "uncertainty": null,
+          "name": "Maintenance cytokine cocktail",
+          "type": "biological (cytokines)",
+          "target": "HSPC maintenance/expansion conditions",
+          "dose": null,
+          "duration": "4 days",
+          "associated_factor_id": "F1"
+        }
+      ],
+      "controls": [
+        {
+          "raw_label": "Nontransplanted NSG mice",
+          "raw_labels": [
+            "Ten nontransplanted mice used as negative control"
+          ],
+          "normalized_labels": [
+            "negative control (in vivo)"
+          ],
+          "source_evidence": [
+            "Methods Mouse xenotransplant limiting dilution assay"
+          ],
+          "uncertainty": null,
+          "name": "No-cell transplant control",
+          "control_type": "negative control",
+          "paired_with": "P4"
+        }
+      ],
+      "timepoints": [
+        {
+          "raw_label": "preculture vs Day 4",
+          "raw_labels": [
+            "immediately post-thaw (preculture)",
+            "4 days of culture"
+          ],
+          "normalized_labels": [
+            "day 0",
+            "day 4"
+          ],
+          "source_evidence": [
+            "Methods; Results"
+          ],
+          "uncertainty": null,
+          "label": "culture window",
+          "value": null,
+          "unit": null,
+          "context": "ex vivo culture"
+        },
+        {
+          "raw_label": "16-week engraftment readout",
+          "raw_labels": [
+            "16 weeks post-transplant"
+          ],
+          "normalized_labels": [
+            "16 weeks"
+          ],
+          "source_evidence": [
+            "Methods Mouse xenotransplant limiting dilution assay"
+          ],
+          "uncertainty": null,
+          "label": "engraftment assessment",
+          "value": "16",
+          "unit": "weeks",
+          "context": "in vivo xenograft"
+        }
+      ],
+      "assays": [
+        {
+          "raw_label": "scRNA-seq (10x Genomics)",
+          "raw_labels": [
+            "scRNAseq; 10X Chromium 3’ kit; Cell Ranger v6; Seurat v4.3"
+          ],
+          "normalized_labels": [
+            "single-cell RNA sequencing"
+          ],
+          "source_evidence": [
+            "Methods Single-cell RNA sequencing"
+          ],
+          "uncertainty": null,
+          "assay_id": "A1",
+          "name": "Single-cell RNA-seq",
+          "modality": "transcriptomics",
+          "purpose": "Define cell states and differential expression",
+          "associated_factor_ids": [
+            "F1",
+            "F2"
+          ],
+          "associated_models": [
+            "EM1"
+          ]
+        },
+        {
+          "raw_label": "Flow cytometry/FACS",
+          "raw_labels": [
+            "Flow cytometry and cell sorting",
+            "hCD45+, CD33+, CD19+ engraftment"
+          ],
+          "normalized_labels": [
+            "flow cytometry"
+          ],
+          "source_evidence": [
+            "Methods Flow cytometry and cell sorting",
+            "Methods Mouse xenotransplant limiting dilution assay"
+          ],
+          "uncertainty": null,
+          "assay_id": "A2",
+          "name": "Flow cytometry / cell sorting",
+          "modality": "cell phenotyping",
+          "purpose": "HSC enrichment; engraftment readout",
+          "associated_factor_ids": [
+            "F2"
+          ],
+          "associated_models": [
+            "EM1",
+            "EM2"
+          ]
+        },
+        {
+          "raw_label": "Xenotransplantation + ELDA",
+          "raw_labels": [
+            "Limiting-dilution xenotransplant",
+            "ELDA (extreme limiting dilution analysis)"
+          ],
+          "normalized_labels": [
+            "xenotransplantation",
+            "ELDA analysis"
+          ],
+          "source_evidence": [
+            "Methods Mouse xenotransplant limiting dilution assay"
+          ],
+          "uncertainty": null,
+          "assay_id": "A3",
+          "name": "In vivo LDA and ELDA",
+          "modality": "functional in vivo assay",
+          "purpose": "Estimate SRC frequency",
+          "associated_factor_ids": [
+            "F2"
+          ],
+          "associated_models": [
+            "EM2"
+          ]
+        }
+      ],
+      "replicate_structure": [
+        {
+          "experiment_id": "EXP3",
+          "biological_replicates": null,
+          "technical_replicates": null,
+          "unit_of_inference": "mouse (recipient) for xenograft; cell for scRNA-seq analyses",
+          "clarity": "partial",
+          "source_evidence": [
+            "Figure 1 legend (donor design)",
+            "Figure 3 legend (n=140 mice)"
+          ],
+          "uncertainty": "Exact number of donors contributing to xenograft not fully specified beyond donor 3; per-dose n stated for select doses only"
+        }
+      ]
+    },
+    "experiments": [
+      {
+        "experiment_id": "EXP1",
+        "name": "Culture-induced transcriptomic shifts in bulk CD34+ HSPCs",
+        "scientific_purpose": "Assess how 4-day maintenance culture alters transcriptomic states and markers in bulk CD34+ cells",
+        "associated_claim_ids": [
+          "C1",
+          "C2"
+        ],
+        "species": [
+          {
+            "raw_label": "Homo sapiens (mobilized peripheral blood)",
+            "raw_labels": [
+              "human CD34+ cells"
+            ],
+            "normalized_labels": [
+              "Homo sapiens"
+            ]
+          }
+        ],
+        "tissues": [
+          {
+            "raw_label": "peripheral blood (mobilized)",
+            "raw_labels": [
+              "mobilized peripheral blood"
+            ],
+            "normalized_labels": [
+              "peripheral blood"
+            ]
+          }
+        ],
+        "cell_types": [
+          {
+            "raw_label": "CD34+ HSPCs",
+            "raw_labels": [
+              "CD34+ HSPCs"
+            ],
+            "normalized_labels": [
+              "CD34-positive hematopoietic stem and progenitor cells"
+            ]
+          }
+        ],
+        "experimental_model": {
+          "raw_label": "Primary human CD34+ cells",
+          "raw_labels": [
+            "CD34+ cells from 4 donors"
+          ],
+          "normalized_labels": [
+            "primary human cells"
+          ]
+        },
+        "biological_model_or_system": {
+          "raw_label": "Ex vivo culture model (4 days)",
+          "raw_labels": [
+            "SCGM + TPO, SCF, FLT3-L; 4 days"
+          ],
+          "normalized_labels": [
+            "ex vivo culture"
+          ]
+        },
+        "experimental_platform_or_construct": {
+          "raw_label": "10x Genomics scRNA-seq",
+          "raw_labels": [
+            "Chromium 3’ kit; Cell Ranger v6; Seurat v4.3"
+          ],
+          "normalized_labels": [
+            "single-cell RNA sequencing"
+          ]
+        },
+        "protocols": [
+          {
+            "raw_label": "P1: 4-day culture",
+            "raw_labels": [
+              "maintenance culture 4 days"
+            ],
+            "normalized_labels": [
+              "ex vivo cell culture"
+            ]
+          },
+          {
+            "raw_label": "P3: scRNA-seq",
+            "raw_labels": [
+              "scRNAseq analysis pipeline"
+            ],
+            "normalized_labels": [
+              "single-cell RNA sequencing"
+            ]
+          }
+        ],
+        "experimental_factors": [
+          {
+            "factor": {
+              "raw_label": "Time in culture",
+              "raw_labels": [
+                "preculture vs day 4"
+              ],
+              "normalized_labels": [
+                "time in culture"
+              ]
+            },
+            "factor_type": "time",
+            "groups": [
+              {
+                "raw_label": "preculture",
+                "raw_labels": [
+                  "immediately post-thaw"
+                ],
+                "normalized_labels": [
+                  "day 0"
+                ]
+              },
+              {
+                "raw_label": "day 4",
+                "raw_labels": [
+                  "4 days"
+                ],
+                "normalized_labels": [
+                  "day 4"
+                ]
+              }
+            ],
+            "reference_group": {
+              "raw_label": "preculture",
+              "raw_labels": [
+                "day 0"
+              ],
+              "normalized_labels": [
+                "day 0"
+              ]
+            },
+            "comparisons": [
+              "day 4 vs day 0"
+            ]
+          }
+        ],
+        "perturbations": [],
+        "controls": [
+          {
+            "raw_label": "bulk CD34+ (reference)",
+            "raw_labels": [
+              "bulk CD34+ population at both timepoints"
+            ],
+            "normalized_labels": [
+              "reference population"
+            ]
+          }
+        ],
+        "timepoints": [
+          {
+            "raw_label": "day 0 and day 4",
+            "raw_labels": [
+              "preculture",
+              "4 days"
+            ],
+            "normalized_labels": [
+              "day 0",
+              "day 4"
+            ]
+          }
+        ],
+        "assays": [
+          {
+            "raw_label": "scRNA-seq",
+            "raw_labels": [
+              "single-cell RNA-seq"
+            ],
+            "normalized_labels": [
+              "single-cell RNA sequencing"
+            ]
+          }
+        ],
+        "readouts": [
+          {
+            "raw_label": "Differential expression of lineage and stemness markers; cell-state composition",
+            "raw_labels": [
+              "CD33, MPO, SPI1, CEBPA, IRF2BP2 up; CD38 down"
+            ],
+            "normalized_labels": [
+              "gene expression changes",
+              "cell-state frequencies"
+            ]
+          }
+        ],
+        "biological_replicates": 4,
+        "technical_replicates": null,
+        "unit_of_inference": "cell (scRNA-seq)",
+        "figure_panels": [
+          "Figure 1B",
+          "Supplementary Fig. 1B-D"
+        ],
+        "statistics": [
+          "DE test: Wilcoxon with BH correction (Methods)"
+        ],
+        "public_resources": [],
+        "source_evidence": [
+          "Methods; Results; Figure 1B; Supplementary Fig. 1B-D"
+        ],
+        "uncertainties": [
+          "Exact per-donor cell numbers sequenced not provided; sequencing depth not provided"
+        ]
+      },
+      {
+        "experiment_id": "EXP2",
+        "name": "Comparison of ITGA3+ versus CD49f+ HSC-enriched fractions by scRNA-seq",
+        "scientific_purpose": "Determine whether ITGA3+ or CD49f+ sorting better preserves HSC/MPP-like states and stemness gene expression after culture",
+        "associated_claim_ids": [
+          "C2"
+        ],
+        "species": [
+          {
+            "raw_label": "Homo sapiens",
+            "raw_labels": [
+              "human donors"
+            ],
+            "normalized_labels": [
+              "Homo sapiens"
+            ]
+          }
+        ],
+        "tissues": [
+          {
+            "raw_label": "peripheral blood (mobilized)",
+            "raw_labels": [
+              "mobilized peripheral blood"
+            ],
+            "normalized_labels": [
+              "peripheral blood"
+            ]
+          }
+        ],
+        "cell_types": [
+          {
+            "raw_label": "HSCs/MPPs (annotated)",
+            "raw_labels": [
+              "HSCs/MPPs"
+            ],
+            "normalized_labels": [
+              "hematopoietic stem cells",
+              "multipotent progenitors"
+            ]
+          }
+        ],
+        "experimental_model": {
+          "raw_label": "Sorted HSC-enriched fractions",
+          "raw_labels": [
+            "ITGA3+ and CD49f+ panels"
+          ],
+          "normalized_labels": [
+            "FACS-enriched cell fractions"
+          ]
+        },
+        "biological_model_or_system": {
+          "raw_label": "Ex vivo culture (preculture vs day 4)",
+          "raw_labels": [
+            "preculture and 4-day cultured"
+          ],
+          "normalized_labels": [
+            "ex vivo culture"
+          ]
+        },
+        "experimental_platform_or_construct": {
+          "raw_label": "10x Genomics scRNA-seq",
+          "raw_labels": [
+            "Chromium 3’ kit; Cell Ranger v6; Seurat v4.3"
+          ],
+          "normalized_labels": [
+            "single-cell RNA sequencing"
+          ]
+        },
+        "protocols": [
+          {
+            "raw_label": "P2: FACS enrichment",
+            "raw_labels": [
+              "ITGA3 vs CD49f panels"
+            ],
+            "normalized_labels": [
+              "fluorescence-activated cell sorting"
+            ]
+          },
+          {
+            "raw_label": "P3: scRNA-seq",
+            "raw_labels": [
+              "single-cell RNA-seq"
+            ],
+            "normalized_labels": [
+              "single-cell RNA sequencing"
+            ]
+          }
+        ],
+        "experimental_factors": [
+          {
+            "factor": {
+              "raw_label": "Enrichment panel",
+              "raw_labels": [
+                "ITGA3+ vs CD49f+"
+              ],
+              "normalized_labels": [
+                "cell surface marker panel"
+              ]
+            },
+            "factor_type": "phenotype selection",
+            "groups": [
+              {
+                "raw_label": "ITGA3+",
+                "raw_labels": [
+                  "CD34+CD90+CD45RA−EPCR+CD133+ITGA3+"
+                ],
+                "normalized_labels": [
+                  "ITGA3+ HSC panel"
+                ]
+              },
+              {
+                "raw_label": "CD49f+",
+                "raw_labels": [
+                  "CD34+CD38−CD90+CD45RA−CD49f+"
+                ],
+                "normalized_labels": [
+                  "CD49f+ HSC panel"
+                ]
+              }
+            ],
+            "reference_group": {
+              "raw_label": "CD49f+",
+              "raw_labels": [
+                "CD49f+ panel"
+              ],
+              "normalized_labels": [
+                "CD49f+ HSC panel"
+              ]
+            },
+            "comparisons": [
+              "ITGA3+ vs CD49f+ at day 4",
+              "ITGA3+ vs CD49f+ preculture"
+            ]
+          },
+          {
+            "factor": {
+              "raw_label": "Time in culture",
+              "raw_labels": [
+                "preculture vs day 4"
+              ],
+              "normalized_labels": [
+                "time in culture"
+              ]
+            },
+            "factor_type": "time",
+            "groups": [
+              {
+                "raw_label": "preculture",
+                "raw_labels": [
+                  "day 0"
+                ],
+                "normalized_labels": [
+                  "day 0"
+                ]
+              },
+              {
+                "raw_label": "day 4",
+                "raw_labels": [
+                  "4 days"
+                ],
+                "normalized_labels": [
+                  "day 4"
+                ]
+              }
+            ],
+            "reference_group": {
+              "raw_label": "preculture",
+              "raw_labels": [
+                "day 0"
+              ],
+              "normalized_labels": [
+                "day 0"
+              ]
+            },
+            "comparisons": [
+              "day 4 vs day 0 within each sorting strategy"
+            ]
+          }
+        ],
+        "perturbations": [],
+        "controls": [
+          {
+            "raw_label": "Bulk CD34+ reference",
+            "raw_labels": [
+              "bulk CD34+ at same timepoints"
+            ],
+            "normalized_labels": [
+              "reference population"
+            ]
+          }
+        ],
+        "timepoints": [
+          {
+            "raw_label": "day 0 and day 4",
+            "raw_labels": [
+              "preculture",
+              "4 days"
+            ],
+            "normalized_labels": [
+              "day 0",
+              "day 4"
+            ]
+          }
+        ],
+        "assays": [
+          {
+            "raw_label": "scRNA-seq",
+            "raw_labels": [
+              "single-cell RNA-seq"
+            ],
+            "normalized_labels": [
+              "single-cell RNA sequencing"
+            ]
+          }
+        ],
+        "readouts": [
+          {
+            "raw_label": "Cell-state composition",
+            "raw_labels": [
+              "HSC/MPP frequency by cluster annotation"
+            ],
+            "normalized_labels": [
+              "cell-state frequencies"
+            ]
+          },
+          {
+            "raw_label": "Stemness gene expression",
+            "raw_labels": [
+              "AVP; HLF; panel of 12 markers"
+            ],
+            "normalized_labels": [
+              "gene expression changes"
+            ]
+          }
+        ],
+        "biological_replicates": 4,
+        "technical_replicates": null,
+        "unit_of_inference": "cell (scRNA-seq)",
+        "figure_panels": [
+          "Figure 1C-D",
+          "Figure 2A-B"
+        ],
+        "statistics": [
+          "DE: Wilcoxon test; BH correction (Methods)"
+        ],
+        "public_resources": [],
+        "source_evidence": [
+          "Results; Figure 1C-D; Figure 2A-B"
+        ],
+        "uncertainties": [
+          "Panel B (Fig. 2) shown for one donor; detailed cross-donor statistics not provided"
+        ]
+      },
+      {
+        "experiment_id": "EXP3",
+        "name": "Functional validation by limiting-dilution xenotransplantation (ITGA3+ vs CD49f+ after culture)",
+        "scientific_purpose": "Quantify long-term multilineage repopulating cell (SRC) frequency after 4-day culture for each enrichment strategy",
+        "associated_claim_ids": [
+          "C3"
+        ],
+        "species": [
+          {
+            "raw_label": "Mus musculus (NSG) recipients",
+            "raw_labels": [
+              "NSG; female 6–8 weeks"
+            ],
+            "normalized_labels": [
+              "Mus musculus"
+            ]
+          }
+        ],
+        "tissues": [
+          {
+            "raw_label": "mouse bone marrow readout",
+            "raw_labels": [
+              "bone marrow engraftment readout"
+            ],
+            "normalized_labels": [
+              "bone marrow"
+            ]
+          }
+        ],
+        "cell_types": [
+          {
+            "raw_label": "human HSC-enriched fractions",
+            "raw_labels": [
+              "ITGA3+ and CD49f+ sorted cells"
+            ],
+            "normalized_labels": [
+              "hematopoietic stem cells (enriched)"
+            ]
+          }
+        ],
+        "experimental_model": {
+          "raw_label": "NSG xenograft LDA",
+          "raw_labels": [
+            "limiting dilutions 200–40,000 cells/mouse"
+          ],
+          "normalized_labels": [
+            "xenotransplantation"
+          ]
+        },
+        "biological_model_or_system": {
+          "raw_label": "Post-culture sorted human cells",
+          "raw_labels": [
+            "4-day cultured ITGA3+ or CD49f+ cells"
+          ],
+          "normalized_labels": [
+            "ex vivo cultured cells"
+          ]
+        },
+        "experimental_platform_or_construct": {
+          "raw_label": "ELDA for SRC frequency",
+          "raw_labels": [
+            "ELDA analysis"
+          ],
+          "normalized_labels": [
+            "ELDA analysis"
+          ]
+        },
+        "protocols": [
+          {
+            "raw_label": "P4: Xenotransplant LDA",
+            "raw_labels": [
+              "sublethal irradiation; tail-vein injection; 16-week readout"
+            ],
+            "normalized_labels": [
+              "xenotransplantation"
+            ]
+          }
+        ],
+        "experimental_factors": [
+          {
+            "factor": {
+              "raw_label": "Enrichment panel",
+              "raw_labels": [
+                "ITGA3+ vs CD49f+"
+              ],
+              "normalized_labels": [
+                "cell surface marker panel"
+              ]
+            },
+            "factor_type": "phenotype selection",
+            "groups": [
+              {
+                "raw_label": "ITGA3+",
+                "raw_labels": [
+                  "ITGA3+ panel"
+                ],
+                "normalized_labels": [
+                  "ITGA3+ HSC panel"
+                ]
+              },
+              {
+                "raw_label": "CD49f+",
+                "raw_labels": [
+                  "CD49f+ panel"
+                ],
+                "normalized_labels": [
+                  "CD49f+ HSC panel"
+                ]
+              }
+            ],
+            "reference_group": {
+              "raw_label": "CD49f+",
+              "raw_labels": [
+                "CD49f+ panel"
+              ],
+              "normalized_labels": [
+                "CD49f+ HSC panel"
+              ]
+            },
+            "comparisons": [
+              "ITGA3+ vs CD49f+ engraftment/SRC frequency at fixed cell doses"
+            ]
+          }
+        ],
+        "perturbations": [],
+        "controls": [
+          {
+            "raw_label": "Nontransplanted mice (n=10)",
+            "raw_labels": [
+              "negative control group"
+            ],
+            "normalized_labels": [
+              "negative control (in vivo)"
+            ]
+          }
+        ],
+        "timepoints": [
+          {
+            "raw_label": "16 weeks post-transplant",
+            "raw_labels": [
+              "16-week readout"
+            ],
+            "normalized_labels": [
+              "16 weeks"
+            ]
+          }
+        ],
+        "assays": [
+          {
+            "raw_label": "Flow cytometry engraftment",
+            "raw_labels": [
+              ">0.02% hCD45+ with CD33+ and CD19+ required"
+            ],
+            "normalized_labels": [
+              "flow cytometry"
+            ]
+          },
+          {
+            "raw_label": "ELDA",
+            "raw_labels": [
+              "ELDA analysis for SRC frequency"
+            ],
+            "normalized_labels": [
+              "ELDA analysis"
+            ]
+          }
+        ],
+        "readouts": [
+          {
+            "raw_label": "Engraftment fraction per dose",
+            "raw_labels": [
+              "mouse-level engraftment (yes/no) across dilutions"
+            ],
+            "normalized_labels": [
+              "engraftment rate"
+            ]
+          },
+          {
+            "raw_label": "Estimated SRC frequency",
+            "raw_labels": [
+              "1/210 (ITGA3+) vs 1/2117 (CD49f+) with 95% CIs"
+            ],
+            "normalized_labels": [
+              "SRC frequency"
+            ]
+          }
+        ],
+        "biological_replicates": null,
+        "technical_replicates": null,
+        "unit_of_inference": "mouse (recipient)",
+        "figure_panels": [
+          "Figure 3A-B"
+        ],
+        "statistics": [
+          "ELDA with 95% confidence intervals"
+        ],
+        "public_resources": [],
+        "source_evidence": [
+          "Results; Figure 3A-B"
+        ],
+        "uncertainties": [
+          "Exact number of independent donor sources for xenograft appears to be one cultured donor; total mice n=140 across doses; irradiation dose not specified"
+        ]
+      }
+    ],
+    "workflow_steps": [
+      {
+        "step": 1,
+        "label": "Donor acquisition and thaw",
+        "description": "Obtain G-CSF + plerixafor mobilized CD34+ cells from 4 healthy donors; thaw and allocate to preculture vs culture arms."
+      },
+      {
+        "step": 2,
+        "label": "Short-term culture",
+        "description": "Culture cells 4 days in SCGM + TPO, SCF, FLT3-L (maintenance)."
+      },
+      {
+        "step": 3,
+        "label": "FACS enrichment",
+        "description": "Sort donor-matched cells into ITGA3+ and CD49f+ HSC-enriched fractions (plus bulk CD34+)."
+      },
+      {
+        "step": 4,
+        "label": "scRNA-seq and analysis",
+        "description": "10x Chromium 3’ libraries; Cell Ranger v6; Seurat v4.3 clustering and annotation; differential expression and visualization."
+      },
+      {
+        "step": 5,
+        "label": "Xenotransplant LDA",
+        "description": "Transplant serial dilutions of day-4 ITGA3+ or CD49f+ cells into sublethally irradiated NSG mice; assess multilineage engraftment at 16 weeks; estimate SRC frequency via ELDA."
+      }
+    ],
+    "methods": [
+      {
+        "category": "Cell culture",
+        "method": "Short-term HSPC culture (SCGM + TPO, SCF, FLT3-L)",
+        "purpose": "Maintain HSPCs under clinically relevant conditions for 4 days"
+      },
+      {
+        "category": "Flow cytometry",
+        "method": "FACS enrichment using ITGA3 and CD49f panels",
+        "purpose": "Isolate HSC-enriched populations for analysis and transplantation"
+      },
+      {
+        "category": "Genomics",
+        "method": "10x Genomics single-cell RNA-seq; Cell Ranger; Seurat",
+        "purpose": "Define cell-state composition; test differential expression"
+      },
+      {
+        "category": "In vivo functional assay",
+        "method": "NSG xenotransplant limiting-dilution assay; ELDA",
+        "purpose": "Quantify long-term multilineage repopulating cell frequency"
+      }
+    ],
+    "major_findings": [
+      {
+        "finding_id": "F1",
+        "finding": "Short-term culture remodels HSPC states, increasing myeloid-associated genes and reducing CD38 expression.",
+        "biological_interpretation": "Culture induces lineage-biased transcriptional drift and undermines CD38-based phenotyping reliability.",
+        "quantitative_summary": "Upregulation of CD33, MPO, SPI1, CEBPA, IRF2BP2; CD38 mRNA and surface protein downregulated after 4 days.",
+        "supporting_figures": [
+          "Supplementary Fig. 1B-D",
+          "Figure 1B"
+        ],
+        "supporting_text_sections": [
+          "Results"
+        ],
+        "confidence": "high",
+        "structured_subfindings": []
+      },
+      {
+        "finding_id": "F2",
+        "finding": "After 4 days, ITGA3+ sorting yields a higher HSC/MPP fraction and stronger stemness signatures than CD49f+ sorting.",
+        "biological_interpretation": "ITGA3-based enrichment better preserves stem-like states under culture conditions.",
+        "quantitative_summary": "HSC/MPP fraction: ITGA3+ 42%→81% vs CD49f+ 69%→64%; AVP logFC 0.4 (P<0.01), HLF logFC 0.25 (P<0.01) for ITGA3+ vs CD49f+ in cultured cells.",
+        "supporting_figures": [
+          "Figure 2A-B",
+          "Figure 1C-D"
+        ],
+        "supporting_text_sections": [
+          "Results"
+        ],
+        "confidence": "moderate",
+        "structured_subfindings": []
+      },
+      {
+        "finding_id": "F3",
+        "finding": "ITGA3+ enrichment yields ~10-fold higher functional SRC frequency than CD49f+ after culture.",
+        "biological_interpretation": "ITGA3+ cells are markedly more enriched for long-term multilineage repopulating HSCs post-culture.",
+        "quantitative_summary": "Engraftment at low doses: 9/10 vs 4/10 (500 cells), 6/10 vs 2/10 (200 cells) for ITGA3+ vs CD49f+; ELDA: 1/210 (95% CI ~1/359–1/123) vs 1/2117 (95% CI ~1/3862–1/1160).",
+        "supporting_figures": [
+          "Figure 3A-B"
+        ],
+        "supporting_text_sections": [
+          "Results"
+        ],
+        "confidence": "high",
+        "structured_subfindings": []
+      }
+    ],
+    "figures": [
+      {
+        "figure": "Figure 1",
+        "purpose": "Map hematopoietic cell states by scRNA-seq and locate ITGA3+ and CD49f+ fractions; compare gene programs pre- and post-culture.",
+        "key_panels": [
+          {
+            "panel": "Figure 1B",
+            "finding": "Distinct separation of preculture vs cultured cells with broad hematopoietic states.",
+            "why_important": "Shows global culture-induced remodeling."
+          },
+          {
+            "panel": "Figure 1C",
+            "finding": "Both ITGA3+ and CD49f+ fractions map to HSC/MPP region, with dispersion to other states.",
+            "why_important": "Demonstrates enrichment but residual heterogeneity."
+          },
+          {
+            "panel": "Figure 1D",
+            "finding": "More DE genes between ITGA3+ and CD49f+ after culture than preculture (813 vs 436 for representative donor).",
+            "why_important": "Indicates divergence under culture."
+          }
+        ],
+        "controls": [
+          "Donor-matched design; bulk CD34+ reference"
+        ],
+        "visual_findings": [
+          "Force-directed layout with annotated states; highlighted ITGA3+/CD49f+ distributions; DE heatmaps pre- vs post-culture."
+        ],
+        "quantitative_findings": [
+          "Representative DE gene counts: 436 (preculture) vs 813 (day 4) between ITGA3+ and CD49f+."
+        ],
+        "interpretation": "Culture amplifies transcriptional differences between ITGA3+ and CD49f+ enriched HSC fractions.",
+        "caveats": [
+          "No per-donor counts or depth; gene lists not shown; visualization does not imply lineage trajectories."
+        ]
+      },
+      {
+        "figure": "Figure 2",
+        "purpose": "Quantify cell-state composition and stemness-marker expression in ITGA3+ vs CD49f+ fractions across culture.",
+        "key_panels": [
+          {
+            "panel": "Figure 2A",
+            "finding": "HSC/MPP fraction increases to 81% in ITGA3+ post-culture vs 64% in CD49f+; bulk CD34+ remains progenitor-dominant.",
+            "why_important": "Shows differential preservation of stem-like state by ITGA3 after culture."
+          },
+          {
+            "panel": "Figure 2B",
+            "finding": "Higher AVP and HLF in ITGA3+ vs CD49f+ under culture (e.g., AVP logFC 0.4, HLF logFC 0.25; P<0.01).",
+            "why_important": "Supports molecular stemness advantage for ITGA3+ after culture."
+          }
+        ],
+        "controls": [
+          "Preculture as baseline; bulk CD34+ reference"
+        ],
+        "visual_findings": [
+          "Stacked bar cell-state fractions; dot plots for 12 stemness-associated genes."
+        ],
+        "quantitative_findings": [
+          "ITGA3+ HSC/MPP: 42%→81%; CD49f+ HSC/MPP: 69%→64%."
+        ],
+        "interpretation": "ITGA3+ selection better retains HSC/MPP-like transcriptomic identity after culture.",
+        "caveats": [
+          "Panel B shown for one donor; statistics across donors not displayed; absolute cell yields not shown."
+        ]
+      },
+      {
+        "figure": "Figure 3",
+        "purpose": "Functionally compare ITGA3+ vs CD49f+ enrichment by SRC frequency after culture.",
+        "key_panels": [
+          {
+            "panel": "Figure 3A",
+            "finding": "Higher engraftment at low doses for ITGA3+ vs CD49f+ (e.g., 9/10 vs 4/10 at 500 cells; 6/10 vs 2/10 at 200 cells).",
+            "why_important": "Direct functional evidence favoring ITGA3 post-culture."
+          },
+          {
+            "panel": "Figure 3B",
+            "finding": "ELDA SRC frequency ~1/210 (ITGA3+) vs ~1/2117 (CD49f+); ~10-fold difference with 95% CIs.",
+            "why_important": "Quantifies the magnitude of functional enrichment."
+          }
+        ],
+        "controls": [
+          "Nontransplanted mice; dose titration within groups"
+        ],
+        "visual_findings": [
+          "Mouse-level engraftment icons; ELDA reciprocal frequency table with CIs."
+        ],
+        "quantitative_findings": [
+          "~10-fold higher SRC frequency with ITGA3+; input frequency in starting CD34+: 0.18% ITGA3+ vs 2.22% CD49f+ (displayed)."
+        ],
+        "interpretation": "ITGA3-based sorting yields many more functional HSCs per transplanted cell after culture.",
+        "caveats": [
+          "Donor count for in vivo test appears limited; irradiation dose not reported; absolute HSC yields not derivable."
+        ]
+      }
+    ],
+    "replicates_and_statistics": [
+      {
+        "source": "Figure 3 / Methods",
+        "experiment": "Xenotransplantation LDA",
+        "n": "n=140 mice total; examples: 10 mice per group at 500 and 200 cells/dose",
+        "replicate_type": "biological (independent recipients)",
+        "statistical_test": "ELDA with 95% confidence intervals",
+        "error_bars": "Not applicable; CI bounds reported as reciprocal frequencies",
+        "important_comparisons": "ITGA3+ vs CD49f+ SRC frequency: 1/210 vs 1/2117",
+        "assessment": "Adequate per-dose recipient numbers; cross-donor replication for in vivo not established in provided text."
+      }
+    ],
+    "reproducibility": {
+      "overall_rating": "moderate",
+      "summary": "Key elements (donor source, culture conditions, sorting strategies, scRNA-seq pipeline, NSG model, dilution range, 16-week readout, ELDA) are described. Missing details (antibody clones/fluors, gating thresholds, irradiation dose, per-sample cell numbers and depth, full Seurat parameters, blinded assessment) limit exact replication.",
+      "well_documented": [
+        "Donor-matched design and no pooling",
+        "4-day culture conditions and medium + cytokines",
+        "Sorting panel definitions (marker combinations)",
+        "scRNA-seq platform and core software versions",
+        "Xenograft dilution range and 16-week endpoint",
+        "ELDA usage for frequency estimation"
+      ],
+      "available_by_reference": [
+        "Gating strategy (Supplementary Fig. 1A)",
+        "Cell-state markers derived from literature"
+      ],
+      "missing_or_unclear": [
+        "Antibody clones/fluorophores",
+        "Gating thresholds and sort purities",
+        "Irradiation dose/schedule",
+        "Exact per-sample cell counts and sequencing depth",
+        "Seurat parameter details",
+        "Blinding of engraftment analysis",
+        "Raw ELDA inputs and CIs per dose"
+      ],
+      "data_availability": "Not stated in provided text",
+      "code_availability": "Not stated",
+      "protocol_availability": "Core steps described; some specifics missing (e.g., irradiation dose, antibodies)",
+      "software_and_versions": "Cell Ranger v6.0.0; Seurat v4.3; ForceAtlas2 (fa2)",
+      "replicate_clarity": {
+        "assessment": "partially_clear",
+        "details": "Four donors overall (scRNA-seq); in vivo appears from one cultured donor; mouse n per dose given for select doses."
+      },
+      "statistics_reproducibility": {
+        "assessment": "partially_sufficient",
+        "details": "ELDA CIs shown; no direct p-value for between-group difference; DE uses Wilcoxon with BH but effect sizes and CIs not tabulated."
+      },
+      "major_barriers": [
+        "Lack of antibody clone/fluor details and gating thresholds",
+        "Unspecified irradiation dose",
+        "Incomplete computational parameterization for scRNA-seq"
+      ],
+      "what_would_improve_reproducibility": [
+        "Provide full antibody panels (clones/fluors), gates, and sort purities",
+        "Report irradiation dose and conditioning details",
+        "Share scRNA-seq QC metrics, per-sample cell counts, sequencing depth, and full Seurat parameters",
+        "Disclose raw xenograft data and ELDA input tables; indicate blinding"
+      ]
+    },
+    "limitations": [
+      {
+        "limitation": "Functional xenotransplantation appears performed from one cultured donor’s cells.",
+        "why_it_matters": "Limits assessment of donor-to-donor variability for the key functional claim.",
+        "severity": "major"
+      },
+      {
+        "limitation": "Only 4 adult donors profiled; cord blood or bone marrow sources not tested.",
+        "why_it_matters": "Generalizability across clinically relevant HSC sources is unknown.",
+        "severity": "moderate"
+      },
+      {
+        "limitation": "Culture window limited to 4 days.",
+        "why_it_matters": "Marker performance and HSC function over longer manufacturing timelines remain untested.",
+        "severity": "moderate"
+      },
+      {
+        "limitation": "Key procedural details (antibody clones/fluors, gating thresholds, irradiation dose) not specified.",
+        "why_it_matters": "Hampers precise replication and could affect outcomes.",
+        "severity": "moderate"
+      },
+      {
+        "limitation": "Absolute yields of functional HSCs per starting input not reported.",
+        "why_it_matters": "Purity is higher with ITGA3+, but process yield is critical for manufacturing decisions.",
+        "severity": "moderate"
+      },
+      {
+        "limitation": "Industry funding and author employment at sponsoring company.",
+        "why_it_matters": "Potential for bias; independent validation desirable.",
+        "severity": "minor"
+      }
+    ],
+    "open_questions": [
+      "Does ITGA3 outperform CD49f across longer culture durations and under different cytokine/engineering regimens?",
+      "How does ITGA3 perform with cord blood and bone marrow HSPCs, or in diseased states?",
+      "What is the impact on total HSC yield and manufacturing throughput when adopting ITGA3 sorting?",
+      "Are there additional markers that further refine ITGA3+ selection post-culture?",
+      "What mechanisms link ITGA3 expression to maintenance of repopulating capacity during culture?"
+    ],
+    "questions_for_authors": [
+      "What antibody clones/fluorophores and gating thresholds were used for both panels, and what were the sort purities?",
+      "What sublethal irradiation dose and schedule were used for NSG conditioning, and was engraftment assessment blinded?",
+      "How many independent donor preparations contributed to the xenograft experiments, and can cross-donor variability be shown?",
+      "What were the per-sample cell numbers and sequencing depths for scRNA-seq, and full Seurat parameter settings?",
+      "Can you report absolute functional HSC yields (SRCs) per starting CD34+ input for each strategy under process-relevant scales?"
+    ],
+    "claim_evidence": [
+      {
+        "claim": "Short-term culture induces myeloid-biased transcriptional shifts and reduces CD38 expression in human CD34+ HSPCs.",
+        "evidence": [
+          "Supplementary Fig. 1B-D: Upregulation of CD33, MPO, SPI1, CEBPA, IRF2BP2; downregulation of CD38 mRNA and surface protein",
+          "Figure 1B: Separation of preculture and cultured populations in scRNA-seq landscape"
+        ],
+        "assessment": "strongly_supported",
+        "reasoning": "Consistent transcriptomic and phenotypic evidence across donors demonstrates culture-induced changes, including CD38 loss."
+      },
+      {
+        "claim": "After 4 days of culture, ITGA3-based enrichment better preserves HSC/MPP-like states and stemness gene expression than CD49f-based enrichment.",
+        "evidence": [
+          "Figure 2A: ITGA3+ HSC/MPP 42%→81% vs CD49f+ 69%→64%",
+          "Figure 2B: Higher AVP and HLF in ITGA3+ vs CD49f+ under culture (logFC 0.4 and 0.25; P<0.01)",
+          "Figure 1C-D: Enrichment in HSC/MPP region and increased DE divergence after culture"
+        ],
+        "assessment": "supported",
+        "reasoning": "Multiple orthogonal scRNA-seq readouts (state composition and marker DE) favor ITGA3 after culture; cross-donor statistical robustness not fully shown, so rated as supported rather than strongly_supported."
+      },
+      {
+        "claim": "ITGA3-based sorting enriches for ~10-fold higher frequency of functional long-term repopulating HSCs than CD49f-based sorting after culture.",
+        "evidence": [
+          "Figure 3A-B: Engraftment at 500 cells (9/10 vs 4/10) and 200 cells (6/10 vs 2/10); ELDA SRC frequency 1/210 (ITGA3+) vs 1/2117 (CD49f+) with 95% CIs"
+        ],
+        "assessment": "strongly_supported",
+        "reasoning": "Robust limiting-dilution xenograft results with ELDA-derived frequency estimates clearly favor ITGA3+ post-culture."
+      }
+    ],
+    "paper_critique": {
+      "strengths": [
+        "Clear donor-matched design and clinically relevant 4-day culture window",
+        "Orthogonal evidence: scRNA-seq state/marker analyses and in vivo functional assays",
+        "Quantitative functional difference with ELDA and low-dose engraftment data",
+        "Addresses a practical, high-impact manufacturing QC problem"
+      ],
+      "weaknesses": [
+        "Functional xenograft appears limited to a single donor’s cultured cells",
+        "Missing methodological specifics (antibody clones, gating thresholds, irradiation dose) limit reproducibility",
+        "Generalizability beyond mobilized peripheral blood and 4-day culture is untested",
+        "Absolute HSC yields per starting material not reported, critical for manufacturing translation"
+      ],
+      "title_assessment": "Accurately reflects scope (molecular and functional dynamics during in vitro culture).",
+      "abstract_assessment": "Consistent with presented data; claims of clinical utility are reasonable but would benefit from broader validation.",
+      "figures_support_conclusions": "Figures directly support main conclusions; functional superiority of ITGA3 is convincingly shown by Figure 3.",
+      "potential_overclaims": [
+        "“First validated method to track functional HSCs during clinical manufacturing” may be stronger than the dataset supports without additional sources and scales; broader validation and head-to-head process metrics are needed."
+      ],
+      "what_could_be_improved": [
+        "Provide full FACS panel details and gating/sort purities; specify NSG conditioning dose",
+        "Replicate xenograft across multiple donors",
+        "Report absolute functional HSC yields from fixed CD34+ inputs and process-relevant scales",
+        "Extend analyses to other HSPC sources and longer culture windows; include blinded assessments where applicable"
+      ]
+    },
+    "basic_science": {
+      "model_systems": [
+        "Primary human mobilized peripheral blood CD34+ HSPCs",
+        "NSG xenograft mouse model"
+      ],
+      "perturbations": [
+        "Short-term cytokine maintenance culture (SCGM + TPO, SCF, FLT3-L)"
+      ],
+      "major_assays": [
+        "Single-cell RNA-seq (10x Genomics)",
+        "Flow cytometry/FACS",
+        "Limiting-dilution xenotransplantation with ELDA"
+      ],
+      "mechanistic_strength": "This is primarily a marker-comparison and functional-enrichment study; mechanistic links between ITGA3 expression and preserved HSC function are not dissected."
+    },
+    "clinical_trial": {
+      "trial_design": "",
+      "population": "",
+      "arms": [],
+      "randomization": "",
+      "blinding": "",
+      "primary_endpoint": "",
+      "secondary_endpoints": [],
+      "effect_size": "",
+      "adverse_events": "",
+      "power_and_sample_size": "",
+      "registration": "",
+      "clinical_significance": ""
+    },
+    "bioinformatics": {
+      "computational_question": "",
+      "datasets": [],
+      "algorithm_or_model": "",
+      "training_validation_test_design": "",
+      "benchmark_methods": [],
+      "performance_metrics": [],
+      "external_validation": "",
+      "risk_of_overfitting": "",
+      "risk_of_data_leakage": "",
+      "code_availability": "",
+      "data_availability": "",
+      "reproducibility_assessment": ""
+    },
+    "methods_paper": {
+      "methodological_innovation": "",
+      "benchmark_datasets": [],
+      "comparison_methods": [],
+      "performance_advantages": [],
+      "performance_tradeoffs": [],
+      "implementation_availability": ""
+    },
+    "key_takeaway": "Under a 4-day culture relevant to HSPC manufacturing, ITGA3-based selection better tracks and enriches functional human HSCs than CD49f, supported by stronger stemness signatures and ~10-fold higher SRC frequency in NSG xenografts."
+  }
+}

@@ -1,0 +1,479 @@
+{
+  "schema_version": "1.0",
+  "species": [
+    {
+      "raw_label": "human mobilized peripheral blood CD34+ cells",
+      "raw_labels": [
+        "human mobilized peripheral blood CD34+ cells",
+        "adult donors"
+      ],
+      "normalized_labels": [
+        "Homo sapiens"
+      ],
+      "source_evidence": [
+        "Front matter; Methods CD34+ cell culture"
+      ],
+      "uncertainty": null,
+      "name": "Homo sapiens",
+      "strain": null,
+      "sex": null,
+      "age": null
+    },
+    {
+      "raw_label": "NSG mice (female, 6–8 weeks)",
+      "raw_labels": [
+        "NOD.Cg-KitW-41JTyr+Prkdcs-cidIl2rgtm1Wjl/ThomJ (NSG)",
+        "female 6–8 weeks",
+        "NSG mice (female, 6–8 weeks)"
+      ],
+      "normalized_labels": [
+        "Mus musculus",
+        "NSG mouse"
+      ],
+      "source_evidence": [
+        "Methods Mouse xenotransplant limiting dilution assay"
+      ],
+      "uncertainty": null,
+      "name": "Mus musculus",
+      "strain": "NSG",
+      "sex": "female",
+      "age": "6–8 weeks"
+    }
+  ],
+  "cell_types": [
+    {
+      "raw_label": "CD34+ HSPCs",
+      "raw_labels": [
+        "CD34+ HSPCs",
+        "CD34+ hematopoietic stem and progenitor cells"
+      ],
+      "normalized_labels": [
+        "CD34-positive hematopoietic stem and progenitor cells"
+      ],
+      "source_evidence": [
+        "Methods CD34+ cell culture"
+      ],
+      "uncertainty": null,
+      "name": "CD34-positive hematopoietic stem and progenitor cells",
+      "parent_tissue": "peripheral blood (mobilized)"
+    },
+    {
+      "raw_label": "HSCs/MPPs (scRNA-seq annotation)",
+      "raw_labels": [
+        "HSCs",
+        "MPPs",
+        "HSCs/MPPs",
+        "HSCs/MPPs (scRNA-seq annotation)"
+      ],
+      "normalized_labels": [
+        "hematopoietic stem cells",
+        "multipotent progenitors"
+      ],
+      "source_evidence": [
+        "Figure 1B-C; Figure 2A-B"
+      ],
+      "uncertainty": null,
+      "name": "hematopoietic stem cells",
+      "parent_tissue": "hematopoietic system"
+    }
+  ],
+  "tissues": [
+    {
+      "raw_label": "mobilized peripheral blood",
+      "raw_labels": [
+        "peripheral blood (mobilized)",
+        "mobilized peripheral blood"
+      ],
+      "normalized_labels": [
+        "peripheral blood"
+      ],
+      "source_evidence": [
+        "Methods CD34+ cell culture"
+      ],
+      "uncertainty": null
+    },
+    {
+      "raw_label": "mouse bone marrow (engraftment readout)",
+      "raw_labels": [
+        "bone marrow (engraftment readout)",
+        "mouse bone marrow (engraftment readout)"
+      ],
+      "normalized_labels": [
+        "bone marrow"
+      ],
+      "source_evidence": [
+        "Methods Mouse xenotransplant limiting dilution assay"
+      ],
+      "uncertainty": null
+    }
+  ],
+  "experimental_models": [
+    {
+      "raw_label": "Human CD34+ HSPCs (donor-derived)",
+      "raw_labels": [
+        "CD34+ cells from 4 healthy adult donors"
+      ],
+      "normalized_labels": [
+        "primary human cells"
+      ],
+      "source_evidence": [
+        "Methods CD34+ cell culture"
+      ],
+      "uncertainty": null,
+      "model_id": "EM1",
+      "name": "Human mobilized peripheral blood CD34+ cells",
+      "model_type": "primary cells",
+      "species": "Homo sapiens",
+      "cell_type": "CD34+ HSPCs",
+      "tissue": "peripheral blood",
+      "description": "G-CSF + plerixafor mobilized; thawed and cultured 4 days in SCGM + cytokines"
+    },
+    {
+      "raw_label": "NSG mouse xenograft",
+      "raw_labels": [
+        "NOD.Cg-KitW-41JTyr+PrkdcscidIl2rgtm1Wjl/ThomJ"
+      ],
+      "normalized_labels": [
+        "NSG immunodeficient mouse"
+      ],
+      "source_evidence": [
+        "Methods Mouse xenotransplant limiting dilution assay"
+      ],
+      "uncertainty": null,
+      "model_id": "EM2",
+      "name": "NSG xenotransplant recipient",
+      "model_type": "in vivo model",
+      "species": "Mus musculus",
+      "cell_type": null,
+      "tissue": null,
+      "description": "Female; 6–8 weeks; sublethally irradiated prior to tail-vein injection"
+    }
+  ],
+  "protocols": [
+    {
+      "raw_label": "4-day maintenance culture",
+      "raw_labels": [
+        "GMP SCGM maintenance medium with TPO, SCF, FLT3-L; 0.75×10^6 cells/mL; 4 days",
+        "4-day maintenance culture"
+      ],
+      "normalized_labels": [
+        "ex vivo cell culture"
+      ],
+      "source_evidence": [
+        "Methods CD34+ cell culture"
+      ],
+      "uncertainty": null,
+      "protocol_id": "P1",
+      "name": "Short-term HSPC culture",
+      "category": "cell culture",
+      "description": "SCGM + TPO, SCF, FLT3-L; 0.75×10^6 cells/mL; 4 days; donor-matched samples",
+      "associated_models": [
+        "EM1"
+      ],
+      "associated_assays": [
+        "A1",
+        "A2"
+      ]
+    },
+    {
+      "raw_label": "FACS sorting using ITGA3 or CD49f panels",
+      "raw_labels": [
+        "CD34+CD38−CD90+CD45RA−CD49f+",
+        "CD34+CD90+CD45RA−EPCR+CD133+ITGA3+",
+        "FACS sorting using ITGA3 or CD49f panels"
+      ],
+      "normalized_labels": [
+        "fluorescence-activated cell sorting"
+      ],
+      "source_evidence": [
+        "Methods Flow cytometry and cell sorting"
+      ],
+      "uncertainty": null,
+      "protocol_id": "P2",
+      "name": "HSC enrichment by FACS",
+      "category": "cell sorting",
+      "description": "Sort into ITGA3+ panel vs CD49f+ panel; gating in Supplementary Fig. 1A",
+      "associated_models": [
+        "EM1"
+      ],
+      "associated_assays": [
+        "A2",
+        "A3"
+      ]
+    },
+    {
+      "raw_label": "10x Genomics scRNA-seq pipeline",
+      "raw_labels": [
+        "10X Chromium 3’ kit; Cell Ranger v6.0.0; Seurat v4.3; GRCh38",
+        "10x Genomics scRNA-seq pipeline"
+      ],
+      "normalized_labels": [
+        "single-cell RNA sequencing"
+      ],
+      "source_evidence": [
+        "Methods Single-cell RNA sequencing"
+      ],
+      "uncertainty": null,
+      "protocol_id": "P3",
+      "name": "scRNA-seq and analysis",
+      "category": "genomics",
+      "description": "QC: <10% mito, >200 features, <100,000 counts; clustering/annotation per literature markers; ForceAtlas2 visualization",
+      "associated_models": [
+        "EM1"
+      ],
+      "associated_assays": [
+        "A1"
+      ]
+    },
+    {
+      "raw_label": "NSG xenotransplant LDA",
+      "raw_labels": [
+        "sublethal irradiation; tail-vein injection; 200–40,000 cells/mouse; 16-week readout; ELDA",
+        "NSG xenotransplant LDA"
+      ],
+      "normalized_labels": [
+        "xenotransplantation"
+      ],
+      "source_evidence": [
+        "Methods Mouse xenotransplant limiting dilution assay"
+      ],
+      "uncertainty": null,
+      "protocol_id": "P4",
+      "name": "Limiting-dilution xenotransplant",
+      "category": "in vivo assay",
+      "description": "Female NSG mice; sublethally irradiated; serial doses of sorted cells; 16-week multilineage engraftment assessed by flow; ELDA for SRC frequency",
+      "associated_models": [
+        "EM2"
+      ],
+      "associated_assays": [
+        "A3"
+      ]
+    }
+  ],
+  "experimental_factors": [
+    {
+      "raw_label": "Culture time",
+      "raw_labels": [
+        "preculture (immediately post-thaw) vs Day 4"
+      ],
+      "normalized_labels": [
+        "time in culture"
+      ],
+      "source_evidence": [
+        "Methods; Results"
+      ],
+      "uncertainty": null,
+      "factor_id": "F1",
+      "factor": "Time in culture",
+      "factor_type": "time/treatment window",
+      "groups": [
+        "preculture",
+        "day 4"
+      ],
+      "reference_group": "preculture",
+      "comparison_groups": [
+        "day 4"
+      ]
+    },
+    {
+      "raw_label": "Enrichment panel",
+      "raw_labels": [
+        "ITGA3 panel",
+        "CD49f panel"
+      ],
+      "normalized_labels": [
+        "cell surface marker panel"
+      ],
+      "source_evidence": [
+        "Methods Flow cytometry and cell sorting"
+      ],
+      "uncertainty": null,
+      "factor_id": "F2",
+      "factor": "HSC enrichment strategy",
+      "factor_type": "genotype/phenotype selection",
+      "groups": [
+        "ITGA3+",
+        "CD49f+"
+      ],
+      "reference_group": "CD49f+",
+      "comparison_groups": [
+        "ITGA3+"
+      ]
+    }
+  ],
+  "perturbations": [
+    {
+      "raw_label": "Short-term cytokine culture",
+      "raw_labels": [
+        "SCGM + TPO, SCF, FLT3-L; 4 days",
+        "Short-term cytokine culture"
+      ],
+      "normalized_labels": [
+        "cytokine treatment in culture"
+      ],
+      "source_evidence": [
+        "Methods CD34+ cell culture"
+      ],
+      "uncertainty": null,
+      "name": "Maintenance cytokine cocktail",
+      "type": "biological (cytokines)",
+      "target": "HSPC maintenance/expansion conditions",
+      "dose": null,
+      "duration": "4 days",
+      "associated_factor_id": "F1"
+    }
+  ],
+  "controls": [
+    {
+      "raw_label": "Nontransplanted NSG mice",
+      "raw_labels": [
+        "Ten nontransplanted mice used as negative control",
+        "Nontransplanted NSG mice"
+      ],
+      "normalized_labels": [
+        "negative control (in vivo)"
+      ],
+      "source_evidence": [
+        "Methods Mouse xenotransplant limiting dilution assay"
+      ],
+      "uncertainty": null,
+      "name": "No-cell transplant control",
+      "control_type": "negative control",
+      "paired_with": "P4"
+    }
+  ],
+  "timepoints": [
+    {
+      "raw_label": "preculture vs Day 4",
+      "raw_labels": [
+        "immediately post-thaw (preculture)",
+        "4 days of culture",
+        "preculture vs Day 4"
+      ],
+      "normalized_labels": [
+        "day 0",
+        "day 4"
+      ],
+      "source_evidence": [
+        "Methods; Results"
+      ],
+      "uncertainty": null,
+      "label": "culture window",
+      "value": null,
+      "unit": null,
+      "context": "ex vivo culture"
+    },
+    {
+      "raw_label": "16-week engraftment readout",
+      "raw_labels": [
+        "16 weeks post-transplant",
+        "16-week engraftment readout"
+      ],
+      "normalized_labels": [
+        "16 weeks"
+      ],
+      "source_evidence": [
+        "Methods Mouse xenotransplant limiting dilution assay"
+      ],
+      "uncertainty": null,
+      "label": "engraftment assessment",
+      "value": "16",
+      "unit": "weeks",
+      "context": "in vivo xenograft"
+    }
+  ],
+  "assays": [
+    {
+      "raw_label": "scRNA-seq (10x Genomics)",
+      "raw_labels": [
+        "scRNAseq; 10X Chromium 3’ kit; Cell Ranger v6; Seurat v4.3",
+        "scRNA-seq (10x Genomics)"
+      ],
+      "normalized_labels": [
+        "single-cell RNA sequencing"
+      ],
+      "source_evidence": [
+        "Methods Single-cell RNA sequencing"
+      ],
+      "uncertainty": null,
+      "assay_id": "A1",
+      "name": "Single-cell RNA-seq",
+      "modality": "transcriptomics",
+      "purpose": "Define cell states and differential expression",
+      "associated_factor_ids": [
+        "F1",
+        "F2"
+      ],
+      "associated_models": [
+        "EM1"
+      ]
+    },
+    {
+      "raw_label": "Flow cytometry/FACS",
+      "raw_labels": [
+        "Flow cytometry and cell sorting",
+        "hCD45+, CD33+, CD19+ engraftment",
+        "Flow cytometry/FACS"
+      ],
+      "normalized_labels": [
+        "flow cytometry"
+      ],
+      "source_evidence": [
+        "Methods Flow cytometry and cell sorting",
+        "Methods Mouse xenotransplant limiting dilution assay"
+      ],
+      "uncertainty": null,
+      "assay_id": "A2",
+      "name": "Flow cytometry / cell sorting",
+      "modality": "cell phenotyping",
+      "purpose": "HSC enrichment; engraftment readout",
+      "associated_factor_ids": [
+        "F2"
+      ],
+      "associated_models": [
+        "EM1",
+        "EM2"
+      ]
+    },
+    {
+      "raw_label": "Xenotransplantation + ELDA",
+      "raw_labels": [
+        "Limiting-dilution xenotransplant",
+        "ELDA (extreme limiting dilution analysis)",
+        "Xenotransplantation + ELDA"
+      ],
+      "normalized_labels": [
+        "xenotransplantation",
+        "ELDA analysis"
+      ],
+      "source_evidence": [
+        "Methods Mouse xenotransplant limiting dilution assay"
+      ],
+      "uncertainty": null,
+      "assay_id": "A3",
+      "name": "In vivo LDA and ELDA",
+      "modality": "functional in vivo assay",
+      "purpose": "Estimate SRC frequency",
+      "associated_factor_ids": [
+        "F2"
+      ],
+      "associated_models": [
+        "EM2"
+      ]
+    }
+  ],
+  "replicate_structure": [
+    {
+      "experiment_id": "EXP3",
+      "biological_replicates": null,
+      "technical_replicates": null,
+      "unit_of_inference": "mouse (recipient) for xenograft; cell for scRNA-seq analyses",
+      "clarity": "partial",
+      "source_evidence": [
+        "Figure 1 legend (donor design)",
+        "Figure 3 legend (n=140 mice)"
+      ],
+      "uncertainty": "Exact number of donors contributing to xenograft not fully specified beyond donor 3; per-dose n stated for select doses only"
+    }
+  ]
+}

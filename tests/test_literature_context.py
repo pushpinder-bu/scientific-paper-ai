@@ -158,14 +158,14 @@ def test_deep_review_context_caps_selected_sources_at_three():
 
 
 def test_comparative_claim_report_ranking_prefers_cultured_comparator_evidence():
-    context=json.load(open("outputs/Lin2026/claim_context.json"))
+    context=json.load(open("tests/fixtures/lin2026/claim_context.json"))
     item=next(x for x in context["claims"] if x["claim_id"]=="C001")
     sources=item["current_context"]["all_sources"]
-    zhang=next(x for x in sources if (x.get("doi") or "").casefold()=="10.1186/s13287-019-1275-0")
-    felker={"title":"Bone marrow delivery of adult CD34+ subsets","relevant_excerpt_or_summary":"Examined cultured HSC subsets.","evidence_level":"RELATED_SUPPORTING_EVIDENCE"}
-    assert _claim_directness_score(item,zhang)>_claim_directness_score(item,felker)
+    strong_source=next(x for x in sources if (x.get("doi") or "").casefold()=="10.1/fixture-c001-historical")
+    weak_source={"title":"Bone marrow delivery of adult CD34+ subsets","relevant_excerpt_or_summary":"Examined cultured HSC subsets.","evidence_level":"RELATED_SUPPORTING_EVIDENCE"}
+    assert _claim_directness_score(item,strong_source)>_claim_directness_score(item,weak_source)
     rendered="\n".join(_field_context_lines(context))
-    assert "Tomellini" in rendered and "Felker" not in rendered
+    assert "Okafor" in rendered and "Bone marrow delivery" not in rendered
     assert "No independent study reproducing the complete comparison" in rendered
 
 
@@ -197,7 +197,22 @@ def test_rescue_mechanism_does_not_activate_marker_template():
 
 
 def test_lin_claim_representation_and_challenge_queries_are_biologically_grounded():
-    claims=json.load(open("outputs/Lin2026/scientific_claims.json"))["claims"]
+    # Hand-authored claim rather than live outputs/Lin2026/scientific_claims.json:
+    # outputs/ is gitignored and its C001 claim has since been reprocessed to a
+    # different (also legitimate) claim about the same paper, so a fixed claim
+    # id lookup against it no longer reliably points at an ITGA3-vs-CD49f
+    # comparison. This claim exercises the same search_representation()/
+    # challenge_queries() code paths deterministically.
+    claims=[{
+        "claim_id": "C001",
+        "claim": "ITGA3-based sorting yields a higher frequency of functional long-term repopulating HSCs after xenotransplantation than CD49f sorting, measured as SCID-repopulating cell frequency in human mobilized peripheral blood CD34+ HSPCs.",
+        "claim_type": "marker",
+        "claim_scope": "model_performance",
+        "models": ["Mobilized peripheral blood CD34+ HSPCs (adult donors)", "NSG xenotransplant recipients"],
+        "conditions": ["Day-4 cultured cells"],
+        "supporting_evidence": [{"evidence_type": "functional assay", "experiment": "xenotransplantation, limiting-dilution", "result": "Higher SCID-repopulating cell frequency for ITGA3-sorted cells."}],
+        "experimental_contrasts": [{"additional_co_defining_variables": [{"group_a": ["EPCR", "CD133"], "group_b": ["CD38"]}]}],
+    }]
     rep=search_representation(next(x for x in claims if x["claim_id"]=="C001"))
     assert rep["subject"]=="ITGA3" and rep["comparator"]=="CD49f"
     assert "hematopoietic stem cells" in rep["cell_type"]

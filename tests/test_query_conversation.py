@@ -125,7 +125,14 @@ def test_entity_grounding_distinguishes_supported_mention_only_and_absent():
     assert present["intent"]["entity_grounding_status"]=="ENTITY_SUPPORTED"
     assert present["answerability"]["status"]=="ANSWERABLE"
     assert present["records"] and all(record_supports_entity(x,"E2F7") for x in present["records"])
-    mention=run_conversation_turn("What is the role of NKX2-1?",ConversationState(selected_paper_ids=selected),library,backends)
+    # NKX2-1 was previously mention-only in Kang2025's entities.json because
+    # it was dropped by the old ENTITY_MAX_COUNT=40 cap (see entity_index.py);
+    # now that the cap is 60, NKX2-1 is properly indexed with its supporting
+    # claims and correctly resolves ENTITY_SUPPORTED -- this test's example
+    # was stale, not the behavior. SOX2 (Somers_2010) is a real current
+    # mention-only entity (present in the paper's text/vocabulary but not
+    # linked to any claim).
+    mention=run_conversation_turn("What is the role of SOX2?",ConversationState(selected_paper_ids=selected),library,backends)
     assert mention["intent"]["entity_grounding_status"]=="ENTITY_MENTION_ONLY"
     assert mention["answerability"]["status"]=="NOT_ANSWERABLE" and mention["records"]==[]
     absent_questions=("What role does TP53 have in Bhatnagar?","What role do macrophages have in Somers?","What effect does dexamethasone have in Choksi?","What happens to EGFR in Bhatnagar?","What role does WNT signaling have in Vanuytsel?")

@@ -126,7 +126,28 @@ def test_target_publication_identity_is_detected_by_doi_or_title():
 
 
 def test_composite_claim_requires_driver_for_direct_or_related_evidence():
-    claims={x["claim_id"]:x for x in json.load(open("outputs/KMT2D_CarlyG/scientific_claims.json"))["claims"]}
+    # Hand-authored claims rather than live outputs/KMT2D_CarlyG/scientific_claims.json:
+    # outputs/ is gitignored and gets overwritten on reprocessing, so a claim_id
+    # lookup against it can silently stop matching the entity/vocabulary this
+    # test was written around. These claims exercise the same
+    # scientific_relevance() driver-anchor logic deterministically: C002 is a
+    # driver-requiring claim where a source only discusses a downstream entity
+    # (retained as FIELD_CONTEXT); C001 is a driver-requiring claim where the
+    # source discusses neither the driver nor any downstream entity (rejected).
+    claims={
+        "C001": {
+            "claim_id": "C001", "claim_type": "mechanistic", "claim_scope": "mechanism",
+            "claim": "GENE1 loss abolishes regulatory chromatin coupling and causes premature neural lineage activation.",
+            "models": ["human neural progenitor cells"], "conditions": [],
+            "supporting_evidence": [{"evidence_type": "ATAC-seq", "experiment": "chromatin coupling analysis", "result": "Loss of coupling in knockout."}],
+        },
+        "C002": {
+            "claim_id": "C002", "claim_type": "computational", "claim_scope": "mechanism",
+            "claim": "GENE1-/- neural progenitors exhibit broader regulatory chromatin accessibility with more high-linkage DORC elements near PAX6, reflecting altered transcription than WT.",
+            "models": ["human neural progenitor cells"], "conditions": [],
+            "supporting_evidence": [{"evidence_type": "ATAC-seq", "experiment": "chromatin accessibility mapping", "result": "Broader DORC architecture near PAX6 in knockout."}],
+        },
+    }
     rep=search_representation(claims["C002"])
     keep,_,reason,details=scientific_relevance({"title":"PAX6 is required for neurogenesis","evidence_text":"PAX6 controls neural progenitor lineage differentiation and transcription.","retrieval_route":"claim_search"},rep)
     assert keep and not details["driver_matches"] and details["suggested_evidence_level"]=="FIELD_CONTEXT"
