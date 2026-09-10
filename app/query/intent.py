@@ -194,21 +194,36 @@ def _entity_measurement(question):
 
 def _paper_mentions(question, indexes):
     q=_norm(question); mentions=[]; resolved={}
-    alias_owners={}
+    alias_owners={}; declared_alias_owners={}
     for paper in indexes:
         pid=str(paper.get("paper_id") or "")
-        aliases=list(paper.get("aliases") or [])
+        declared=list(paper.get("aliases") or [])
+        aliases=list(declared)
         pid_words=_norm(pid).split()
         if pid_words and len(pid_words[0])>=4: aliases.append(pid_words[0])
         for alias in aliases:
             normalized=_norm(alias)
             if normalized:alias_owners.setdefault(normalized,set()).add(pid)
+        for alias in declared:
+            normalized=_norm(alias)
+            if normalized:declared_alias_owners.setdefault(normalized,set()).add(pid)
     for paper in indexes:
         pid=str(paper.get("paper_id") or "")
         pid_norm=_norm(pid)
         if pid_norm and re.search(rf"\b{re.escape(pid_norm)}\b",q):
             mentions.append(pid); resolved[pid_norm]=pid; continue
         unique_aliases=[a for a,owners in alias_owners.items() if owners=={pid}]
+        # compare_aliases below is intentionally restricted to *declared*
+        # aliases only (paper_index["aliases"], typically author-citation
+        # forms). The auto-derived pid_words[0] fallback alias exists only
+        # to catch a bare paper-id mention; letting it also satisfy the
+        # blanket "compare" catch-all was a real bug: paper ids are
+        # frequently named after their focal gene (e.g. "KMT2D_CarlyG"), so
+        # an ordinary "Compare the role of KMT2D and NKX2-1" question was
+        # silently mis-scoped to KMT2D_CarlyG alone -- a false paper-name
+        # match on a gene mention that had nothing to do with comparing
+        # named papers.
+        unique_declared_aliases=[a for a,owners in declared_alias_owners.items() if owners=={pid}]
         # A citation-shaped alias ("... et al", or "<Surname> <Year>", e.g.
         # "vanuytsel et al" / "golden 2025") is distinctive enough to
         # recognize wherever it appears in the question -- no surrounding
@@ -223,7 +238,7 @@ def _paper_mentions(question, indexes):
         strong_aliases=[a for a in unique_aliases if re.search(r"\bet al\b",a) or re.search(r"^[a-z][a-z-]+ (?:19|20)\d\d$",a)]
         strong=[a for a in strong_aliases if re.search(rf"\b{re.escape(a)}\b",q)]
         contextual=[alias for alias in unique_aliases if re.search(rf"(?:\b(?:in|from|within|by|per)\s+(?:the\s+)?{re.escape(alias)}\b|\b{re.escape(alias)}\s+(?:study|paper|workflow|protocol|methods?)\b)",q)]
-        compare_aliases=[alias for alias in unique_aliases if re.search(r"\bcompare\b",q) and re.search(rf"\b{re.escape(alias)}\b",q)]
+        compare_aliases=[alias for alias in unique_declared_aliases if re.search(r"\bcompare\b",q) and re.search(rf"\b{re.escape(alias)}\b",q)]
         matched=strong or contextual or compare_aliases
         if matched:
             mentions.append(pid); resolved[matched[0]]=pid; continue

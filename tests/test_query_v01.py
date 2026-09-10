@@ -244,9 +244,9 @@ def test_matching_perturbation_and_paper_positive_controls():
 def test_cross_paper_resolution_and_ui_scope_precedence():
     library=discover_library("outputs")
     backends=[load_paper_backend(x) for x in library]
-    intent=parse_query_intent("Compare KMT2D and Choksi.",library)
-    assert set(intent.paper_scope)=={"KMT2D_CarlyG","Choksi"}
-    assert {x["paper_id"] for x in retrieve("Compare KMT2D and Choksi.",backends,intent=intent)}=={"KMT2D_CarlyG","Choksi"}
+    intent=parse_query_intent("Compare Choksi and Kang2025.",library)
+    assert set(intent.paper_scope)=={"Choksi","Kang2025"}
+    assert {x["paper_id"] for x in retrieve("Compare Choksi and Kang2025.",backends,intent=intent)}=={"Choksi","Kang2025"}
     somers=parse_query_intent("What was measured in Somers?",library)
     assert effective_paper_scope(somers,["Somers_2010_STEM_CELLS","Choksi"])==["Somers_2010_STEM_CELLS"]
     excluded=parse_query_intent("What was measured in KMT2D_CarlyG?",library)

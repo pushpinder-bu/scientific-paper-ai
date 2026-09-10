@@ -16,6 +16,40 @@ def test_conversation_state_is_structured_and_resettable():
     assert state.active_paper_scope==[] and state.previous_result_papers==[]
 
 
+def test_comparison_question_naming_entities_in_different_papers_resolves_both():
+    # Regression test for a real bug: "Compare the role of KMT2D and
+    # NKX2-1 across these papers" was correctly classified as
+    # cross_paper_comparison, but resolved paper scope to KMT2D_CarlyG
+    # alone (a false match: _paper_mentions' "compare" catch-all used to
+    # also fire on a paper's auto-derived pid_words[0] fallback alias, and
+    # KMT2D_CarlyG's id happens to embed the gene name KMT2D). Even after
+    # fixing that false match, the single-target_entity grounding path in
+    # run_conversation_turn only ever checked the first named entity
+    # (KMT2D), silently dropping NKX2-1 (in Kang2025) from both scope and
+    # the answer. Both are now fixed: scope correctly broadens to the full
+    # library first, then every named entity is grounded independently and
+    # their supporting papers are unioned.
+    library,backends=setup_library(); selected=[x["paper_id"] for x in library]
+    turn=run_conversation_turn("Compare the role of KMT2D and NKX2-1 across these papers.",ConversationState(selected_paper_ids=selected),library,backends)
+    assert set(turn["intent"]["paper_scope"])=={"KMT2D_CarlyG","Kang2025"}
+    assert turn["intent"]["entity_grounding_status"]=="ENTITY_SUPPORTED"
+    assert set(turn["paper_ids"])=={"KMT2D_CarlyG","Kang2025"}
+    assert turn["answerability"]["status"]=="ANSWERABLE"
+
+
+def test_comparison_question_reports_partial_support_when_only_one_entity_is_grounded():
+    # The same multi-entity comparison path, but for a named entity that
+    # exists nowhere in the library -- the comparison should still surface
+    # the entity that IS supported rather than going NOT_ANSWERABLE outright,
+    # while clearly saying which entity was not found.
+    library,backends=setup_library(); selected=[x["paper_id"] for x in library]
+    turn=run_conversation_turn("Compare the role of KMT2D and GENEDOESNOTEXIST across these papers.",ConversationState(selected_paper_ids=selected),library,backends)
+    assert turn["intent"]["entity_grounding_status"]=="ENTITY_PARTIALLY_SUPPORTED"
+    assert turn["answerability"]["status"]=="PARTIALLY_ANSWERABLE"
+    assert "GENEDOESNOTEXIST" in turn["answerability"]["reason"]
+    assert "KMT2D_CarlyG" in turn["paper_ids"]
+
+
 def test_progressive_scope_conversation_retrieves_each_turn():
     library,backends=setup_library(); state=ConversationState(selected_paper_ids=[x["paper_id"] for x in library])
     questions=[

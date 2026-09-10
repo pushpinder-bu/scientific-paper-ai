@@ -153,11 +153,50 @@ def run_conversation_turn(question,state,library,backends,use_llm=False):
         scoped_backends=[x for x in scoped_backends if perturbation_present(x,intent.requested_perturbation)]
         effective_ids=[x["paper_id"] for x in scoped_backends]; intent.paper_scope=effective_ids
     grounded_records=None
-    if intent.entity_grounding_required and intent.target_entity:
+    # A comparison question can name entities that live in different papers
+    # ("Compare the role of KMT2D and NKX2-1", where KMT2D is in
+    # KMT2D_CarlyG and NKX2-1 is in Kang2025). The single-target_entity
+    # grounding path below only ever checks intent.target_entity (the first
+    # identifier the phrase-pattern parser picked out), so the second
+    # entity's paper and evidence were silently dropped -- confidently
+    # answering only about the first entity even though scope had already
+    # correctly broadened to the full library. Ground every named entity
+    # independently for this case instead, and union whatever is supported.
+    multi_entity_comparison=intent.query_type=="cross_paper_comparison" and len(intent.biological_entities)>=2
+    if multi_entity_comparison:
+        per_entity_status={}
+        grounded_records=[]
+        for entity in intent.biological_entities:
+            status,records=ground_entity(scoped_backends,entity)
+            per_entity_status[entity]=status
+            if status=="ENTITY_SUPPORTED":grounded_records.extend(records)
+        supported=[e for e,s in per_entity_status.items() if s=="ENTITY_SUPPORTED"]
+        unsupported=[e for e in intent.biological_entities if e not in supported]
+        intent.entity_grounding_status=(
+            "ENTITY_SUPPORTED" if not unsupported
+            else "ENTITY_PARTIALLY_SUPPORTED" if supported
+            else "ENTITY_ABSENT" if all(per_entity_status[e]=="ENTITY_ABSENT" for e in unsupported)
+            else "ENTITY_MENTION_ONLY"
+        )
+        if grounded_records:
+            effective_ids=sorted({r.get("paper_id") for r in grounded_records if r.get("paper_id")})
+            intent.paper_scope=effective_ids
+            scoped_backends=[x for x in scoped_backends if x["paper_id"] in effective_ids]
+            if unsupported:
+                answerability=Answerability("PARTIALLY_ANSWERABLE",f"Supported indexed evidence was found for {', '.join(supported)}, but not for {', '.join(unsupported)} within the currently selected paper library.",effective_ids,[],{})
+            else:
+                answerability=assess_answerability(intent,scoped_backends)
+        else:
+            labels={e:("mentioned but not directly investigated" if per_entity_status[e]=="ENTITY_MENTION_ONLY" else "not represented") for e in unsupported}
+            answerability=Answerability("NOT_ANSWERABLE","; ".join(f"{e} is {label} in supported indexed evidence within the currently selected paper library." for e,label in labels.items()),effective_ids,[],{})
+    elif intent.entity_grounding_required and intent.target_entity:
         intent.entity_grounding_status,grounded_records=ground_entity(scoped_backends,intent.target_entity)
-    if intent.entity_grounding_required and intent.entity_grounding_status!="ENTITY_SUPPORTED":
-        label="mentioned but not directly investigated" if intent.entity_grounding_status=="ENTITY_MENTION_ONLY" else "not represented"
-        answerability=Answerability("NOT_ANSWERABLE",f"{intent.target_entity} is {label} in supported indexed evidence within the currently selected paper library.",effective_ids,[],{})
+        if intent.entity_grounding_status!="ENTITY_SUPPORTED":
+            label="mentioned but not directly investigated" if intent.entity_grounding_status=="ENTITY_MENTION_ONLY" else "not represented"
+            answerability=Answerability("NOT_ANSWERABLE",f"{intent.target_entity} is {label} in supported indexed evidence within the currently selected paper library.",effective_ids,[],{})
+        else:answerability=assess_answerability(intent,scoped_backends)
+    elif intent.entity_grounding_required:
+        answerability=Answerability("NOT_ANSWERABLE",f"{intent.target_entity} is not represented in supported indexed evidence within the currently selected paper library.",effective_ids,[],{})
     else:answerability=assess_answerability(intent,scoped_backends)
     filter_followup=bool(re.search(r"\bonly\s+(?:the\s+)?(human|mouse)\s+(studies|papers|ones)\b",question.casefold()))
     record_types=["paper"] if filter_followup else None
@@ -166,7 +205,7 @@ def run_conversation_turn(question,state,library,backends,use_llm=False):
     elif intent.query_type=="similarity_followup":matches=similar_relationship_records(scoped_backends,state.active_finding_context)
     elif intent.query_type=="supporting_evidence" and previous_turn:matches=_continuity_records(scoped_backends,previous_turn)
     else:matches=retrieve(question,scoped_backends,filters,record_types=record_types,intent=intent)
-    if intent.entity_grounding_required and intent.entity_grounding_status=="ENTITY_SUPPORTED":
+    if intent.entity_grounding_required and intent.entity_grounding_status in {"ENTITY_SUPPORTED","ENTITY_PARTIALLY_SUPPORTED"}:
         # ground_entity() already resolved target_entity against the scoped
         # backends' canonicalized entity index (app/entity_index.py) -- e.g.
         # a query for "EPCR" against a paper that only ever writes "PROCR"

@@ -645,6 +645,37 @@ answer's answerability badge (e.g. "ANSWERABLE · 🤖 LLM-synthesized" vs
 "ANSWERABLE · 📋 Template"), so which mode actually produced a given
 answer is never a guess.
 
+### Multi-entity comparison questions
+
+Live-testing the chat found "Compare the role of KMT2D and NKX2-1 across
+these papers" (KMT2D lives in `KMT2D_CarlyG`, NKX2-1 in `Kang2025`)
+confidently answered `ANSWERABLE` using only `KMT2D_CarlyG` -- NKX2-1 and
+its paper were dropped entirely, even though the intent parser correctly
+classified the question as `cross_paper_comparison`. Two compounding bugs:
+
+`_paper_mentions` (`app/query/intent.py`) had a blanket "compare" catch-all
+that matched *any* unique alias, including a paper's auto-derived
+`pid_words[0]` fallback alias (used only so a bare paper id like
+`KMT2D_CarlyG` can be recognized on its own). Paper ids in this project are
+often named after their focal gene, so "compare KMT2D and X" false-matched
+KMT2D_CarlyG as an explicitly *named paper*, before any real entity
+grounding ran. The catch-all now only considers declared aliases
+(`paper_index["aliases"]`, typically author-citation forms), not the
+fallback.
+
+Once that false match was removed, scope correctly broadened to the full
+library -- but `run_conversation_turn` (`app/query/conversation.py`) still
+only ever grounded `intent.target_entity`, the single first-named
+identifier the phrase-pattern parser picked out, so NKX2-1 was never
+looked up at all. A `multi_entity_comparison` path now grounds every named
+entity in `intent.biological_entities` independently and unions whatever
+is supported: `entity_grounding_status` becomes `ENTITY_SUPPORTED` when
+every entity is found, the new `ENTITY_PARTIALLY_SUPPORTED` when only some
+are (the answer still uses whatever evidence exists, and the answerability
+reason names the entity that wasn't found, rather than going
+`NOT_ANSWERABLE` outright), or `ENTITY_ABSENT`/`ENTITY_MENTION_ONLY` when
+none are.
+
 ### Chat debug transparency
 
 Each chat answer now has a "How this was scoped" expander next to
