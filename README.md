@@ -676,6 +676,39 @@ reason names the entity that wasn't found, rather than going
 `NOT_ANSWERABLE` outright), or `ENTITY_ABSENT`/`ENTITY_MENTION_ONLY` when
 none are.
 
+### Entity-vocabulary priority vs. incidental mentions
+
+Live-testing found "what is the role of unfolded protein response in
+aging?" returned a garbled answer that ignored "unfolded protein response"
+entirely (a real, indexed `pathway_or_process` entity in `Kim_NatureComm`
+and `Todd2025`) and instead answered a generic "protein" question against
+the wrong papers. Root cause: `_entity_measurement` (`app/query/intent.py`)
+does a bare `\bproteins?\b` substring match to classify generic
+measurement questions ("what protein is most abundant") -- and that bare
+regex also matches the word "protein" inside "unfolded protein response".
+Because that generic match ran and set `target_entity` before the
+vocabulary-based `_match_known_entity` lookup ever got a chance to (the
+vocabulary fallback was gated behind `if intent.target_entity is None`),
+the specific named entity was always shadowed by the generic bucket
+whenever its name happened to contain a bare category word.
+
+The fix reorders `parse_query_intent` to try the vocabulary match first.
+But a real vocabulary entity is not always the right answer either: for
+"What gene is most strongly upregulated by talc treatment in Bhatnagar?",
+"talc" is *also* a real indexed `drug_or_compound` entity in that paper
+(it's the perturbation/treatment), yet the question is unambiguously
+asking about a category ("what gene...") rather than about talc itself.
+`_entity_measurement` now also reports a `category_signal` flag, true only
+when its target came from an unambiguous "asking about a whole category"
+cue -- an explicit WH-word directly governing the category noun ("what
+gene", "which protein"), the `population_match`/`abundance_match`
+phrasings ("which X population changes", "increase X abundance"), or a
+named clinical-outcome/endpoint cue ("effect on pleurodesis"). The
+vocabulary match wins unless `category_signal` is set, in which case the
+generic category reading wins instead -- so "unfolded protein response"
+(no category cue) resolves to the named pathway, while "talc treatment"
+(a clear category cue) still resolves to "what gene", not to talc.
+
 ### Chat debug transparency
 
 Each chat answer now has a "How this was scoped" expander next to

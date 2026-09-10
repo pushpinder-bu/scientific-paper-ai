@@ -36,9 +36,11 @@ _ENTITY_INDEX_TYPE_TO_INTENT_TYPE = {
     "receptor": "protein",
     "transcription_factor": "gene",
     "pathway": "pathway",
+    "pathway_or_process": "pathway",
     "signaling_pathway": "pathway",
     "compound": "compound",
     "drug": "compound",
+    "drug_or_compound": "compound",
     "chromatin_region": "chromatin_region",
     "other_molecular_entity": "gene",
 }
@@ -145,24 +147,39 @@ MEASUREMENT_CAPABILITY_ONTOLOGY = {
 
 
 def _entity_measurement(question):
-    """Extract what is measured separately from the requested property."""
-    q=_norm(question); target=None; entity_type=None; measurement=None
-    if re.search(r"\b(genes?|transcriptome|transcriptional)\b",q): target="gene"; entity_type="gene"
-    elif re.search(r"\bproteins?\b",q): target="protein"; entity_type="protein"
-    elif re.search(r"\b(chromatin regions?|chromatin accessibility)\b",q): target="chromatin region"; entity_type="chromatin_region"
-    elif re.search(r"\b(patient|participant|subject)s?\b",q): target="participant"; entity_type="participant"
+    """Extract what is measured separately from the requested property.
+
+    Also returns ``category_signal``: True when the target/entity_type were
+    derived from an unambiguous "asking about a whole category" cue --
+    either an explicit WH-word directly governing the category noun ("what
+    gene", "which protein"), or the population_match/abundance_match
+    phrasings (both already interrogative/measurement-shaped by
+    construction: "which X population changes", "increase X abundance").
+    This lets the caller distinguish a genuine category question from an
+    incidental bare-word match (e.g. "protein" inside "unfolded protein
+    response", a real named entity) so a real vocabulary entity is not
+    mistaken for the perturbation/treatment mentioned in passing (e.g.
+    "talc" in "what gene ... after talc treatment").
+    """
+    q=_norm(question); target=None; entity_type=None; measurement=None; category_signal=False
+    wh_category=bool(re.search(r"\b(?:what|which)\s+(?:genes?|proteins?|chromatin regions?|participants?|subjects?)\b",q))
+    if re.search(r"\b(genes?|transcriptome|transcriptional)\b",q): target="gene"; entity_type="gene"; category_signal=wh_category
+    elif re.search(r"\bproteins?\b",q): target="protein"; entity_type="protein"; category_signal=wh_category
+    elif re.search(r"\b(chromatin regions?|chromatin accessibility)\b",q): target="chromatin region"; entity_type="chromatin_region"; category_signal=wh_category
+    elif re.search(r"\b(patient|participant|subject)s?\b",q): target="participant"; entity_type="participant"; category_signal=wh_category
 
     population_match=re.search(r"\bwhich\s+(.+?\b(?:population|cell type|cells?))\s+(?:changes?|increases?|decreases?|differs?)\b",q)
     abundance_match=re.search(r"\b(?:increase|decrease|change|affect)\s+(.+?)\s+abundance\b",q)
     if population_match:
-        target=population_match.group(1).strip(); entity_type="cell_type"
+        target=population_match.group(1).strip(); entity_type="cell_type"; category_signal=True
     elif abundance_match:
         candidate=abundance_match.group(1).strip()
         candidate=re.sub(r"^(?:the|a|an)\s+","",candidate)
         target=candidate
         # Cell-type names commonly use these taxonomic/morphologic forms. The
         # rule is class-based rather than a list of named cell populations.
-        if re.search(r"(?:cell|cells|population|cyte|blast|phage)$",candidate): entity_type="cell_type"
+        if re.search(r"(?:cell|cells|population|cyte|blast|phage)$",candidate):
+            entity_type="cell_type"; category_signal=True
 
     if re.search(r"\b(expression|expressed|upregulated|downregulated|transcript levels?|transcriptome|transcriptional)\b",q): measurement="expression"
     elif "abundance" in q: measurement="abundance"
@@ -176,20 +193,25 @@ def _entity_measurement(question):
 
     if measurement in {"abundance","abundance_change"} and entity_type is None and target:
         entity_type="cell_type"
+    # These outcome/endpoint cues name the thing being measured just as
+    # explicitly as a WH+category question does ("effect on pleurodesis" is
+    # unambiguously asking about pleurodesis, the clinical outcome, not
+    # about whatever incidental entity like "talc" also appears in the
+    # question as the perturbation) -- so they are category_signal cues too.
     if re.search(r"\b(pleurodesis|clinical outcome|adverse events?|safety outcome)\b",q):
         named=next((x for x in ("successful pleurodesis","pleurodesis","adverse events","clinical outcome") if x in q),None)
-        target=named or target; entity_type="clinical_outcome"; measurement="outcome"
+        target=named or target; entity_type="clinical_outcome"; measurement="outcome"; category_signal=True
     elif re.search(r"\b(quality of life|patient reported outcome|symptom score)\b",q):
-        target=next((x for x in ("quality of life","symptom score","patient reported outcome") if x in q),target); entity_type="participant"; measurement="patient_reported_outcome"
+        target=next((x for x in ("quality of life","symptom score","patient reported outcome") if x in q),target); entity_type="participant"; measurement="patient_reported_outcome"; category_signal=True
     elif re.search(r"\b(fluid drainage|drainage volume|fluid volume)\b",q):
-        target="fluid"; entity_type="fluid"; measurement="quantity"
+        target="fluid"; entity_type="fluid"; measurement="quantity"; category_signal=True
     if measurement=="morphology" and entity_type is None: entity_type="cell"
     if measurement is None and entity_type=="protein" and re.search(r"\b(increased|decreased|higher|lower|most)\b",q): measurement="abundance"
     if measurement is None and entity_type=="gene" and re.search(r"\b(increased|decreased|higher|lower|most)\b",q): measurement="expression"
     if measurement=="differentiation" and entity_type is None: entity_type="cell"
     if measurement=="reprogramming_efficiency": entity_type="cell"
     if measurement=="excision": entity_type="genetic_construct"
-    return target,entity_type,measurement
+    return target,entity_type,measurement,category_signal
 
 
 def _paper_mentions(question, indexes):
@@ -278,7 +300,22 @@ def parse_query_intent(question, paper_indexes):
     q=question.casefold(); intent=QueryIntent()
     intent.paper_scope,intent.resolved_paper_references=_paper_mentions(question,paper_indexes)
     intent.cross_paper=bool(re.search(r"\b(compare|across|all papers|each paper|which papers?|which studies?|these papers)\b",q)) or len(intent.paper_scope)>1
-    intent.target_entity,intent.entity_type,intent.requested_measurement=_entity_measurement(question)
+    _vocab_name,_vocab_index_type=_match_known_entity(question,paper_indexes)
+    _em_target,_em_entity_type,intent.requested_measurement,_em_category_signal=_entity_measurement(question)
+    # A real vocabulary entity normally wins (it is the most specific match
+    # available), UNLESS the question itself carries an unambiguous "asking
+    # about a whole category" cue (_em_category_signal) -- in that case the
+    # vocab match is very likely an incidentally-mentioned perturbation or
+    # treatment name (e.g. "talc" in "what gene ... after talc treatment")
+    # rather than the thing the question is actually about.
+    if _vocab_name and not _em_category_signal:
+        intent.target_entity=_vocab_name
+        intent.entity_type=_ENTITY_INDEX_TYPE_TO_INTENT_TYPE.get(_vocab_index_type,"gene")
+        intent.entity_grounding_required=True
+        if _vocab_name not in intent.biological_entities:
+            intent.biological_entities=intent.biological_entities+[_vocab_name]
+    else:
+        intent.target_entity,intent.entity_type=_em_target,_em_entity_type
     differential=bool(re.search(r"\b(differential(?:ly)?\s+(?:expressed|abundant|accessible)|degs?|deps?|dars?)\b",q))
     genome_wide=bool(re.search(r"\b(genome[ -]wide|transcriptome[ -]wide|proteome[ -]wide|all genes|which genes|what genes)\b",q))
     identifiers=[x for x in re.findall(r"\b[A-Z][A-Z0-9-]{2,}\b",question) if x not in {"RNA","DNA","PCR","DEG","DEGS"}]
@@ -297,19 +334,6 @@ def parse_query_intent(question, paper_indexes):
         intent.selected_entities=list(dict.fromkeys(identifiers))
         if intent.entity_type is None: intent.entity_type="gene"; intent.requested_measurement="expression"
         intent.target_entity=", ".join(intent.selected_entities)
-    if intent.target_entity is None:
-        # None of the phrase patterns above matched this question's wording,
-        # but it may still be asking about a specific entity this library
-        # already knows about (from entities.json / entity_vocabulary) --
-        # recognize it from the library's vocabulary rather than requiring
-        # yet another hand-written phrase pattern.
-        vocab_name,vocab_index_type=_match_known_entity(question,paper_indexes)
-        if vocab_name:
-            intent.target_entity=vocab_name
-            intent.entity_type=_ENTITY_INDEX_TYPE_TO_INTENT_TYPE.get(vocab_index_type,"gene")
-            intent.entity_grounding_required=True
-            if vocab_name not in intent.biological_entities:
-                intent.biological_entities=intent.biological_entities+[vocab_name]
     if differential:
         intent.requested_operation="differential_analysis"
         intent.measurement_scope="global_profiling" if genome_wide or not intent.selected_entities else "targeted_measurement"
