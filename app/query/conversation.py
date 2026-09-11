@@ -94,6 +94,19 @@ def resolve_conversation_intent(question,state,library):
     else:
         intent.paper_scope,intent.scope_source=_followup_scope(question,state,library,intent)
         intent.paper_scope=[x for x in intent.paper_scope if x in selected]
+    # intent.cross_paper is set inside parse_query_intent from the current
+    # question's OWN text/paper mentions alone -- it has no way to see that
+    # _followup_scope just carried forward a multi-paper scope from a
+    # previous turn (e.g. "Which of those used single-cell data?" naming no
+    # paper itself, resolved against 3 papers narrowed by an earlier turn).
+    # retrieve() (app/query/retrieval.py) uses cross_paper to decide whether
+    # to balance its result budget across papers instead of letting
+    # whichever paper scores highest fill the whole budget -- without this,
+    # a real match in a second qualifying paper (e.g. Kang2025's scRNA-seq
+    # experiments) could be silently crowded out by a first paper's many
+    # strong matches (e.g. KMT2D_CarlyG's own single-cell profiling work),
+    # even though the question is unambiguously asking about all of them.
+    if len(intent.paper_scope)>1: intent.cross_paper=True
     q=question.casefold()
     filters=dict(state.active_filters)
     if re.search(r"\b(?:only\s+(?:the\s+)?)?human (studies|papers|ones)\b",q):filters["species"]=["Homo sapiens"]

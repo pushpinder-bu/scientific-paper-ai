@@ -1,12 +1,19 @@
 """Deterministic structured retrieval without a vector database."""
 from __future__ import annotations
-import json,re
+import json,math,re
 from .filters import apply_filters
 from .library import evidence_payload, resource_class, unique
 from .capabilities import CAPABILITY_PATTERNS,record_is_answer_compatible
 from app.query_normalization import normalized_labels
 
-STOP={"which","what","where","when","were","with","that","this","from","have","used","show","each","papers","paper","studies","study","selected","across","major","main","the","and","for","are","does"}
+STOP={"which","what","where","when","were","with","that","this","from","have","used","show","each","papers","paper","studies","study","selected","across","major","main","the","and","for","are","does",
+      # Generic quantifier/category filler: no topical content on their
+      # own ("what are different cell TYPES in brain" should be judged
+      # on "cell" and "brain", not "different"/"types"), but formal
+      # scientific prose rarely spells them out, so a naive
+      # document-frequency count sees them as *rare* across the corpus
+      # (misread as highly specific) even though they carry no meaning.
+      "different","types","type","kind","kinds","various","numerous","multiple","other","others","certain"}
 
 def text(value):
     if value is None:return ""
@@ -59,7 +66,21 @@ def records_from_backend(backend):
     if methods or workflow_steps or paper_level_controls or experimental_design:
         result.append(_common({"record_type":"method","record_id":"methods","title":"Methods, workflow, and controls","content":text([methods,workflow_steps,paper_level_controls,experimental_design]),"methods":methods,"workflow_steps":workflow_steps,"paper_level_controls":paper_level_controls,"experimental_design":experimental_design},index))
     for resource in backend.get("public_resources",{}).get("resources",[]):
-        result.append(_common({"record_type":"resource","record_id":resource.get("resource_id") or resource.get("identifier"),"title":f"{resource.get('repository','')} {resource.get('identifier','')}".strip(),"content":text(resource),"resource_class":resource_class(resource),"resource":resource},index))
+        # "content" is this record's free-text search surface -- every
+        # other record type builds it from curated, record-specific fields
+        # (a claim's own text, an experiment's own purpose/readouts), never
+        # by dumping its whole raw source dict. A resource's raw dict is
+        # the one exception: text(resource) serialized paper_text_evidence
+        # verbatim -- a raw excerpt around wherever the resource was found
+        # in the PDF, which routinely spans into adjacent, unrelated
+        # reference-list text (journal names, other papers' titles). That
+        # let a resource record (a bare GEO/Zenodo/GitHub link) register as
+        # a keyword match for essentially any topic mentioned anywhere near
+        # it in the references, unrelated to what the resource actually
+        # is. paper_text_evidence is still on record["resource"] for
+        # provenance/display; it just isn't part of what free-text search
+        # matches against.
+        result.append(_common({"record_type":"resource","record_id":resource.get("resource_id") or resource.get("identifier"),"title":f"{resource.get('repository','')} {resource.get('identifier','')}".strip(),"content":text([resource.get("repository"),resource.get("identifier"),resource.get("resource_type"),resource.get("url")]),"resource_class":resource_class(resource),"resource":resource},index))
     for number,item in enumerate(backend.get("analysis_results",[]),1):
         data=item.get("data",{})
         result.append(_common({"record_type":"analysis_result","record_id":f"analysis-{number}","title":data.get("claim_id") or data.get("validation_result") or "Independent analysis result","content":text(data),"analysis_result":data,"source_path":item.get("path"),"claim_id":data.get("claim_id")},index))
@@ -134,18 +155,86 @@ def retrieve(question,backends,filters=None,record_types=None,limit=None,intent=
     if public_intent:
         records=[x for x in records if (x.get("record_type")=="resource" and x.get("resource_class")=="data_repository") or (x.get("record_type")=="paper" and x.get("public_data_available"))]
     single_seq="single" in qlower and any(x in qlower for x in ("sequencing","seq"))
+    # Scoring must see every field a methodology question could plausibly
+    # ask about (controls, protocols, readouts, groups, the model system,
+    # ...), not just title/content -- otherwise a term like "workflow" or
+    # "controls" never overlaps with an experiment record that literally
+    # has that data, because the field's own values don't happen to repeat
+    # the field's name in prose.
+    #
+    # assays/perturbations/comparisons/cell_types/tissues are genuinely
+    # record-specific only for "experiment" records, "claim" records (for
+    # assays/perturbations/comparisons -- records_from_backend builds a
+    # claim's values for these from its own linked experiments), and the
+    # one "paper" summary record per paper (which is meant to represent
+    # the whole paper, so inheriting its whole catalog there is correct).
+    # resource/method/limitation records never set their own value for
+    # these, so _common() silently backfills the *paper's whole catalog*
+    # onto them instead: its full list of tissues, cell types, assays, and
+    # every experimental comparison anywhere in the paper. That let a
+    # paper touching a topic anywhere in its catalog (e.g. Choksi's
+    # comparisons list includes "E2f7_knockout_vs_WT_in_brain_ventricle"
+    # for one incidental ependymal-cell experiment) make literally every
+    # one of its resource links and method/limitation records register as
+    # a match for that topic, regardless of whether that specific record
+    # has anything to do with it -- drowning out a paper that is actually
+    # about the topic throughout (e.g. Todd2025 for a "cell types in
+    # brain" question). Keyword scoring should only trust these fields
+    # where they are specific; apply_filters ("only mouse studies"
+    # filters) reads the record's own field directly and is unaffected.
+    def _hay(record):
+        fields=[record.get("title"),record.get("content"),record.get("controls"),record.get("protocols"),record.get("groups"),record.get("readouts"),record.get("model_system"),record.get("workflow_steps"),record.get("paper_level_controls"),record.get("experimental_design")]
+        # A "paper" record (the one per-paper summary row) is meant to
+        # represent the whole paper, so it legitimately inherits the
+        # paper's own catalog fields -- that's correct, not a false
+        # positive, and "which papers/studies discuss X" questions
+        # (retrieve() narrows to record_type=="paper" for that phrasing)
+        # depend on exactly this to find a paper by something only its
+        # perturbations/assays/comparisons catalog mentions. The problem
+        # was every *other* non-owning type (resource, method, limitation)
+        # inheriting the same paper-wide catalog despite representing only
+        # one narrow slice of the paper.
+        if record.get("record_type") in {"experiment","claim","paper"}: fields.extend([record.get("assays"),record.get("perturbations"),record.get("comparisons")])
+        if record.get("record_type") in {"experiment","paper"}: fields.extend([record.get("cell_types"),record.get("tissues")])
+        return tokens(fields)
+    haystacks=[(record,_hay(record)) for record in records]
+    # A broad conceptual question ("what are different cell types in
+    # brain?") used to score purely on raw token-overlap count, with no
+    # regard for how common a token is across the *papers* actually in
+    # scope. "cell" is mentioned by nearly every cell-biology paper, while
+    # "brain" is mentioned only by papers actually about the brain -- so a
+    # paper with many records that each pick up a generic-word match (e.g.
+    # Choksi's lung/multiciliated-cell claims, all mentioning "cell") could
+    # tie with, or crowd out of the result budget, the paper that actually
+    # addresses the question (e.g. Todd2025's brain/neuron content).
+    #
+    # Document frequency here is deliberately counted per *paper*, not per
+    # record: a paper that is genuinely about differentiation will have
+    # "differentiation" in most of its own records, and that repetition
+    # inside the one relevant paper is exactly what specific, on-topic
+    # content looks like -- it must not itself be read as "this word is
+    # generic". Only how many *different* papers use a term distinguishes
+    # a broadly generic term from a paper-specific one.
+    paper_doc_frequency={}
+    all_papers=set()
+    for record,hay in haystacks:
+        pid=record.get("paper_id"); all_papers.add(pid)
+        for token in hay: paper_doc_frequency.setdefault(token,set()).add(pid)
+    total_papers=len(all_papers) or 1
+    def _idf(token): return math.log((total_papers+1)/(len(paper_doc_frequency.get(token,()))+1))+1
+    # Specificity is only a meaningful signal when there are enough
+    # candidate papers for a term to actually discriminate between them --
+    # with one or two papers in scope (a single-paper question, or a small
+    # test fixture) every term that appears at all is trivially "common"
+    # to 100% of the (tiny) candidate set, and gating on that would wrongly
+    # reject genuine single-token matches that have nowhere else to lose
+    # to. The floor below only engages once there is real crowding-out risk.
+    specificity_floor_active=total_papers>=3
     query_tokens=tokens(question); ranked=[]
-    for record in records:
-        # Scoring must see every field a methodology question could
-        # plausibly ask about (controls, protocols, readouts, groups, the
-        # model system, ...), not just title/content/assays/perturbations/
-        # comparisons -- otherwise a term like "workflow" or "controls"
-        # never overlaps with an experiment record that literally has that
-        # data, because the field's own values don't happen to repeat the
-        # field's name in prose.
-        hay=tokens([record.get("title"),record.get("content"),record.get("assays"),record.get("perturbations"),record.get("comparisons"),record.get("controls"),record.get("protocols"),record.get("groups"),record.get("readouts"),record.get("model_system"),record.get("cell_types"),record.get("tissues"),record.get("workflow_steps"),record.get("paper_level_controls"),record.get("experimental_design")])
+    for record,hay in haystacks:
         if single_seq and not ("single" in hay and bool(hay & {"sequencing","seq"})): continue
-        overlap=len(query_tokens & hay)
+        matched=query_tokens & hay
+        overlap=len(matched)
         # "the controls used" vs. a control literally labeled "wild-type
         # control" never share the token "controls" (plural vs singular --
         # tokens() does no stemming), so a pure token-overlap gate would
@@ -155,9 +244,34 @@ def retrieve(question,backends,filters=None,record_types=None,limit=None,intent=
         # "public data" already do.
         broad_intent=any(x in qlower for x in ("compare","each paper","limitation","publicly available","public data","reusable data","control","controls","workflow","protocol","protocols","procedure"))
         if overlap==0 and not broad_intent: continue
+        # A single matched token that is itself unremarkable (shared by
+        # most in-scope papers, e.g. "cell" in a cell-biology library) says
+        # almost nothing about relevance on its own -- it is the
+        # combination, or a genuinely distinctive term, that should earn a
+        # spot. Two or more independent token matches stay accepted as
+        # before (that agreement is itself a meaningful signal); a lone
+        # match must clear a low specificity floor instead, when that
+        # floor is even meaningful (see specificity_floor_active above).
+        #
+        # Exception: when intent.required_capabilities is set, every record
+        # reaching this loop already passed record_is_answer_compatible
+        # (app/query/capabilities.py) a few lines above -- a structured
+        # check against the record's own measurement-capability flags, a
+        # far more precise relevance signal than freetext specificity. A
+        # real case this fixes: "genetic perturbations affecting
+        # differentiation" resolves to required_capabilities=
+        # ["differentiation_measurement"]; Kang2025's only capability-
+        # compatible record happens to match just the single word
+        # "differentiation" in free text, and "differentiation" is common
+        # enough across the library that the floor would otherwise reject
+        # it -- even though capability compatibility already confirmed
+        # it's genuinely about differentiation, for this paper specifically.
+        capability_prevalidated=bool(intent and getattr(intent,"required_capabilities",None))
+        if overlap==1 and not broad_intent and not capability_prevalidated and specificity_floor_active and _idf(next(iter(matched)))<1.5: continue
         compatibility=_modality_compatibility(intent,record)
-        score=compatibility*20+overlap*2+_intent_boost(question,record)
-        if score>0: ranked.append({**record,"retrieval_score":score,"matched_keywords":sorted(query_tokens&hay)})
+        specificity=sum(_idf(token) for token in matched)
+        score=compatibility*20+specificity*2+_intent_boost(question,record)
+        if score>0: ranked.append({**record,"retrieval_score":score,"matched_keywords":sorted(matched)})
     ranked=sorted(ranked,key=lambda x:(-x["retrieval_score"],x.get("paper_id","") or "",x.get("record_id","") or ""))
     if any(x in qlower for x in ("which papers","which paper","which studies","which study","each paper","compare","across the selected")):
         first=[]; seen=set()

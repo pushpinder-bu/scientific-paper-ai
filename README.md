@@ -709,6 +709,89 @@ generic category reading wins instead -- so "unfolded protein response"
 (no category cue) resolves to the named pathway, while "talc treatment"
 (a clear category cue) still resolves to "what gene", not to talc.
 
+### Broad conceptual questions ("what are different cell types in brain?")
+
+A question with no specific named entity to ground (unlike "unfolded
+protein response" or "CDK4" above) falls through to plain keyword-overlap
+retrieval across every selected paper. Live-testing "what are different
+cell types in brain?" returned an answer dominated by Choksi -- a paper
+about tracheal multiciliated-cell differentiation with no real connection
+to the question -- while Todd2025 (the paper actually about aging brains
+and neurons) was crowded out. Chasing this down turned up three
+compounding, independent problems, not one bug:
+
+**Raw citation-list text was searchable.** A resource record's (a bare
+GEO/Zenodo/GitHub link) "content" was built by serializing its entire raw
+dict, which included `paper_text_evidence` -- a verbatim excerpt of PDF
+text surrounding wherever the resource was found, routinely spanning into
+adjacent, unrelated reference-list entries (other papers' titles, journal
+names). That let a bare data-availability link register as a keyword match
+for nearly any topic mentioned anywhere near it in the references.
+`records_from_backend` (`app/query/retrieval.py`) now builds resource
+content from curated identity fields only (repository, identifier,
+resource type, URL); `paper_text_evidence` stays on the record for
+provenance/display, just not as searchable text.
+
+**Paper-wide catalog fields were blanket-inherited onto unrelated
+records.** `_common()` backfills defaults for fields like `tissues`,
+`cell_types`, `assays`, `comparisons`, and `perturbations` onto every
+record type that doesn't set its own value. Only "experiment" records (and
+"claim" records, for assays/perturbations/comparisons) actually set these
+per-record; resource, method, and limitation records silently inherited
+the *paper's entire catalog* instead. Choksi's own comparisons list
+includes `E2f7_knockout_vs_WT_in_brain_ventricle` (one incidental
+ependymal-cell experiment, since ependymal cells lining brain ventricles
+are one of the ciliated cell types the paper studies) -- so every one of
+its claims, resources, and method/limitation records registered as a
+"brain" match, regardless of whether that specific record had anything to
+do with it. Retrieval's keyword-scoring hay now only pulls these fields
+from the record types that actually own them, plus the one per-paper
+"paper" summary record (which is meant to represent the whole paper, so
+inheriting its catalog there is correct and is what "which papers discuss
+X" questions rely on).
+
+**Keyword overlap had no sense of term specificity.** "cell" is mentioned
+by nearly every cell-biology paper in the library; "brain" only by papers
+actually about the brain -- but raw overlap counted them equally, so a
+paper with many records that each pick up one generic word could
+out-score, or crowd the result budget, the paper genuinely on-topic.
+Scoring now weights each matched token by inverse document frequency,
+counted per *paper* (not per record -- a paper genuinely about
+differentiation repeating "differentiation" across its own records is
+exactly what on-topic content looks like and must not be misread as
+"generic"). A handful of generic quantifier/category words ("different",
+"types", "various", ...) were also added to the stopword list: formal
+scientific prose rarely spells them out, so raw document frequency
+misreads their rarity as high specificity. A single matched token that
+clears none of this bar is now excluded rather than lending its own
+weak, one-word "match" -- except when there are fewer than 3 candidate
+papers in scope (specificity cannot discriminate among one or two
+candidates, and this was validated against a false-positive by a few unit
+tests using tiny fixtures), or when the record already passed
+`record_is_answer_compatible`'s structured measurement-capability check
+(app/query/capabilities.py) -- a stronger, more precise relevance signal
+than free-text overlap, so redundant floor-checking against it only
+produced false negatives (e.g. "genetic perturbations affecting
+differentiation" capability-matched a Kang2025 experiment whose only
+free-text overlap was the single, library-wide-common word
+"differentiation").
+
+With all three fixed, "what are different cell types in brain?" now
+returns exactly `{Choksi, Todd2025}` -- and Choksi's inclusion is now
+genuinely earned: its top-ranked matches tie between its own
+differentiation/cell-cycle claims and its real ependymal
+(brain-ventricle) phenotyping experiments, rather than unrelated
+tracheal/E2F7 content riding in on paper-wide metadata noise. A
+`cross_paper` fix in `resolve_conversation_intent`
+(`app/query/conversation.py`) was needed alongside this: it was computed
+from the current question's own text, so a follow-up naming no paper
+itself ("Which of those used single-cell data?", resolved against a
+multi-paper scope carried over from an earlier turn) never triggered the
+per-paper result-budget balancing that keyword-matching depends on to
+avoid one paper's many strong matches silently filling the entire
+result budget before a second, equally-qualifying paper's evidence is
+ever considered.
+
 ### Chat debug transparency
 
 Each chat answer now has a "How this was scoped" expander next to

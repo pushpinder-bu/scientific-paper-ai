@@ -63,7 +63,16 @@ def test_progressive_scope_conversation_retrieves_each_turn():
     assert turns[1]["intent"]["scope_source"]=="previous_results_filter"
     assert set(turns[1]["intent"]["paper_scope"])<=set(turns[0]["paper_ids"])
     assert turns[2]["intent"]["scope_source"]=="previous_results"
-    assert turns[2]["paper_ids"]==["KMT2D_CarlyG"]
+    # Kang2025 (an "induced alveolar assembloid" paper) has several scRNA-seq
+    # experiments (E2/E5/E7/E8, "Single-cell RNA-seq" in their normalized
+    # assay labels) -- it genuinely used single-cell data, same as
+    # KMT2D_CarlyG. This assertion used to read `==["KMT2D_CarlyG"]`: Kang2025
+    # was silently missing not because it doesn't qualify, but because noisy,
+    # unrelated citation-list text dumped into other papers' resource records
+    # (app/query/retrieval.py's records_from_backend, since fixed) inflated
+    # their keyword-overlap scores enough to crowd Kang2025's real match out
+    # of the ranked results' budget.
+    assert set(turns[2]["paper_ids"])=={"KMT2D_CarlyG","Kang2025"}
     for turn in turns:
         assert all(record["paper_id"] in turn["intent"]["paper_scope"] for record in turn["records"])
     assert len({id(turn["records"]) for turn in turns})==len(turns)
