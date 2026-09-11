@@ -49,7 +49,17 @@ EXPERIMENT_SCHEMA = {
         "readouts": {"type": "array", "items": LABELED_VALUE_SCHEMA},
         "biological_replicates": {"type": ["integer", "null"]},
         "technical_replicates": {"type": ["integer", "null"]},
-        "unit_of_inference": NULLABLE_STRING, "figure_panels": STRING_ARRAY,
+        "unit_of_inference": NULLABLE_STRING,
+        # Distinct from biological_replicates/technical_replicates (replicate
+        # STRUCTURE -- how many independent repeats of the experiment were
+        # run). This instead captures a literal count the paper reports for
+        # what was actually sequenced/profiled/collected in this experiment
+        # -- e.g. "9,604 cells per genotype retained after QC", "4 sequencing
+        # libraries", "n=12 mice". A real gap this closes: "how many samples
+        # were sequenced?" was unanswerable even when the paper stated an
+        # exact figure, because no schema field existed to hold it.
+        "sample_size_or_sequencing_depth": NULLABLE_STRING,
+        "figure_panels": STRING_ARRAY,
         "statistics": STRING_ARRAY,
         "public_resources": {
             "type": "array", "items": {
@@ -66,6 +76,7 @@ EXPERIMENT_SCHEMA = {
         "experimental_platform_or_construct", "protocols", "experimental_factors",
         "perturbations", "controls", "timepoints", "assays", "readouts",
         "biological_replicates", "technical_replicates", "unit_of_inference",
+        "sample_size_or_sequencing_depth",
         "figure_panels", "statistics", "public_resources", "source_evidence", "uncertainties",
     ],
 }

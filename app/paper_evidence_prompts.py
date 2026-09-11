@@ -128,6 +128,18 @@ when replicate counts, doses, or timing are not established. Retain important
 secondary experiments and conceptual subfindings even when they will not fit in
 a Quick or Deep Review; reports are presentation layers, not canonical storage.
 
+sample_size_or_sequencing_depth is a separate field from
+biological_replicates/technical_replicates. The replicate fields describe how
+many independent repeats of the experiment were run; this field instead
+captures a literal count the paper states for what was actually sequenced,
+profiled, or collected in this specific experiment -- for example "9,604
+cells per genotype retained after QC", "4 sequencing libraries", "n=12 mice",
+"18,200 nuclei recovered across both timepoints". Copy the figure and its
+stated qualifier (per genotype, per timepoint, after QC, etc.) as reported;
+do not compute, estimate, or infer a count from replicate numbers or other
+figures, and use null when the paper does not state one explicitly for this
+experiment.
+
 Semantic roles must remain distinct:
 - biological_model_or_system describes the biological setting under study;
 - experimental_platform_or_construct describes a construct or enabling

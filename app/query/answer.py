@@ -31,6 +31,23 @@ def deterministic_answer(question,records,intent=None,answerability=None):
                 # asked for.
                 if item.get("controls"):detail+=" Controls: "+", ".join(item["controls"])+"."
                 if item.get("protocols"):detail+=" Protocols: "+", ".join(item["protocols"])+"."
+                # Same gap as controls/protocols above: replicate_structure
+                # and sample_size_or_sequencing_depth (app/query/retrieval.py,
+                # app/experiment_schema.py) are indexed per experiment --
+                # sometimes with the paper's own literal reported count, e.g.
+                # "9,604 cells per genotype retained after QC" -- but a
+                # "how many samples were sequenced" question got only a
+                # snippet list with the one number it actually needed
+                # silently dropped.
+                sample_size=item.get("sample_size_or_sequencing_depth")
+                if sample_size:detail+=" Samples/sequencing: "+str(sample_size)+"."
+                replicates=item.get("replicate_structure") or {}
+                bio,tech,unit=replicates.get("biological"),replicates.get("technical"),replicates.get("unit_of_inference")
+                if bio or tech:
+                    parts=[]
+                    if bio:parts.append(f"{bio} biological")
+                    if tech:parts.append(f"{tech} technical")
+                    detail+=" Replicates: "+" and ".join(parts)+((" ("+unit+")") if unit else "")+"."
                 summaries.append(detail)
             elif item["record_type"]=="claim":
                 reported=[x.get("result") for x in item.get("supporting_evidence",[]) if x.get("result")]

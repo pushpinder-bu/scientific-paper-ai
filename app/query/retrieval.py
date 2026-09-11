@@ -50,7 +50,7 @@ def records_from_backend(backend):
         result.append(_common({"record_type":"claim","record_id":cid,"claim_id":cid,"title":claim.get("claim"),"content":text(claim),"importance":claim.get("claim_importance"),"evidence_strength":claim.get("evidence_strength"),"associated_experiments":linked_ids,"assays":labels([a for exp in linked for a in exp.get("assays",[])]),"experimental_factors":labels([f.get("factor") for exp in linked for f in exp.get("experimental_factors",[])]),"comparisons":unique(c for exp in linked for f in exp.get("experimental_factors",[]) for c in f.get("comparisons",[])),"experimental_contrasts":contrasts,"contrast_classes":unique(x.get("contrast_class") for x in contrasts),"attribution_scope":unique(y for x in contrasts for y in x.get("attribution_scope",[])),"potential_alternative_attributions":[y for x in contrasts for y in x.get("potential_alternative_attributions",[])],"perturbations":labels([p.get("name",p) for exp in linked for p in exp.get("perturbations",[])]),"figure_or_source":sources,"supporting_evidence":claim.get("supporting_evidence",[]),"alternative_interpretations":claim.get("alternative_interpretations",[]),"missing_evidence":claim.get("missing_evidence",[]),"independent_validation_status":finding.get("independent_validation_result") or finding.get("independent_validation_status"),"public_resources":claim.get("public_data",[])},index))
     for exp in experiments:
         factors=exp.get("experimental_factors",[])
-        result.append(_common({"record_type":"experiment","record_id":exp.get("experiment_id"),"experiment_id":exp.get("experiment_id"),"title":exp.get("name"),"content":text(exp),"purpose":exp.get("scientific_purpose"),"model_system":normalized_labels(exp.get("biological_model_or_system") or exp.get("experimental_model")),"species":labels(exp.get("species")),"cell_types":labels(exp.get("cell_types")),"tissues":labels(exp.get("tissues")),"experimental_factors":labels([x.get("factor") for x in factors]),"groups":labels([g for x in factors for g in x.get("groups",[])]),"comparisons":unique(c for x in factors for c in x.get("comparisons",[])),"perturbations":labels([x.get("name",x) for x in exp.get("perturbations",[])]),"controls":labels(exp.get("controls")),"protocols":labels(exp.get("protocols")),"timepoints":labels(exp.get("timepoints")),"assays":labels(exp.get("assays")),"readouts":labels(exp.get("readouts")),"replicate_structure":{"biological":exp.get("biological_replicates"),"technical":exp.get("technical_replicates"),"unit_of_inference":exp.get("unit_of_inference")},"figure_or_source":exp.get("figure_panels",[]),"associated_claims":graph.get("experiment_to_claims",{}).get(exp.get("experiment_id"),exp.get("associated_claim_ids",[])),"statistics":exp.get("statistics",[]),"public_resources":exp.get("public_resources",[])},index))
+        result.append(_common({"record_type":"experiment","record_id":exp.get("experiment_id"),"experiment_id":exp.get("experiment_id"),"title":exp.get("name"),"content":text(exp),"purpose":exp.get("scientific_purpose"),"model_system":normalized_labels(exp.get("biological_model_or_system") or exp.get("experimental_model")),"species":labels(exp.get("species")),"cell_types":labels(exp.get("cell_types")),"tissues":labels(exp.get("tissues")),"experimental_factors":labels([x.get("factor") for x in factors]),"groups":labels([g for x in factors for g in x.get("groups",[])]),"comparisons":unique(c for x in factors for c in x.get("comparisons",[])),"perturbations":labels([x.get("name",x) for x in exp.get("perturbations",[])]),"controls":labels(exp.get("controls")),"protocols":labels(exp.get("protocols")),"timepoints":labels(exp.get("timepoints")),"assays":labels(exp.get("assays")),"readouts":labels(exp.get("readouts")),"replicate_structure":{"biological":exp.get("biological_replicates"),"technical":exp.get("technical_replicates"),"unit_of_inference":exp.get("unit_of_inference")},"sample_size_or_sequencing_depth":exp.get("sample_size_or_sequencing_depth"),"figure_or_source":exp.get("figure_panels",[]),"associated_claims":graph.get("experiment_to_claims",{}).get(exp.get("experiment_id"),exp.get("associated_claim_ids",[])),"statistics":exp.get("statistics",[]),"public_resources":exp.get("public_resources",[])},index))
     limitations=evidence.get("limitations") or []
     if limitations: result.append(_common({"record_type":"limitation","record_id":"limitations","title":"Major limitations","content":text(limitations),"limitations":limitations},index))
     # Paper-level workflow_steps/controls/experimental_design (distinct
@@ -90,6 +90,10 @@ def records_from_backend(backend):
 
 def searchable_records(backends): return [record for backend in backends for record in records_from_backend(backend)]
 
+def _is_sample_size_question(q):
+    if any(x in q for x in ("sample size","sequencing depth")): return True
+    return any(x in q for x in ("how many","number of")) and any(x in q for x in ("sample","samples","cell","cells","nuclei","nucleus","replicate","replicates","sequenced","profiled","collected"))
+
 def _intent_boost(question,record):
     q=question.lower(); kind=record.get("record_type"); boost=0
     if any(x in q for x in ("experiment","study design","experimental design")) and kind=="experiment": boost+=5
@@ -111,6 +115,16 @@ def _intent_boost(question,record):
     # limitations.
     if any(x in q for x in ("control","controls")) and ((kind=="experiment" and record.get("controls")) or (kind=="method" and record.get("paper_level_controls"))): boost+=12
     if any(x in q for x in ("workflow","protocol","protocols","procedure")) and ((kind=="experiment" and record.get("protocols")) or (kind=="method" and record.get("workflow_steps"))): boost+=12
+    # "How many samples were sequenced" / "what was the sequencing depth"
+    # / "how many replicates" name a literal count that only lives on an
+    # experiment's own sample_size_or_sequencing_depth or
+    # replicate_structure fields -- never in its free text, since a value
+    # like "9,604 cells per genotype" or "2 biological replicates" doesn't
+    # repeat the word "samples" or "replicates" itself. Same pattern as
+    # the controls/protocols boost above: bypass the token-overlap gate
+    # for this question shape (see sample_size_intent below) and reward
+    # the field being both requested and actually populated.
+    if _is_sample_size_question(q) and kind=="experiment" and (record.get("sample_size_or_sequencing_depth") or (record.get("replicate_structure") or {}).get("biological") or (record.get("replicate_structure") or {}).get("technical")): boost+=12
     if "method" in q and kind in {"method","experiment"}: boost+=6
     if "design" in q and kind=="method" and record.get("experimental_design"): boost+=8
     return boost
@@ -242,7 +256,7 @@ def retrieve(question,backends,filters=None,record_types=None,limit=None,intent=
         # ever runs. Methodology-question keywords join the existing
         # broad-intent bypass list for the same reason "limitation" and
         # "public data" already do.
-        broad_intent=any(x in qlower for x in ("compare","each paper","limitation","publicly available","public data","reusable data","control","controls","workflow","protocol","protocols","procedure"))
+        broad_intent=any(x in qlower for x in ("compare","each paper","limitation","publicly available","public data","reusable data","control","controls","workflow","protocol","protocols","procedure")) or _is_sample_size_question(qlower)
         if overlap==0 and not broad_intent: continue
         # A single matched token that is itself unremarkable (shared by
         # most in-scope papers, e.g. "cell" in a cell-biology library) says

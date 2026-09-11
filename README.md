@@ -853,6 +853,55 @@ python scripts/generate_entity_index.py --all
 python scripts/generate_paper_index.py --all
 ```
 
+### Sample counts and sequencing depth ("how many samples were sequenced?")
+
+Asking "How many samples were sequenced in Golden et al.?" (or "what was
+the sequencing depth", "how many replicates were used") turned up a
+two-part gap, distinct from the "the response feels like a snippet, not an
+answer" question this traced back from (that part is the deterministic
+template formatter itself -- see the `use_llm` toggle in `app/query_ui.py`,
+off by default and gated on `OPENAI_API_KEY`; it stitches evidence fields
+into fixed sentences rather than composing prose, by design when no LLM is
+configured):
+
+`retrieve()`'s scoring never matched this question shape to an experiment
+record at all. A literal count like "2 biological replicates" or "9,604
+cells per genotype" doesn't repeat the words "samples", "replicates", or
+"sequenced" anywhere in its own text, so plain token-overlap scoring found
+zero overlap and discarded every experiment record before scoring ran --
+the same class of gap the controls/workflow fix above closed for
+methodology questions. `_is_sample_size_question()` now recognizes this
+phrasing ("how many"/"number of" combined with "sample(s)", "cell(s)",
+"nuclei", "replicate(s)", "sequenced", "profiled", "collected", or "sample
+size"/"sequencing depth" directly), joins the existing zero-overlap bypass
+list, and `_intent_boost` rewards an experiment record whose
+`sample_size_or_sequencing_depth` or `replicate_structure` is actually
+populated -- so already-indexed replicate data (present in
+`experiments.json` for every paper already processed) now surfaces instead
+of being silently dropped.
+
+Separately, no schema field ever captured the literal reported sample
+count distinct from replicate *structure*. `biological_replicates`/
+`technical_replicates` describe how many independent repeats back a
+result; they say nothing about how many cells, nuclei, or samples were
+actually sequenced or profiled in any one of them. Golden et al.'s raw
+extracted text plainly states "a total of 9,604 cells per genotype
+retained for downstream analysis following QC" -- a real, answerable
+figure -- but it's dropped by the summarization step and was never asked
+for by the BUILD extraction prompt or schema. `EXPERIMENT_SCHEMA` now has
+a `sample_size_or_sequencing_depth` field (nullable string, so a paper
+that never reports one just leaves it null), the extraction prompt
+(`app/paper_evidence_prompts.py`, Section 11) instructs the model to copy
+the reported figure verbatim rather than infer or compute it, and
+`deterministic_answer` prints it as a "Samples/sequencing: ..." line
+alongside the existing "Replicates: ..." line.
+
+This field only benefits papers that get reprocessed by BUILD going
+forward -- existing `outputs/*/experiments.json` files (Golden et al.
+included) will not retroactively gain a `sample_size_or_sequencing_depth`
+value until that paper is rerun through BUILD; the retrieval/formatter fix
+above, by contrast, applies immediately to every paper already indexed.
+
 ### Planned QUERY capabilities
 
 - [ ] persistent multi-paper library
