@@ -5,8 +5,10 @@ import hashlib
 import json
 import os
 import re
+import threading
 import time
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote, urlencode
@@ -261,38 +263,55 @@ def deduplicate_sources(sources):
 
 class CompositeLiteratureRetriever(LiteratureRetriever):
     name="composite"
-    def __init__(self,providers,cache=None):self.providers=providers; self.cache=cache; self.warnings=[]; self.queries=[]; self.raw_count=0
+    def __init__(self,providers,cache=None):self.providers=providers; self.cache=cache; self.warnings=[]; self.queries=[]; self.raw_count=0; self._lock=threading.Lock()
     def search(self,query,limit,year_min=None,year_max=None,source_types=None,route="claim_search"):
-        results=[]
-        for provider in self.providers:
-            if isinstance(provider,ClinicalTrialsGovRetriever) and route!="clinical_registry":continue
-            if route=="clinical_registry" and not isinstance(provider,ClinicalTrialsGovRetriever):continue
-            self.queries.append({"provider":provider.name,"query":query,"year_min":year_min,"year_max":year_max,"source_types":source_types or [],"retrieval_route":route})
+        eligible=[provider for provider in self.providers if isinstance(provider,ClinicalTrialsGovRetriever)==(route=="clinical_registry")]
+        def run(provider):
+            with self._lock:self.queries.append({"provider":provider.name,"query":query,"year_min":year_min,"year_max":year_max,"source_types":source_types or [],"retrieval_route":route})
             try:
                 found=provider.search(query,limit,year_min,year_max,source_types)
                 for item in found:
                     entry={"route":route,"query":query,"provider":provider.name}
                     item.update({"retrieval_route":route,"retrieval_query":query,"retrieval_date":now(),"retrieval_provenance":[entry]})
-                results.extend(found); self.raw_count+=len(found)
-            except Exception as exc:self.warnings.append(f"{provider.name}: {type(exc).__name__}: {exc}")
+                with self._lock:self.raw_count+=len(found)
+                return found
+            except Exception as exc:
+                with self._lock:self.warnings.append(f"{provider.name}: {type(exc).__name__}: {exc}")
+                return []
+        results=[]
+        if eligible:
+            with ThreadPoolExecutor(max_workers=len(eligible)) as pool:
+                for found in pool.map(run,eligible):results.extend(found)
         return deduplicate_sources(results)
     def search_provider_queries(self,queries,limit,route="critical_challenge"):
         """Run a provider-specific form of one conceptual query."""
-        results=[]; raw=0; counts={}
+        eligible=[]
         for provider in self.providers:
             if isinstance(provider,ClinicalTrialsGovRetriever):continue
             query=queries.get(provider.name) or queries.get("default")
-            if not query:continue
-            self.queries.append({"provider":provider.name,"query":query,"source_types":[],"retrieval_route":route})
+            if query:eligible.append((provider,query))
+        def run(pair):
+            provider,query=pair
+            with self._lock:self.queries.append({"provider":provider.name,"query":query,"source_types":[],"retrieval_route":route})
             try:
                 found=provider.search(query,limit)
-                counts[provider.name]=len(found);raw+=len(found);self.raw_count+=len(found)
                 for item in found:
                     entry={"route":route,"query":query,"provider":provider.name}
                     item.update({"retrieval_route":route,"retrieval_query":query,"retrieval_date":now(),"retrieval_provenance":[entry]})
-                results.extend(found)
+                return provider.name,found,None
             except Exception as exc:
-                counts[provider.name]=0;self.warnings.append(f"{provider.name}: {type(exc).__name__}: {exc}")
+                return provider.name,[],exc
+        results=[]; raw=0; counts={}
+        if eligible:
+            with ThreadPoolExecutor(max_workers=len(eligible)) as pool:
+                for name,found,exc in pool.map(run,eligible):
+                    if exc is not None:
+                        counts[name]=0
+                        with self._lock:self.warnings.append(f"{name}: {type(exc).__name__}: {exc}")
+                    else:
+                        counts[name]=len(found); raw+=len(found)
+                        with self._lock:self.raw_count+=len(found)
+                        results.extend(found)
         return deduplicate_sources(results),raw,counts
     def citation_graph(self,target_doi,limit):
         provider=next((x for x in self.providers if isinstance(x,OpenAlexRetriever)),None)
