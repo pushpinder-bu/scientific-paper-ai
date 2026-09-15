@@ -264,3 +264,23 @@ def test_broad_paraphrase_stress_set_negative_controls_are_unaffected():
         state=ConversationState(selected_paper_ids=["Somers_2010_STEM_CELLS"])
         turn=run_conversation_turn(question,state,library,backends)
         assert turn["intent"]["query_type"]==expected,question
+
+
+def test_broad_generic_word_stress_set_does_not_leak_limitation_method_or_resource_records():
+    # A 115-word stress test of generic English words (discourse verbs,
+    # generic nouns, connector words, general adjectives) not yet in STOP
+    # found 28 that -- like "applications" and "about" before them --
+    # clear the single-token specificity floor purely because they're rare
+    # enough in this small 12-paper library to be misread as topically
+    # specific, pulling in an unrelated paper's limitation/method/resource
+    # record. This locks in that the whole set found live now returns
+    # clean single-word results.
+    library,backends=setup_library()
+    generic_words=["associate","background","case","complete","component","content",
+        "demonstrate","details","example","final","further","information","known",
+        "later","link","normal","observe","overview","possible","provide","relate",
+        "related","relevant","report","standard","supplementary","term","unknown"]
+    for word in generic_words:
+        matches=retrieve(word,backends)
+        leaks=[m for m in matches if m.get("record_type") in {"limitation","method","resource"} and m.get("matched_keywords")==[word]]
+        assert not leaks,f"'{word}' leaked: {leaks}"

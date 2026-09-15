@@ -45,7 +45,22 @@ STOP={"which","what","where","when","were","with","that","this","from","have","u
       # TALK ABOUT STEMCCA" matched unrelated papers' limitation records
       # purely on the word "about" -- generic discourse verbs/prepositions
       # about *how a topic is being discussed*, not topical content.
-      "about","talk","talks","discuss","discusses","mention","mentions","describe","describes","address","addresses","cover","covers"}
+      "about","talk","talks","discuss","discusses","mention","mentions","describe","describes","address","addresses","cover","covers",
+      # A 115-word stress test of generic English words not yet in STOP
+      # (discourse verbs, generic nouns, relational/connector words,
+      # general adjectives) found 28 that clear the specificity floor and
+      # pull in an unrelated paper's limitation/method/resource record --
+      # the same failure class as "applications" and "about" above, just
+      # unfound until tested systematically instead of one live bug report
+      # at a time. Cross-checked: none of the 28 is the sole match for a
+      # genuinely relevant claim/experiment/paper record anywhere in this
+      # library either -- each shows up diffusely across many unrelated
+      # papers' own claim/experiment/paper text too, confirming they carry
+      # no real topical content here, not just in limitation/method text.
+      "associate","background","case","complete","component","content","demonstrate",
+      "details","example","final","further","information","known","later","link","normal",
+      "observe","overview","possible","provide","relate","related","relevant","report",
+      "standard","supplementary","term","unknown"}
 
 def text(value):
     if value is None:return ""
