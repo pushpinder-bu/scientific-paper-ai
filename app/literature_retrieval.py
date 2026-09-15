@@ -276,10 +276,26 @@ def deduplicate_sources(sources):
 
 class CompositeLiteratureRetriever(LiteratureRetriever):
     name="composite"
-    def __init__(self,providers,cache=None):self.providers=providers; self.cache=cache; self.warnings=[]; self.queries=[]; self.raw_count=0; self._lock=threading.Lock()
+    circuit_breaker_threshold=3
+    def __init__(self,providers,cache=None):
+        self.providers=providers; self.cache=cache; self.warnings=[]; self.queries=[]; self.raw_count=0; self._lock=threading.Lock()
+        self._consecutive_failures={provider.name:0 for provider in providers}; self._circuit_open=set()
+    def _circuit_is_open(self,provider):
+        with self._lock:return provider.name in self._circuit_open
+    def _note_outcome(self,provider,ok,exc=None):
+        with self._lock:
+            if ok:
+                self._consecutive_failures[provider.name]=0
+            else:
+                self.warnings.append(f"{provider.name}: {type(exc).__name__}: {exc}")
+                self._consecutive_failures[provider.name]+=1
+                if self._consecutive_failures[provider.name]>=self.circuit_breaker_threshold and provider.name not in self._circuit_open:
+                    self._circuit_open.add(provider.name)
+                    self.warnings.append(f"{provider.name}: circuit breaker opened after {self.circuit_breaker_threshold} consecutive failures; skipping for the remainder of this run")
     def search(self,query,limit,year_min=None,year_max=None,source_types=None,route="claim_search"):
         eligible=[provider for provider in self.providers if isinstance(provider,ClinicalTrialsGovRetriever)==(route=="clinical_registry")]
         def run(provider):
+            if self._circuit_is_open(provider):return []
             with self._lock:self.queries.append({"provider":provider.name,"query":query,"year_min":year_min,"year_max":year_max,"source_types":source_types or [],"retrieval_route":route})
             try:
                 found=provider.search(query,limit,year_min,year_max,source_types)
@@ -287,9 +303,10 @@ class CompositeLiteratureRetriever(LiteratureRetriever):
                     entry={"route":route,"query":query,"provider":provider.name}
                     item.update({"retrieval_route":route,"retrieval_query":query,"retrieval_date":now(),"retrieval_provenance":[entry]})
                 with self._lock:self.raw_count+=len(found)
+                self._note_outcome(provider,True)
                 return found
             except Exception as exc:
-                with self._lock:self.warnings.append(f"{provider.name}: {type(exc).__name__}: {exc}")
+                self._note_outcome(provider,False,exc)
                 return []
         results=[]
         if eligible:
@@ -305,14 +322,17 @@ class CompositeLiteratureRetriever(LiteratureRetriever):
             if query:eligible.append((provider,query))
         def run(pair):
             provider,query=pair
+            if self._circuit_is_open(provider):return provider.name,[],None
             with self._lock:self.queries.append({"provider":provider.name,"query":query,"source_types":[],"retrieval_route":route})
             try:
                 found=provider.search(query,limit)
                 for item in found:
                     entry={"route":route,"query":query,"provider":provider.name}
                     item.update({"retrieval_route":route,"retrieval_query":query,"retrieval_date":now(),"retrieval_provenance":[entry]})
+                self._note_outcome(provider,True)
                 return provider.name,found,None
             except Exception as exc:
+                self._note_outcome(provider,False,exc)
                 return provider.name,[],exc
         results=[]; raw=0; counts={}
         if eligible:
@@ -320,7 +340,6 @@ class CompositeLiteratureRetriever(LiteratureRetriever):
                 for name,found,exc in pool.map(run,eligible):
                     if exc is not None:
                         counts[name]=0
-                        with self._lock:self.warnings.append(f"{name}: {type(exc).__name__}: {exc}")
                     else:
                         counts[name]=len(found); raw+=len(found)
                         with self._lock:self.raw_count+=len(found)
