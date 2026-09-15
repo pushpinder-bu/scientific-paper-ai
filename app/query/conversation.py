@@ -155,7 +155,17 @@ def run_conversation_turn(question,state,library,backends,use_llm=False):
     library_broadening=bool(re.search(r"\b(other papers|other studies|across (?:my|the) library|in my library)\b",question.casefold()))
     if library_broadening:
         prior=set(state.previous_result_papers); effective_ids=[x for x in state.selected_paper_ids if x not in prior]
-        intent.scope_source="explicit_library_broadening"; intent.cross_paper=True; intent.query_type="cross_paper_inventory"
+        intent.scope_source="explicit_library_broadening"; intent.cross_paper=True
+        # "other papers"/"other studies" is ambiguous: it can mean "search
+        # the rest of MY library" (the original, pre-existing sense here)
+        # or -- caught live, alongside the equivalent "other publications"
+        # phrasing -- "what EXTERNAL literature engages with this claim".
+        # parse_query_intent() already disambiguates via the surrounding
+        # verb ("...that have used X" / "...that talk about X" -> external
+        # literature); only fall back to the library-wide inventory reading
+        # when it did not already recognize that more specific phrasing.
+        if intent.query_type!="external_literature":
+            intent.query_type="cross_paper_inventory"
     similarity_followup=bool(re.search(r"\b(something similar|anything similar|show similar|similar relationship)\b",question.casefold())) and bool(state.active_finding_context)
     if similarity_followup:
         prior=set(state.previous_result_papers); effective_ids=[x for x in state.selected_paper_ids if x not in prior]

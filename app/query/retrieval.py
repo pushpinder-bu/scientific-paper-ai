@@ -40,7 +40,12 @@ STOP={"which","what","where","when","were","with","that","this","from","have","u
       # meta-words about what something is *used for*, not topical content,
       # and (like "types"/"kind") are rare enough in this small library's
       # prose to be misread by document-frequency as highly specific.
-      "applications","application","uses","use","usage","utility"}
+      "applications","application","uses","use","usage","utility",
+      # Same class of bug again, caught live: "other publications that
+      # TALK ABOUT STEMCCA" matched unrelated papers' limitation records
+      # purely on the word "about" -- generic discourse verbs/prepositions
+      # about *how a topic is being discussed*, not topical content.
+      "about","talk","talks","discuss","discusses","mention","mentions","describe","describes","address","addresses","cover","covers"}
 
 def text(value):
     if value is None:return ""
@@ -380,7 +385,16 @@ def retrieve(question,backends,filters=None,record_types=None,limit=None,intent=
     # by publication year descending.
     literature_query=intent is not None and getattr(intent,"query_type",None)=="external_literature"
     if literature_query:
-        ranked=sorted(ranked,key=lambda x:(-x["retrieval_score"],-(x.get("year") or 0),x.get("record_id","") or ""))
+        def _year_key(x):
+            # Year is stored as int on external_evidence records but as a
+            # raw string on paper/claim records (e.g. "2010") -- a mixed
+            # ranked list (a literature question can still surface the
+            # paper's own matching paper/claim records alongside external
+            # sources) must not crash sorted() on `-str`.
+            y=x.get("year")
+            try:return -int(y)
+            except(TypeError,ValueError):return 0
+        ranked=sorted(ranked,key=lambda x:(-x["retrieval_score"],_year_key(x),x.get("record_id","") or ""))
         return ranked[:limit if limit is not None else 15]
     ranked=sorted(ranked,key=lambda x:(-x["retrieval_score"],x.get("paper_id","") or "",x.get("record_id","") or ""))
     if any(x in qlower for x in ("which papers","which paper","which studies","which study","each paper","compare","across the selected")):

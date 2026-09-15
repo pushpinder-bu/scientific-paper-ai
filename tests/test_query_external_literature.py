@@ -142,3 +142,69 @@ def test_generic_word_does_not_pull_in_an_unrelated_papers_limitation_record():
     assert matches, "the genuine STEMCCA match should still be found"
     assert all(m.get("paper_id")=="Somers_2010_STEM_CELLS" for m in matches)
     assert all(m["record_type"]!="limitation" for m in matches)
+
+
+def test_talk_about_phrasing_gives_the_same_answer_as_have_used_phrasing():
+    # Real bug found live: "What are other publications that talk about
+    # STEMCCA?" and "What are other publications that have used STEMCCA?"
+    # are the same question in substance, but only the "have used" phrasing
+    # was recognized as external_literature -- "talk about" fell through to
+    # a generic factual match. The two must now converge.
+    library,backends=setup_library()
+    state_a=ConversationState(selected_paper_ids=["Somers_2010_STEM_CELLS"])
+    state_b=ConversationState(selected_paper_ids=["Somers_2010_STEM_CELLS"])
+    turn_talk_about=run_conversation_turn("What are other publications that talk about STEMCCA?",state_a,library,backends)
+    turn_have_used=run_conversation_turn("What are other publications that have used STEMCCA?",state_b,library,backends)
+    assert turn_talk_about["intent"]["query_type"]=="external_literature"
+    assert turn_have_used["intent"]["query_type"]=="external_literature"
+    assert turn_talk_about["answerability"]["status"]==turn_have_used["answerability"]["status"]=="ANSWERABLE"
+    talk_about_ids={r["record_id"] for r in turn_talk_about["records"]}
+    have_used_ids={r["record_id"] for r in turn_have_used["records"]}
+    assert talk_about_ids==have_used_ids
+    assert talk_about_ids, "both phrasings should surface the same non-empty set of external sources"
+
+
+def test_other_papers_and_other_studies_phrasing_are_not_shadowed_by_library_broadening():
+    # conversation.py's pre-existing "other papers"/"other studies" ->
+    # cross_paper_inventory override (library_broadening) is a different,
+    # older heuristic that fires on the same words the new external-
+    # literature phrasing uses ("other papers have used X", "other studies
+    # talk about X") -- it must defer to the more specific classification
+    # parse_query_intent() already made, not silently overwrite it.
+    library,backends=setup_library()
+    for question in ("What other papers have used STEMCCA?","What other studies talk about STEMCCA?"):
+        state=ConversationState(selected_paper_ids=["Somers_2010_STEM_CELLS"])
+        turn=run_conversation_turn(question,state,library,backends)
+        assert turn["intent"]["query_type"]=="external_literature",question
+        assert turn["answerability"]["status"]=="ANSWERABLE"
+        assert all(r["record_type"]=="external_evidence" for r in turn["records"])
+    # The older sense (no verb tying "other" to literature engagement) must
+    # still work as before.
+    state=ConversationState(selected_paper_ids=["Somers_2010_STEM_CELLS"])
+    turn=run_conversation_turn("What are other studies in my library?",state,library,backends)
+    assert turn["intent"]["query_type"]=="cross_paper_inventory"
+
+
+def test_generic_about_word_does_not_pull_in_unrelated_limitation_records():
+    # Third instance of the same generic-word false positive found live in
+    # this session: the bare word "about" is rare enough in this small
+    # library's prose that document-frequency IDF misread it as topically
+    # specific, pulling in unrelated papers' limitation records for any
+    # question phrased with "...talk about X" / "...about X".
+    library,backends=setup_library()
+    matches=retrieve("What are other publications that talk about STEMCCA?",backends)
+    assert all(m["record_type"]!="limitation" for m in matches)
+
+
+def test_literature_query_sort_handles_mixed_string_and_int_year_records():
+    # Real crash found live: external_literature retrieval can surface a
+    # mix of external_evidence records (year stored as int) and the paper's
+    # own matching paper/claim records (year stored as a raw string, e.g.
+    # "2010") in the same ranked list -- the year-descending sort key must
+    # not blow up on `-str`.
+    library,backends=setup_library()
+    somers=next(x for x in backends if x["paper_id"]=="Somers_2010_STEM_CELLS")
+    intent=parse_query_intent("What are other publications that have used STEMCCA?",library)
+    matches=retrieve("What are other publications that have used STEMCCA?",[somers],intent=intent)
+    assert matches
+    assert any(isinstance(m.get("year"),str) for m in matches), "test should exercise a string-year record"

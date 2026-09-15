@@ -391,7 +391,7 @@ def parse_query_intent(question, paper_indexes):
     # all (see app/query/retrieval.py, records_from_backend), so the
     # answer just repeated the paper's own claim back instead of listing
     # who else used the method.
-    other_publications_used=bool(re.search(r"\bother\s+(?:publications?|papers?|studies)\s+(?:that\s+|which\s+)?(?:have\s+|has\s+)?(?:used|use|cited|cite|citing|referenced|references?|referencing|built\s+on|building\s+on|applied|apply|adopted|adopt|employed|employ|utilized|utilize)\b",q))
+    other_publications_used=bool(re.search(r"\bother\s+(?:publications?|papers?|studies)\s+(?:that\s+|which\s+)?(?:have\s+|has\s+)?(?:used|use|cited|cite|citing|referenced|references?|referencing|built\s+on|building\s+on|applied|apply|adopted|adopt|employed|employ|utilized|utilize|talk(?:s|ed|ing)?\s+about|discuss(?:es|ed|ing)?|mention(?:s|ed|ing)?|describ(?:es?|ed|ing)|address(?:es|ed|ing)?|cover(?:s|ed|ing)?)\b",q))
     who_else_used=bool(re.search(r"\b(?:who\s+else\s+has|has\s+anyone\s+else)\s+(?:used|cited|applied|adopted|employed|utilized)\b",q))
     what_papers_cited=bool(re.search(r"\bwhat\s+papers?\s+(?:have\s+)?(?:cited|used|built\s+on|referenced)\s+(?:this|it)\b",q))
     general_literature=bool(re.search(r"\b(external (?:evidence|literature|studies|validation)|independent studies|independently (?:replicated|confirmed|validated)|has (?:this|it) been replicated|literature (?:review|search|context)|what does the literature say|outside (?:evidence|studies|literature))\b",q)) or other_publications_used or who_else_used or what_papers_cited
