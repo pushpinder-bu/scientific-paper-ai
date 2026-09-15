@@ -83,6 +83,40 @@ def test_external_evidence_does_not_leak_into_ordinary_retrieval():
     assert all(r["record_type"]!="external_evidence" for r in matches)
 
 
+def test_other_publications_that_used_phrasing_is_classified_as_external_literature():
+    # Real gap found live: "what other publications have used STEMCCA?" is
+    # arguably the most natural way to ask this, but fell through to
+    # ordinary retrieval (query_type "factual") since only "published
+    # after/before"/"supports my claim"-style phrasing was recognized --
+    # so the answer just echoed the paper's own claim back instead of
+    # listing who else used the method.
+    library,backends=setup_library()
+    for question in (
+        "what are other publications that have used STEMCCA?",
+        "what other papers have used STEMCCA?",
+        "who else has used STEMCCA?",
+        "what papers have cited this?",
+    ):
+        intent=parse_query_intent(question,library)
+        assert intent.query_type=="external_literature",question
+    state=ConversationState(selected_paper_ids=["Somers_2010_STEM_CELLS"])
+    turn=run_conversation_turn("what are other publications that have used STEMCCA?",state,library,backends)
+    assert turn["answerability"]["status"]=="ANSWERABLE"
+    assert len(turn["records"])>1, "should list multiple external papers, not just echo the paper's own claim"
+    assert all(r["record_type"]=="external_evidence" for r in turn["records"])
+
+
+def test_other_papers_used_phrasing_does_not_shadow_existing_cross_paper_intents():
+    # "other publications ... used X" must not swallow the differently-
+    # scoped, already-tested "which of MY selected papers used X" question
+    # (cross_paper_inventory, over the user's own library) -- the two read
+    # similarly but mean different things, and only the former names
+    # "other publications/papers/studies" explicitly.
+    library,_=setup_library()
+    intent=parse_query_intent("Which of those used single-cell data?",library)
+    assert intent.query_type!="external_literature"
+
+
 def test_no_qualifying_external_evidence_gives_a_specific_not_answerable_reason():
     library,backends=setup_library()
     state=ConversationState(selected_paper_ids=["Somers_2010_STEM_CELLS"])
@@ -92,3 +126,19 @@ def test_no_qualifying_external_evidence_gives_a_specific_not_answerable_reason(
     assert turn["intent"]["literature_relation"]=="contrasting"
     assert turn["answerability"]["status"]=="NOT_ANSWERABLE"
     assert "external literature evidence" in turn["answerability"]["reason"].lower()
+
+
+def test_generic_word_does_not_pull_in_an_unrelated_papers_limitation_record():
+    # Real bug found live: "what are the applications of STEMCCA?" pulled
+    # in a completely unrelated paper's limitation record, purely because
+    # that paper's limitation text happened to contain the ordinary English
+    # word "applications" ("Limits standalone applications..."), which
+    # cleared the single-token specificity floor since it is rare across
+    # this small library's prose (misread as topically specific -- the
+    # same failure mode STOP's existing "types"/"kind" entries already
+    # guard against, just for a different generic word).
+    library,backends=setup_library()
+    matches=retrieve("what are the applications of STEMCCA?",backends)
+    assert matches, "the genuine STEMCCA match should still be found"
+    assert all(m.get("paper_id")=="Somers_2010_STEM_CELLS" for m in matches)
+    assert all(m["record_type"]!="limitation" for m in matches)

@@ -32,7 +32,15 @@ STOP={"which","what","where","when","were","with","that","this","from","have","u
       # scientific prose rarely spells them out, so a naive
       # document-frequency count sees them as *rare* across the corpus
       # (misread as highly specific) even though they carry no meaning.
-      "different","types","type","kind","kinds","various","numerous","multiple","other","others","certain"}
+      "different","types","type","kind","kinds","various","numerous","multiple","other","others","certain",
+      # Same class of bug as above, caught live: "what are the applications
+      # of STEMCCA" matched a completely unrelated paper's limitation
+      # record purely because it happened to contain the sentence "Limits
+      # standalone applications..." -- "applications"/"uses" are generic
+      # meta-words about what something is *used for*, not topical content,
+      # and (like "types"/"kind") are rare enough in this small library's
+      # prose to be misread by document-frequency as highly specific.
+      "applications","application","uses","use","usage","utility"}
 
 def text(value):
     if value is None:return ""
