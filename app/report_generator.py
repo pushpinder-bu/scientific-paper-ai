@@ -3358,10 +3358,22 @@ def short_finding_heading(value, maximum_words=14):
     text=re.sub(r",\s*with more differentially expressed.*$", "", text, flags=re.I)
     words=text.split()
     if len(words)>maximum_words:
+        # Prefer snapping to the nearest clause boundary over cutting on a bare
+        # connector word, so a title reads as a complete phrase (e.g. "...at
+        # ciliary tips" rather than "...but is") rather than stopping mid-clause.
+        for cut in (",", ";"):
+            candidate=text.split(cut,1)[0]
+            if 5<=len(candidate.split())<=maximum_words and candidate.count("(")<=candidate.count(")"):
+                text=candidate;break
+    if len(text.split())>maximum_words:
         for cut in (" than "," with "," by "," in "):
             candidate=text.split(cut,1)[0]
             if 5<=len(candidate.split())<=maximum_words:text=candidate;break
     if len(text.split())>maximum_words:text=" ".join(text.split()[:maximum_words]).rstrip(".,;:")
+    # Never leave a dangling unmatched "(" - drop the incomplete parenthetical
+    # fragment rather than truncate mid-parenthesis.
+    if text.count("(")>text.count(")"):
+        text=text.rsplit("(",1)[0].rstrip()
     return text
 
 
@@ -3414,12 +3426,7 @@ def paper_evidence_prose(finding, maximum=4):
         source = safe_text(item.get("source"), "The paper")
         result = safe_text(item.get("result"), "")
         if result:
-            protected = re.match(
-                r"^(MCCs?|FOXJ1|E2F7|E2f[78]|CCP110|DEUP1|CEP164|S-phase|G2/M)",
-                result,
-            )
-            fragment = result if protected else result[0].lower() + result[1:]
-            parts.append(f"{source} reports {fragment}")
+            parts.append(f"{source} reports {_lowercase_lead(result)}")
     return " ".join(parts)
 
 
@@ -3809,17 +3816,29 @@ def _known_summary(source):
     return summary[0].upper()+summary[1:] if summary else summary
 
 
+_LOWERCASE_LEAD_EXCEPTIONS = {"S-phase", "G2/M"}
+
+
 def _lowercase_lead(text):
     """Lowercase a sentence's leading character so it can be spliced mid-sentence,
     without mangling a leading gene/protein symbol into nonsense ("ITGA3" ->
-    "iTGA3", "KMT2D" -> "kMT2D"). A leading word whose first two characters are
-    both capitals is treated as an acronym/symbol and left untouched.
+    "iTGA3", "KMT2D" -> "kMT2D", "Ccdc78"/"CCDC78" -> "ccdc78"/"cCDC78"). A leading
+    token is treated as a protected symbol - and left untouched - if its first two
+    characters are both uppercase letters, if it contains a digit (most gene/protein
+    symbols do: FOXJ1, KMT2D, CCDC78, E2F7), or if it matches a small fixed list of
+    non-alphanumeric symbols that are always capitalized (cell-cycle phase names).
     """
     if not text:
         return text
     match = re.match(r"[A-Za-z0-9+-]+", text)
-    if match and len(match.group()) >= 2 and match.group()[0].isupper() and match.group()[1].isupper():
-        return text
+    if match:
+        token = match.group()
+        if token in _LOWERCASE_LEAD_EXCEPTIONS:
+            return text
+        if len(token) >= 2 and token[0].isupper() and token[1].isupper():
+            return text
+        if any(ch.isdigit() for ch in token):
+            return text
     return text[:1].lower() + text[1:]
 
 
@@ -4106,9 +4125,9 @@ def build_v3_deep(evidence, finding_map, context, decision, policy, report_path,
     independent_layers=evidence_layers(central_items)
     if independent_layers:
         first=independent_layers[0]["item"]
-        synthesis=f"The strongest evidence for the leading claim comes from {safe_text(first.get('experiment') or first.get('evidence_type'),'the primary experiment').lower()}: {first_n_sentences(first.get('result',''),1)}"
+        synthesis=f"The strongest evidence for the leading claim comes from {_lowercase_lead(safe_text(first.get('experiment') or first.get('evidence_type'),'the primary experiment'))}: {first_n_sentences(first.get('result',''),1)}"
         for layer in independent_layers[1:4]:
-            item=layer["item"];label=safe_text(item.get("experiment") or item.get("evidence_type"),"an independent assay").lower()
+            item=layer["item"];label=_lowercase_lead(safe_text(item.get("experiment") or item.get("evidence_type"),"an independent assay"))
             synthesis+=f" A distinct {layer['dimensions']['modality'].replace('_',' ')} evidence layer from {label} shows {_lowercase_lead(first_n_sentences(item.get('result',''),1))}"
     else:synthesis="The available structured evidence did not establish enough modality detail for a stronger cross-assay synthesis."
     lines = [
