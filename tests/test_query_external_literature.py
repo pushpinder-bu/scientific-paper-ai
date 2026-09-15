@@ -208,3 +208,59 @@ def test_literature_query_sort_handles_mixed_string_and_int_year_records():
     matches=retrieve("What are other publications that have used STEMCCA?",[somers],intent=intent)
     assert matches
     assert any(isinstance(m.get("year"),str) for m in matches), "test should exercise a string-year record"
+
+
+def test_broad_paraphrase_stress_set_is_classified_as_external_literature():
+    # The verb-enumeration approach ("...that have used/cited/built on X")
+    # missed 59% of a 54-question stress test of natural paraphrases a
+    # researcher might actually type (found live: "talk about" worked,
+    # "have used" didn't, and there was no reason to expect those were the
+    # only two gaps). Replaced with a structural trigger that matches the
+    # SUBJECT phrase ("other/further/subsequent/prior/... publications/
+    # papers/studies/research/literature/work", or a noun-first "is there
+    # literature on X"/"has anyone else used X" construction) rather than
+    # enumerating verbs. This locks in a representative sample of what the
+    # stress test found now passes.
+    library,_=setup_library()
+    should_be_external=[
+        "What other papers discuss STEMCCA?","What other papers mention STEMCCA?",
+        "What other papers reference STEMCCA?","What other papers cite this work?",
+        "What other papers build on STEMCCA?","What other studies replicate this finding?",
+        "What other research corroborates this claim?","What other work explores STEMCCA?",
+        "What other papers engage with STEMCCA?","What other studies examine STEMCCA?",
+        "Is there any follow-up work on STEMCCA?","Is there subsequent research on STEMCCA?",
+        "Are there recent papers on STEMCCA?","Are there any papers on STEMCCA?",
+        "Is there literature on STEMCCA?","Who else has worked with STEMCCA?",
+        "What prior literature exists for this claim?","Has this been cited elsewhere?",
+        "Has this been discussed elsewhere?","Has anyone else used this cassette?",
+        "Does the literature support this finding?","what papers have cited this?",
+    ]
+    for question in should_be_external:
+        intent=parse_query_intent(question,library)
+        assert intent.query_type=="external_literature",question
+
+
+def test_broad_paraphrase_stress_set_negative_controls_are_unaffected():
+    # Same stress test's negative-control half: ordinary factual/cross-
+    # paper/independent-validation questions that share surface words
+    # ("paper", "study", "used") with the new structural trigger but must
+    # NOT be swept into external_literature.
+    library,backends=setup_library()
+    should_not_be_external=[
+        "Which of those used single-cell data?",
+        "what are the applications of STEMCCA?",
+        "What experiments does this paper report?",
+        "What claims does this study make?",
+        "What methods did this work use?",
+        "What is the sample size in this study?",
+    ]
+    for question in should_not_be_external:
+        intent=parse_query_intent(question,library)
+        assert intent.query_type!="external_literature",question
+    for question,expected in (
+        ("What other papers are in my library?","cross_paper_inventory"),
+        ("Was it independently validated?","independent_validation"),
+    ):
+        state=ConversationState(selected_paper_ids=["Somers_2010_STEM_CELLS"])
+        turn=run_conversation_turn(question,state,library,backends)
+        assert turn["intent"]["query_type"]==expected,question

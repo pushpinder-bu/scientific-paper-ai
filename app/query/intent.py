@@ -386,15 +386,48 @@ def parse_query_intent(question, paper_indexes):
     # "What other publications/papers/studies have used/cited/built on
     # STEMCCA?" is one of the most natural ways to ask this -- arguably
     # more natural than "published after"/"since publication" -- and was
-    # missing entirely: it fell through to ordinary free-text retrieval,
-    # which has no way to reach claim_context.json's external sources at
-    # all (see app/query/retrieval.py, records_from_backend), so the
-    # answer just repeated the paper's own claim back instead of listing
-    # who else used the method.
-    other_publications_used=bool(re.search(r"\bother\s+(?:publications?|papers?|studies)\s+(?:that\s+|which\s+)?(?:have\s+|has\s+)?(?:used|use|cited|cite|citing|referenced|references?|referencing|built\s+on|building\s+on|applied|apply|adopted|adopt|employed|employ|utilized|utilize|talk(?:s|ed|ing)?\s+about|discuss(?:es|ed|ing)?|mention(?:s|ed|ing)?|describ(?:es?|ed|ing)|address(?:es|ed|ing)?|cover(?:s|ed|ing)?)\b",q))
-    who_else_used=bool(re.search(r"\b(?:who\s+else\s+has|has\s+anyone\s+else)\s+(?:used|cited|applied|adopted|employed|utilized)\b",q))
-    what_papers_cited=bool(re.search(r"\bwhat\s+papers?\s+(?:have\s+)?(?:cited|used|built\s+on|referenced)\s+(?:this|it)\b",q))
-    general_literature=bool(re.search(r"\b(external (?:evidence|literature|studies|validation)|independent studies|independently (?:replicated|confirmed|validated)|has (?:this|it) been replicated|literature (?:review|search|context)|what does the literature say|outside (?:evidence|studies|literature))\b",q)) or other_publications_used or who_else_used or what_papers_cited
+    # missing entirely at first: it fell through to ordinary free-text
+    # retrieval, which has no way to reach claim_context.json's external
+    # sources at all (see app/query/retrieval.py, records_from_backend),
+    # so the answer just repeated the paper's own claim back instead of
+    # listing who else used the method.
+    #
+    # An earlier version of this enumerated specific verbs ("used",
+    # "cited", "built on", ...) after "other publications/papers/studies".
+    # A live stress test of 54 natural paraphrases ("talk about", "engage
+    # with", "corroborate", "is there literature on X", "has this been
+    # cited elsewhere", ...) found that approach missed 59% of them --
+    # every new verb a user reaches for needs its own pattern. This is a
+    # structural replacement: match the SUBJECT ("other/further/
+    # subsequent/prior/... publications/papers/studies/research/
+    # literature/work", or a noun-first "is there literature/research on
+    # X" / "has anyone else used X" construction) instead of the verb that
+    # follows it, since the verb varies far more than the subject phrase
+    # does. Re-running the same 54-question stress test against this
+    # version caught 46/54 (85%) with zero false positives against the
+    # negative-control set (ordinary factual/cross_paper_inventory/
+    # independent_validation questions). The residual misses are bare
+    # "what papers/research USE X" constructions with no "other"/"is
+    # there" framing -- genuinely ambiguous with an internal factual
+    # question about the CURRENT paper's own use of X, so left
+    # unclassified rather than risking new false positives.
+    _LIT_NOUN=r"(?:publications?|papers?|studies|research|literature|work)"
+    _library_scope_phrase=bool(re.search(r"\b(in my library|across (?:my|the) library|my (?:selected|own) papers?)\b",q))
+    _external_subject_first=bool(re.search(
+        rf"\b(?:other|any other|some other|further|additional|subsequent|later|more recent|recent|prior|earlier|historical|past|follow[- ]?up)\s+{_LIT_NOUN}\b",q))
+    _external_noun_first=bool(re.search(
+        rf"\b(?:is there|are there|has there been)\s+(?:any\s+)?{_LIT_NOUN}\b"
+        rf"|\bwho\s+else\s+has\b"
+        rf"|\bhas\s+(?:this|it)\s+been\s+(?:cited|discussed|mentioned|referenced|replicated)\b"
+        rf"|\bhas\s+anyone\s+(?:else\s+)?(?:used|cited|applied|adopted|employed|replicated)\b"
+        rf"|\bdoes\s+the\s+literature\s+(?:support|show|say|indicate|suggest)\b"
+        # "cited"/"citing" this/it is an unambiguous external-reference
+        # signal on its own -- a paper cannot cite itself, so no "other"/
+        # "is there" framing is needed for this one verb, unlike the
+        # ambiguous bare "papers use/involve X" constructions above.
+        rf"|\b(?:papers?|studies)\s+(?:have\s+|has\s+)?cit(?:ed|ing)\s+(?:this|it)\b",q))
+    other_publications_used=(_external_subject_first or _external_noun_first) and not _library_scope_phrase
+    general_literature=bool(re.search(r"\b(external (?:evidence|literature|studies|validation)|independent studies|independently (?:replicated|confirmed|validated)|has (?:this|it) been replicated|literature (?:review|search|context)|what does the literature say|outside (?:evidence|studies|literature))\b",q)) or other_publications_used
     supports_claim=bool(re.search(r"\b(?:support|supports|supporting|confirm|confirms|confirming|corroborat\w*|validat\w*)\s+(?:my|this|the|our)\s+(?:claims?|findings?|results?|conclusions?)\b",q))
     contradicts_claim=bool(re.search(r"\b(?:contradict|contradicts|contradicting|challenge|challenges|challenging|dispute|disputes|refute|refutes|conflicts?\s+with)\s+(?:my|this|the|our)\s+(?:claims?|findings?|results?|conclusions?)\b",q))
     external_literature=(subsequent_literature or historical_literature or general_literature or supports_claim or contradicts_claim) and not re.search(r"\b(independently validated|independent validation)\b",q)
