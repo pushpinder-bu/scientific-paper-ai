@@ -3806,7 +3806,7 @@ def _known_summary(source):
     summary=first_n_sentences(source.get("relevant_excerpt_or_summary",""),1).strip()
     summary=re.split(r"(?:;\s*(?:no|does not)\b|,\s*but does not\b|\.\s*Does not\b)",summary,1,flags=re.I)[0].strip()
     if not summary:return f"Earlier work examined {safe_text(source.get('title'),'a related question').rstrip('.').lower()}."
-    replacements=((r"^Identifies\b","identified"),(r"^Shows\b","showed"),(r"^Demonstrates\b","demonstrated"),(r"^Reports\b","reported"),(r"^Describes\b","described"),(r"^Notes\b","noted"))
+    replacements=((r"^Identifies\b","identified"),(r"^Shows\b","showed"),(r"^Demonstrates\b","demonstrated"),(r"^Reports\b","reported"),(r"^Describes\b","described"),(r"^Notes\b","noted"),(r"^Discusses\b","discussed"),(r"^Addresses\b","addressed"),(r"^Explores\b","explored"),(r"^Reviews\b","reviewed"),(r"^Examines\b","examined"),(r"^Suggests\b","suggested"),(r"^Indicates\b","indicated"),(r"^Confirms\b","confirmed"),(r"^Highlights\b","highlighted"),(r"^Provides\b","provided"))
     for pattern,replacement in replacements:summary=re.sub(pattern,replacement,summary,flags=re.I)
     summary=re.sub(r"\band shows\b","and showed",summary,flags=re.I)
     summary=re.sub(r"\band functionally required\b","and showed that it is functionally required",summary,flags=re.I)
@@ -3844,7 +3844,7 @@ def _lowercase_lead(text):
 
 def _prior_work_sentence(source):
     summary=_known_summary(source).rstrip(".")
-    if re.match(r"^(identified|showed|demonstrated|reported|examined|established|found)\b",summary,re.I):
+    if re.match(r"^(identified|showed|demonstrated|reported|examined|established|found|discussed|addressed|explored|reviewed|suggested|indicated|confirmed|highlighted|provided|described|noted)\b",summary,re.I):
         return f"{_citation_author(source)} {_lowercase_lead(summary)}"
     return f"related work showed that {_lowercase_lead(summary)} {_citation_author(source,True)}"
 
@@ -3866,26 +3866,33 @@ def literature_narrative(claim_context,maximum_claims=3):
         subject=safe_text(item.get("search_representation",{}).get("subject"),"").casefold()
         supporting=[pair for pair in ranked if pair[1].get("relationship_class") in {"DIRECT_SUPPORTING","RELATED_SUPPORTING"} and subject and subject in (pair[1].get("title","")+" "+_positive_source_summary(pair[1])).casefold()]
         if supporting:ranked=supporting+[pair for pair in ranked if pair not in supporting]
-        if not ranked or ranked[0][0]<15:continue
-        _,source=ranked[0];identity=_source_identity(source)
-        if identity in used:continue
-        used.add(identity);cited.append(source);selected.append((item,source))
-        claim_lower=f"this question in its specific manufacturing setting: {claim_text}"
-        direct=item.get("current_context",{}).get("evidence_counts",{}).get("direct_supporting",0)+item.get("current_context",{}).get("evidence_counts",{}).get("direct_contrasting",0)
-        rows.extend([f"#### {short_finding_heading(claim_text,11)}","",f"Before this study, {_prior_work_sentence(source)}.","",f"The present paper extends that precedent by directly evaluating {claim_lower.rstrip('.')}.",""])
-        if not direct:rows.extend(["No independent study reproducing this specific comparison and experimental setting was identified; the novelty therefore lies in the particular comparison and context rather than the entire biological premise.",""])
-        subsequent=[s for s in item.get("subsequent_context",{}).get("all_sources",[]) if s.get("relationship_class") not in {"UNCLEAR","FIELD_CONTEXT"}]
-        if subsequent:
-            later=max(subsequent,key=lambda s:_claim_source_score(claim_text,s));cited.append(later)
-            rows.extend([f"Subsequent work has addressed a related aspect of the claim {_citation_author(later,True)}, but does not by itself constitute direct replication.",""])
-        if len(used)>=maximum_claims:break
+        source=None
+        if ranked and ranked[0][0]>=15:
+            _,candidate=ranked[0];identity=_source_identity(candidate)
+            if identity in used:continue
+            used.add(identity);source=candidate
+        else:
+            # No qualifying pre-publication precedent for this claim. Rather than
+            # dropping the claim entirely (and losing its subsequent literature),
+            # check whether the field has engaged with it substantially SINCE
+            # publication - that is still worth surfacing in "Context Within the
+            # Field", just framed without a false historical-basis claim.
+            ranked_subsequent=sorted(((_claim_source_score(claim_text,s),s) for s in claim_sources if s.get("temporal_relationship")=="SUBSEQUENT"),key=lambda x:(_claim_directness_score(item,x[1]),_claim_entity_match(claim_text,x[1]),x[0]),reverse=True)
+            if not ranked_subsequent or ranked_subsequent[0][0]<15:continue
+        if source:cited.append(source)
+        selected.append((item,source))
+        if len(selected)>=maximum_claims:break
     if selected:
-        prior=[_prior_work_sentence(source) for _,source in selected]
-        rows=["#### Historical basis for the study","",f"Prior to this study, {prior[0]}.",""]
-        if len(prior)>1:
-            rows.extend([f"A complementary line of prior work found that {prior[1].removeprefix('related work showed that ')}.",""])
+        prior=[_prior_work_sentence(source) for _,source in selected if source]
+        if prior:
+            rows=["#### Historical basis for the study","",f"Prior to this study, {prior[0]}.",""]
+            if len(prior)>1:
+                rows.extend([f"A complementary line of prior work found that {prior[1].removeprefix('related work showed that ')}.",""])
+        else:
+            rows=["#### Historical basis for the study","","No pre-publication precedent for this specific claim was identified in the retrieved literature; the discussion below instead draws on how the field has engaged with the question since publication.",""]
         additions=[safe_text(item.get("claim_text"),"").rstrip(".") for item,_ in selected[:2]]
-        rows.extend(["#### What the current study adds","",f"Against that background, the present study directly tests {_lowercase_lead(additions[0])}." if additions else "The present study tests the historical premise in its specific experimental setting.",""])
+        lead_in="Against that background, the present study directly tests" if prior else "The present study directly tests"
+        rows.extend(["#### What the current study adds","",f"{lead_in} {_lowercase_lead(additions[0])}." if additions else "The present study tests the claim in its specific experimental setting.",""])
         if len(additions)>1:rows.extend([f"It also establishes {_lowercase_lead(additions[1])}, integrating that culture response with the paper's marker comparison.",""])
         independent=[s for item,_ in selected for s in item.get("current_context",{}).get("all_sources",[]) if s.get("retrieval_route")!="paper_reference" and s.get("evidence_level")=="DIRECT_CLAIM_EVIDENCE" and s.get("relationship_class") not in {"UNCLEAR","FIELD_CONTEXT"}]
         if not independent:rows.extend(["No independent study reproducing the complete comparison and experimental setting was identified. The novelty therefore lies in the specific model, comparison, and integrated evidence rather than in every underlying biological premise.",""])
@@ -3931,8 +3938,18 @@ def literature_narrative(claim_context,maximum_claims=3):
             rows.extend(["#### Experimental attribution context","",f"Prior work identifies {anchor} as biologically relevant to the same broad functional system {_citation_author(source,True)}. Because that variable is present in only one tested strategy, it is a plausible contributor to the observed enrichment; this does not establish that it, rather than the focal component, caused the difference.",""])
         subsequent=[s for item,_ in selected for s in item.get("subsequent_context",{}).get("all_sources",[]) if s.get("relationship_class") not in {"UNCLEAR","FIELD_CONTEXT"}]
         if subsequent:
+            supporting_n=sum(1 for s in subsequent if s.get("relationship_class") in {"DIRECT_SUPPORTING","RELATED_SUPPORTING"})
+            contrasting_n=sum(1 for s in subsequent if s.get("relationship_class") in {"DIRECT_CONTRASTING","RELATED_CONTRASTING"})
+            other_n=len(subsequent)-supporting_n-contrasting_n
             later=max(subsequent,key=lambda s:max(_claim_source_score(i.get("claim_text",""),s) for i,_ in selected));cited.append(later)
-            rows.extend(["#### Subsequent evidence","",f"Subsequent work published in {safe_text(later.get('year'),'a later year')} addressed a related aspect of the study {_citation_author(later,True)}, but does not by itself constitute direct replication.",""])
+            bits=[]
+            if supporting_n:bits.append(f"{supporting_n} supporting")
+            if contrasting_n:bits.append(f"{contrasting_n} contrasting")
+            if other_n:bits.append(f"{other_n} providing related context")
+            counts_text=", ".join(bits) if bits else "engaging with related aspects of the claim"
+            count_lead=f"Since publication, {len(subsequent)} independent {'study has' if len(subsequent)==1 else 'studies have'} engaged with this claim ({counts_text})."
+            recency=f"Most recently, {_citation_author(later)} {_lowercase_lead(_known_summary(later).rstrip('.'))}."
+            rows.extend(["#### Subsequent evidence","",f"{count_lead} {recency}",""])
     else:
         component=[]
         for item in claims:
