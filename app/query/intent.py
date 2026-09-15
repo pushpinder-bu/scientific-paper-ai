@@ -111,6 +111,8 @@ class QueryIntent:
     referenced_turn_id: str | None = None
     entity_grounding_required: bool = False
     entity_grounding_status: str | None = None
+    literature_direction: str | None = None
+    literature_relation: str | None = None
 
     def to_dict(self):
         return asdict(self)
@@ -369,12 +371,33 @@ def parse_query_intent(question, paper_indexes):
     outcome_terms=("primary outcome","pleurodesis","quality of life","symptoms","mortality","survival","adverse events","expression")
     intent.requested_outcome=next((x for x in outcome_terms if x in q),None)
 
+    # External literature evidence (BUILD's app/literature_context.py,
+    # exposed to QUERY as record_type=="external_evidence" -- see
+    # app/query/retrieval.py) answers a fundamentally different question
+    # from the "which of MY papers discuss X" cross_paper_inventory
+    # handling below: it is asking what OTHER, un-selected papers in the
+    # wider literature say about a claim in the scoped paper(s), tagged
+    # HISTORICAL/SUBSEQUENT relative to that paper's own publication date.
+    # This must be classified before the inventory/comparative checks
+    # below, since "what papers ... support my claims" would otherwise be
+    # misread as cross_paper_inventory over the user's own library.
+    subsequent_literature=bool(re.search(r"\b(published after (?:this|the|my) (?:study|paper|publication)|since (?:this|the|my) (?:study|paper|publication|it was published)|since publication|subsequent (?:studies|literature|research|work|papers)|follow[- ]?up (?:studies|research|work)|more recent (?:studies|work|research|papers)|later (?:studies|research|papers|work)|papers published since)\b",q))
+    historical_literature=bool(re.search(r"\b(published before (?:this|the|my) (?:study|paper|publication)|prior to (?:this|the|my) (?:study|paper|publication)|historical precedent|earlier (?:studies|work|research|papers)|prior (?:studies|literature|research|work)|preceding (?:studies|research)|papers published before)\b",q))
+    general_literature=bool(re.search(r"\b(external (?:evidence|literature|studies|validation)|independent studies|independently (?:replicated|confirmed|validated)|has (?:this|it) been replicated|literature (?:review|search|context)|what does the literature say|outside (?:evidence|studies|literature))\b",q))
+    supports_claim=bool(re.search(r"\b(?:support|supports|supporting|confirm|confirms|confirming|corroborat\w*|validat\w*)\s+(?:my|this|the|our)\s+(?:claims?|findings?|results?|conclusions?)\b",q))
+    contradicts_claim=bool(re.search(r"\b(?:contradict|contradicts|contradicting|challenge|challenges|challenging|dispute|disputes|refute|refutes|conflicts?\s+with)\s+(?:my|this|the|our)\s+(?:claims?|findings?|results?|conclusions?)\b",q))
+    external_literature=(subsequent_literature or historical_literature or general_literature or supports_claim or contradicts_claim) and not re.search(r"\b(independently validated|independent validation)\b",q)
+    if external_literature:
+        intent.query_type="external_literature"
+        intent.literature_direction="subsequent" if subsequent_literature else ("historical" if historical_literature else None)
+        intent.literature_relation="supporting" if supports_claim else ("contrasting" if contradicts_claim else None)
     ranked=bool(re.search(r"\b(which|what).+\b(most|strongest|largest|highest|lowest)\b",q))
     comparative=bool(intent.requested_comparison or re.search(r"\b(after|versus|\bvs\b|compared|effect of|increase|decrease|change)\b",q))
     inventory=bool(re.search(r"\b(which|what)\s+(?:of\s+(?:those|these)\s+)?(?:papers|studies)\b",q))
     causal=bool(re.search(r"\b(causal relationship|causal evidence|causality)\b",q))
     resource_method=bool(re.search(r"\b(what|which)\s+(dataset|data set|resource|repository|method|assay)\b",q))
-    if causal:intent.query_type="causal_evidence"
+    if external_literature:pass
+    elif causal:intent.query_type="causal_evidence"
     elif resource_method:intent.query_type="resource_or_method"
     elif inventory:intent.query_type="cross_paper_inventory"
     elif differential: intent.query_type="ranking_comparative_measurement"

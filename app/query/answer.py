@@ -18,7 +18,11 @@ def deterministic_answer(question,records,intent=None,answerability=None):
     for record in records: by_paper.setdefault(record.get("paper_display_name") or record.get("paper_id"),[]).append(record)
     lines=[]
     for paper,items in by_paper.items():
-        top=items[:4]; summaries=[]
+        # A literature-evidence answer's whole point is enumerating the
+        # external papers found, so it needs a longer list than the 4-item
+        # cap other record types use for a readable prose summary.
+        top=items[:10] if items and items[0].get("record_type")=="external_evidence" else items[:4]
+        summaries=[]
         for item in top:
             if item["record_type"]=="experiment":
                 detail=f"{item.get('experiment_id')}: {item.get('title') or item.get('purpose')}"
@@ -52,6 +56,15 @@ def deterministic_answer(question,records,intent=None,answerability=None):
             elif item["record_type"]=="claim":
                 reported=[x.get("result") for x in item.get("supporting_evidence",[]) if x.get("result")]
                 summaries.append(f"{item.get('claim_id')}: {item.get('title')}"+(f" Reported result: {reported[0]}" if reported else ""))
+            elif item["record_type"]=="external_evidence":
+                direction=(item.get("temporal_relationship") or "").replace("_"," ").lower() or "undated"
+                relation=(item.get("relationship_class") or "").replace("_"," ").lower()
+                tag=", ".join(x for x in (direction,relation) if x)
+                summary=item.get("relevant_excerpt_or_summary") or item.get("title") or ""
+                citation=item.get("citation_label") or "Unknown source"
+                line=f"{citation} [{tag}] (claim {item.get('claim_id')}): {summary}".rstrip()
+                if item.get("doi"):line+=f" doi:{item['doi']}"
+                summaries.append(line)
             elif item["record_type"]=="analysis_result": summaries.append(f"independent analysis: {item.get('title')} — {item.get('content')}")
             elif item["record_type"]=="limitation": summaries.append(str(item.get("content")))
             elif item["record_type"]=="method":
@@ -77,7 +90,17 @@ def deterministic_answer(question,records,intent=None,answerability=None):
             elif item["record_type"]=="paper" and item.get("public_data_available"): summaries.append(f"{item.get('title') or 'paper'} — public data are indexed")
             else: summaries.append(item.get("title") or "paper record")
             if item.get("similarity_rationale"):summaries[-1]+=" Similarity: "+item["similarity_rationale"]
-        lines.append(f"{paper}: " + "; ".join(summaries))
+        is_external_evidence_group=items and items[0].get("record_type")=="external_evidence"
+        label=f"External literature engaging with {paper}'s claims" if is_external_evidence_group else paper
+        lines.append(f"{label}: " + "; ".join(summaries))
+    if records and all(x.get("record_type")=="external_evidence" for x in records):
+        supporting_n=sum(1 for x in records if x.get("relationship_class") in {"DIRECT_SUPPORTING","RELATED_SUPPORTING"})
+        contrasting_n=sum(1 for x in records if x.get("relationship_class") in {"DIRECT_CONTRASTING","RELATED_CONTRASTING"})
+        subsequent_n=sum(1 for x in records if x.get("temporal_relationship")=="SUBSEQUENT")
+        historical_n=sum(1 for x in records if x.get("temporal_relationship")=="HISTORICAL")
+        literature_note=f" Found {len(records)} external source(s): {subsequent_n} published after this study, {historical_n} published before it ({supporting_n} supporting, {contrasting_n} contrasting)."
+        caveat=(f"Partial answer: {reason} " if status=="PARTIALLY_ANSWERABLE" and reason else "")
+        return {"answer":caveat+"\n".join(lines)+literature_note,"provenance":[provenance(x) for x in records],"answerability":status or "ANSWERABLE","mode":"deterministic"}
     independent=[x for x in records if str(x.get("independent_validation_status","")).upper() not in {"","NOT TESTED","NOT REQUESTED"}]
     available=sorted({x.get("paper_id") for x in records if x.get("independent_analysis_available")})
     if independent: note=" Independent analysis shows: " + "; ".join(f"{x.get('paper_id')} {x.get('claim_id')}: {x.get('independent_validation_status')}" for x in independent)

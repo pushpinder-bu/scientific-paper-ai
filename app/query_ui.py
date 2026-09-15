@@ -77,13 +77,20 @@ def show_record(record):
             st.write(value)
 
 with explore:
-    record_kind=st.radio("Browse",["Experiments","Claims"],horizontal=True)
-    records=[r for b in backends for r in records_from_backend(b) if r["record_type"]==("experiment" if record_kind=="Experiments" else "claim")]
+    record_kind=st.radio("Browse",["Experiments","Claims","External Evidence"],horizontal=True)
+    kind_key={"Experiments":"experiment","Claims":"claim","External Evidence":"external_evidence"}[record_kind]
+    records=[r for b in backends for r in records_from_backend(b) if r["record_type"]==kind_key]
     records=apply_filters(records,active_filters)
     if record_kind=="Experiments":
         rows=[{"Paper":r["paper_id"],"Experiment":r.get("experiment_id"),"Purpose":r.get("purpose"),"Model/System":", ".join(r.get("model_system",[])),"Factor":", ".join(r.get("experimental_factors",[])),"Groups":", ".join(r.get("groups",[])),"Assays":", ".join(r.get("assays",[])),"Readouts":", ".join(r.get("readouts",[])),"Associated Claims":", ".join(r.get("associated_claims",[]))} for r in records]
-    else:
+    elif record_kind=="Claims":
         rows=[{"Paper":r["paper_id"],"Claim":r.get("claim_id"),"Text":r.get("title"),"Importance":r.get("importance"),"Evidence Strength":r.get("evidence_strength"),"Associated Experiments":", ".join(r.get("associated_experiments",[])),"Figure/Source":", ".join(r.get("figure_or_source",[]))} for r in records]
+    else:
+        # One row per retained external source (BUILD's claim_context.json,
+        # app/literature_context.py) -- the same historical/subsequent
+        # literature the generated report's "Context Within the Field"
+        # section draws on, now browseable directly in QUERY.
+        rows=[{"Paper":r["paper_id"],"Claim":r.get("claim_id"),"Citation":r.get("citation_label"),"Year":r.get("year"),"Temporal":r.get("temporal_relationship"),"Relationship":r.get("relationship_class"),"DOI":r.get("doi"),"Summary":r.get("relevant_excerpt_or_summary")} for r in records]
     st.dataframe(rows,width="stretch",hide_index=True)
     for record in records: show_record(record)
 

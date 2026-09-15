@@ -212,7 +212,7 @@ def run_conversation_turn(question,state,library,backends,use_llm=False):
         answerability=Answerability("NOT_ANSWERABLE",f"{intent.target_entity} is not represented in supported indexed evidence within the currently selected paper library.",effective_ids,[],{})
     else:answerability=assess_answerability(intent,scoped_backends)
     filter_followup=bool(re.search(r"\bonly\s+(?:the\s+)?(human|mouse)\s+(studies|papers|ones)\b",question.casefold()))
-    record_types=["paper"] if filter_followup else None
+    record_types=["paper"] if filter_followup else (["external_evidence"] if intent.query_type=="external_literature" else None)
     previous_turn=state.turns[-1] if state.turns else None
     if answerability.status in {"NOT_ANSWERABLE","REQUIRES_ADDITIONAL_ANALYSIS"}:matches=[]
     elif intent.query_type=="similarity_followup":matches=similar_relationship_records(scoped_backends,state.active_finding_context)

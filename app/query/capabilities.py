@@ -209,6 +209,20 @@ def finalize_answerability(intent,answerability,records):
             public=any(x.get("public_data_suitable_for_analysis") for x in answerability.available_evidence.values())
             answerability.status="REQUIRES_ADDITIONAL_ANALYSIS" if public else "NOT_ANSWERABLE"
             answerability.reason=f"No indexed evidence record contains a measurement of {intent.target_entity or intent.entity_type or 'the requested entity'} compatible with {capability}."
+        elif intent.query_type=="external_literature":
+            # A literature-relationship question ("what papers published
+            # after my study support this claim") failing to retrieve
+            # anything usually means literature retrieval genuinely
+            # retained no qualifying external source for the claim(s) in
+            # scope -- not that the wrong keywords were used, which is what
+            # the generic message below implies. Name the actual
+            # direction/relation that was requested so the reason is
+            # specific rather than sounding like a keyword-matching miss.
+            direction={"subsequent":"published after this study","historical":"published before this study"}.get(intent.literature_direction,"")
+            relation={"supporting":"supporting","contrasting":"contrasting"}.get(intent.literature_relation,"")
+            qualifier=" ".join(x for x in (relation,direction) if x)
+            answerability.status="NOT_ANSWERABLE"
+            answerability.reason=f"No external literature evidence{(' '+qualifier) if qualifier else ''} was retained for the claim(s) in scope during literature retrieval."
         else:
             # assess_answerability's generic "ANSWERABLE" default (used
             # whenever the question implies no specific capability or

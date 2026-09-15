@@ -49,6 +49,7 @@ def generate_paper_index(paper_dir, output=None):
     claims=load_json(paper_dir/"scientific_claims.json").get("claims",[])
     readiness=load_json(paper_dir/"query_readiness.json")
     findings=load_json(paper_dir/"paper_finding_evidence_map.json").get("findings",[])
+    claim_context=load_json(paper_dir/"claim_context.json")
     resources_doc=load_json(paper_dir/"public_data"/"public_resources.json")
     if not resources_doc: resources_doc=load_json(paper_dir/"omics"/"public_resources.json")
     resources=resources_doc.get("resources",[])
@@ -103,6 +104,7 @@ def generate_paper_index(paper_dir, output=None):
         "public_data_available":"data_repository" in classes,
         "public_code_available":"code_repository" in classes,
         "independent_analysis_available":independent,
+        "external_literature_evidence_available":any((c.get("current_context") or {}).get("all_sources") for c in claim_context.get("claims",[]) or []),
     }
     index["query_capabilities"]=derive_capabilities(index,experiments,resources,[{}] if independent else [])
     # Aggregated {name: entity_type} from this paper's entities.json (see
@@ -142,7 +144,7 @@ def discover_library(outputs_root="outputs", auto_index=True):
 def load_paper_backend(index_or_dir):
     paper_dir=Path(index_or_dir.get("paper_dir")) if isinstance(index_or_dir,dict) else Path(index_or_dir)
     result={"paper_dir":str(paper_dir),"paper_id":paper_dir.name}
-    for name in ("paper_index","paper_evidence","scientific_claims","experimental_context","experiments","paper_finding_evidence_map","query_readiness","entities"):
+    for name in ("paper_index","paper_evidence","scientific_claims","experimental_context","experiments","paper_finding_evidence_map","query_readiness","entities","claim_context"):
         result[name]=load_json(paper_dir/f"{name}.json")
     result["public_resources"]=load_json(paper_dir/"public_data"/"public_resources.json") or load_json(paper_dir/"omics"/"public_resources.json")
     analysis_results=[]
