@@ -79,6 +79,15 @@ class LiteratureRetriever:
 
 class HTTPRetriever(LiteratureRetriever):
     min_interval=.2; max_retries=3; backoff_base=.75
+    # 429 (rate limited) already retried with backoff below. 503/504 and a bare
+    # read timeout are just as often transient -- a momentarily overloaded
+    # provider, more likely now that providers are queried concurrently
+    # instead of being incidentally paced out by each other's rate limits --
+    # but previously got zero retries: the first 503/504/timeout on any query
+    # gave up immediately and silently dropped that provider's results for
+    # that one query. Retrying them the same way 429 already is recovers most
+    # of that gap without slowing down a run that isn't hitting errors.
+    retryable_status={429,503,504}
     def __init__(self,cache=None,timeout=25): self.cache=cache; self.timeout=timeout; self.last_request=0.0
     def request_json(self,url,params,operation="search"):
         cached=self.cache.get(self.name,operation,params) if self.cache else None
@@ -92,11 +101,15 @@ class HTTPRetriever(LiteratureRetriever):
                 self.last_request=time.monotonic();break
             except HTTPError as exc:
                 self.last_request=time.monotonic()
-                if exc.code!=429 or attempt>=self.max_retries:raise
+                if exc.code not in self.retryable_status or attempt>=self.max_retries:raise
                 retry_after=exc.headers.get("Retry-After") if exc.headers else None
                 try:delay=float(retry_after)
                 except (TypeError,ValueError):delay=self.backoff_base*(2**attempt)
                 time.sleep(min(30.0,max(self.min_interval,delay)))
+            except TimeoutError:
+                self.last_request=time.monotonic()
+                if attempt>=self.max_retries:raise
+                time.sleep(min(30.0,self.backoff_base*(2**attempt)))
         if self.cache:self.cache.put(self.name,operation,params,payload)
         return payload
 
