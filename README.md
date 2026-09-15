@@ -480,6 +480,9 @@ User Question
 - Which findings appeared novel at publication but were later replicated?
 - What prior evidence existed for a claim at the publication date?
 - Which claims remain unresolved across the library?
+- What other publications have used, cited, or discussed this method?
+- What papers published after this study support or contradict its claims?
+- Is there historical precedent for this claim, or subsequent independent support?
 
 ### Example data-aware questions
 
@@ -902,6 +905,91 @@ included) will not retroactively gain a `sample_size_or_sequencing_depth`
 value until that paper is rerun through BUILD; the retrieval/formatter fix
 above, by contrast, applies immediately to every paper already indexed.
 
+### External literature evidence ("what other papers have used/discussed X?")
+
+BUILD's `claim_context.json` (see "Claim-level literature context" above)
+already computed, per claim, which HISTORICAL and SUBSEQUENT external papers
+support or contrast it -- the same data the generated report's "Context
+Within the Field" section renders. None of it was reachable from QUERY: a
+question like "what papers published after my study support this claim" had
+nothing to retrieve, since `claim_context.json` was never loaded into a query
+backend at all, and the answer just echoed the paper's own claim back.
+
+`load_paper_backend` (`app/query/library.py`) now loads `claim_context.json`
+alongside the other BUILD artifacts, and `records_from_backend`
+(`app/query/retrieval.py`) turns each claim's retained sources into a new
+`external_evidence` record type -- one per (claim, source) pair, deduplicated
+by DOI/PMID/title the same way the BUILD-side report already dedups, carrying
+`temporal_relationship` (HISTORICAL/SUBSEQUENT), `relationship_class`
+(DIRECT_SUPPORTING/RELATED_SUPPORTING/DIRECT_CONTRASTING/...), and a
+formatted citation label. A source only mentioned as background
+(`FIELD_CONTEXT`, outside review/meta-analysis types) or too weak to classify
+(`UNCLEAR`) is excluded, matching the report's own relevance bar.
+
+A new `external_literature` query type (`app/query/intent.py`) recognizes
+this family of question and carries an optional direction
+(`subsequent`/`historical`) and relation (`supporting`/`contrasting`).
+`retrieve()` (`app/query/retrieval.py`) excludes `external_evidence` from
+ordinary free-text retrieval by default (the same way `entity` records are)
+so it never pollutes an unrelated question, but scopes, boosts, and
+hard-filters by direction/relation once the intent is recognized, and sorts
+by publication year instead of the usual per-paper relevance balancing
+(external sources aren't "papers in the user's own library" to balance
+across). `finalize_answerability` reports a specific reason when no
+qualifying source was retained (e.g. "no subsequent contrasting evidence"),
+and the chat answer lists each source as `Surname et al. (Year) [subsequent,
+direct supporting] (claim C00N): <summary> doi:...` with an aggregate count
+of supporting/contrasting and subsequent/historical sources. The Explore tab
+in `app/query_ui.py` gained an "External Evidence" browse view alongside
+Experiments/Claims.
+
+Recognizing the *question itself* turned out to be the harder half of this.
+An initial version matched a short, hand-enumerated list of phrasings
+("published after my study", "other publications that have used X", ...);
+live use immediately found gaps one at a time -- a generic word
+("applications", then "about") clearing the single-token match floor and
+leaking an unrelated paper's limitation record into the answer, and a
+natural paraphrase the verb list didn't cover ("other publications that
+**talk about** STEMCCA" gave a different, broken answer than the otherwise
+identical "...that **have used** STEMCCA"). Rather than keep patching one
+verb or one word at a time as the next gap turned up live, both classes of
+gap were closed by testing systematically instead of reactively:
+
+- **Intent classification.** A 54-question stress test of natural
+  paraphrases ("discuss", "engage with", "corroborate", "is there literature
+  on X", "has this been cited elsewhere", ...) found the enumerated-verb
+  approach missed 59% of them. It was replaced with a structural trigger
+  that matches the *subject* of the question ("other/further/subsequent/
+  prior/... publications/papers/studies/research/literature/work", or a
+  noun-first "is there literature on X" construction) instead of the verb
+  that follows it, since the verb varies far more than the subject phrase
+  does. The same 54-question test now passes 46/54 (85%), with zero false
+  positives against ordinary factual/cross-paper/independent-validation
+  questions that share the same surface words. The residual misses are bare
+  "what papers/research USE X" constructions with no "other"/"is there"
+  framing -- genuinely ambiguous with a question about the current paper's
+  own content, so left unclassified rather than risking a new false
+  positive in the other direction. A separate, older heuristic in
+  `run_conversation_turn` (`app/query/conversation.py`) that reads "other
+  papers"/"other studies" as "broaden search across my own library" now
+  defers to this more specific classification when present, instead of
+  silently overriding it.
+- **Retrieval scoring.** A 115-word stress test of generic English words
+  (discourse verbs, generic nouns, connector words, general adjectives) not
+  already excluded found 28 that clear the single-token specificity floor
+  purely because they're rare enough in a 12-paper library to be misread as
+  topically specific -- the same failure "applications" and "about" were.
+  Each was cross-checked against genuinely relevant claim/experiment/paper
+  records before being added to the stopword list, confirming none of them
+  carries real topical content anywhere in this corpus, not just in
+  limitation/method text. Re-running the same test after the fix: 0 leaks.
+
+A crash also surfaced while verifying the classification fix: external-
+literature retrieval can rank a mix of `external_evidence` records (year
+stored as an int) and the paper's own matching paper/claim records (year
+stored as a raw string) in the same list, and the year-descending sort key
+did not handle both -- now coerced defensively either way.
+
 ### Planned QUERY capabilities
 
 - [ ] persistent multi-paper library
@@ -915,9 +1003,11 @@ above, by contrast, applies immediately to every paper already indexed.
 - [ ] source-linked answers
 - [ ] provenance for newly generated analyses
 
-Structured `claim_context.json` metadata is designed to support these future
-cross-paper questions, but complete claim-context aggregation is not yet a
-finished QUERY capability.
+`claim_context.json`'s external-literature metadata is now queryable (see
+"External literature evidence" above) -- that gap is closed. The remaining
+checklist items above are about a different thing: aggregating findings
+*across the user's own multiple BUILD papers* (e.g. "which claims recur
+across my library"), which is still planned.
 
 ---
 
