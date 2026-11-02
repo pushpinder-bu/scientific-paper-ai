@@ -1,0 +1,13 @@
+metric,group,n,mean,sd,median,reported_mean,reported_sd
+Sensitivity,KIV-2B/C (n=35),35,0.9937,0.0037,0.9943,0.995,0.007
+Sensitivity,KIV-2A only (n=13),13,0.5922,0.0466,0.5865,0.592,0.047
+Sensitivity,all 48,48,0.8849,0.1819,0.9943,0.993,0.01
+Specificity,KIV-2B/C (n=35),35,0.9995,0.0,0.9995,1.0,0.001
+Specificity,KIV-2A only (n=13),13,0.9998,0.0001,0.9999,,
+Specificity,all 48,48,0.9996,0.0001,0.9995,0.996,0.005
+Precision,KIV-2B/C (n=35),35,0.974,0.0264,0.9893,0.983,0.022
+Precision,KIV-2A only (n=13),13,0.9848,0.0089,0.9816,,
+Precision,all 48,48,0.9769,0.0234,0.9893,,
+F1 score,KIV-2B/C (n=35),35,0.9906,0.0076,0.9925,0.989,0.013
+F1 score,KIV-2A only (n=13),13,0.7395,0.0364,0.7412,,
+F1 score,all 48,48,0.9226,0.1144,0.9922,,

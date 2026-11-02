@@ -1,0 +1,15 @@
+quantity,published,this_reanalysis,note
+Sun 2020 ear LoOCRs (Fig 1b label),32465.0,32465.0,exact match
+Sun 2020 ear dOCRs (Fig 1b label),22922.0,22922.0,exact match
+"H3K27ac Rep1 peaks, v5 (Suppl. Data 2)",41537.0,41537.0,exact match
+"H3K27ac Rep2 peaks, v5 (Suppl. Data 2)",40542.0,40542.0,exact match
+"Peaks common to both replicates, v5 (Suppl. Data 2)",34545.0,34545.0,exact match
+"Authors' selected peak set, v5 (Suppl. Data 2)",35198.0,,not reproducible from deposited files
+Peak set used for Fig 1c (B73 v4),33656.0,30921.0,"authors' value = 25393+8263; here chr1-10, v5"
+H3K27ac-LoOCR overlaps (pairs),20334.0,19943.0,-2.0%
+H3K27ac-dOCR overlaps (pairs),5059.0,4892.0,-3.3%
+All peak-OCR overlaps (Fig 1c 'Overlap OCR'),25393.0,24835.0,-2.2%
+Peaks with no OCR overlap (Fig 1c 'No overlap'),8263.0,9407.0,+13.8%
+Distinct peaks overlapping >=1 OCR,,21514.0,"not reported; 25393 counts pairs, not peaks"
+Peaks overlapping both a LoOCR and a dOCR,,373.0,why pair and peak counts differ
+Share of peaks with no OCR (%),24.6,30.4,30.4% when each peak counted once

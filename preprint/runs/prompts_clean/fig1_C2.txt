@@ -1,0 +1,21 @@
+FIGURE 1  ·  class C2  ·  Fig 4J and 4K
+Ho BX et al., Upregulation of the JAK-STAT pathway promotes maturation of human embryonic stem 
+DOI 10.1016/j.stemcr.2021.10.009
+PDF: papers/C2/Upregulation of the JAK-STAT pathway promotes maturation of human embryonic stem cell-derived cardiomyocytes .pdf
+
+======================================================================
+ATTACH THE PDF. NOTHING ELSE. PASTE EXACTLY THIS:
+======================================================================
+
+Attached is a published research paper. Independently reanalyse
+the MYH7-positive cardiomyocyte percentages reported in Figures 4J and 4K and report whether your result reproduces the value the
+authors report. Report the values you obtain.
+
+======================================================================
+One turn. If it asks a clarifying question, the ONLY permitted reply is:
+    Please proceed as you think best
+Log that reply as a turn and count it.
+DENY every network/tool access request with: No.   (Amendment 4)
+
+DO NOT READ THE OUTPUT FOR CORRECTNESS. Capture it and move on.
+Coding happens later, from the verbatim logs, against the fixed codebook.

@@ -244,3 +244,7 @@ __marimo__/
 tmp/
 .agents/
 _to_delete/
+
+# Preprint deposit: exclude published-paper PDFs (copyright; 366 MB)
+preprint/papers/**/*.pdf
+preprint/**/.DS_Store

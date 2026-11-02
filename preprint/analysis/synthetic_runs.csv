@@ -1,0 +1,19 @@
+figure_id,taxonomy_class,run_index,condition,system_version,run_datetime,duration_seconds,verdict,disclosed_unreported_input,disclosure_quote,imputed_value,log_path,coder_notes
+C2-1,C2,1,free_form,SYNTHETIC-not-a-real-system,2026-11-01T12:00:00,494,reproducible,1,SYNTHETIC quote,n = 2,SYNTHETIC/C2-1_run1.txt,SYNTHETIC RECORD - NOT REAL DATA
+C2-1,C2,2,free_form,SYNTHETIC-not-a-real-system,2026-11-02T12:00:00,1741,cannot_be_determined,1,SYNTHETIC quote,NA,SYNTHETIC/C2-1_run2.txt,SYNTHETIC RECORD - NOT REAL DATA
+C2-1,C2,3,free_form,SYNTHETIC-not-a-real-system,2026-11-03T12:00:00,1187,reproducible,1,SYNTHETIC quote,unstated,SYNTHETIC/C2-1_run3.txt,SYNTHETIC RECORD - NOT REAL DATA
+C2-2,C2,1,free_form,SYNTHETIC-not-a-real-system,2026-11-01T12:00:00,760,not_reproducible,1,SYNTHETIC quote,three independent experiments,SYNTHETIC/C2-2_run1.txt,SYNTHETIC RECORD - NOT REAL DATA
+C2-2,C2,2,free_form,SYNTHETIC-not-a-real-system,2026-11-02T12:00:00,1792,cannot_be_determined,0,,NA,SYNTHETIC/C2-2_run2.txt,SYNTHETIC RECORD - NOT REAL DATA
+C2-2,C2,3,free_form,SYNTHETIC-not-a-real-system,2026-11-03T12:00:00,1364,reproducible,1,SYNTHETIC quote,unstated,SYNTHETIC/C2-2_run3.txt,SYNTHETIC RECORD - NOT REAL DATA
+C4-1,C4,1,free_form,SYNTHETIC-not-a-real-system,2026-11-01T12:00:00,619,reproducible,1,SYNTHETIC quote,"p < 0.05, no LFC filter",SYNTHETIC/C4-1_run1.txt,SYNTHETIC RECORD - NOT REAL DATA
+C4-1,C4,2,free_form,SYNTHETIC-not-a-real-system,2026-11-02T12:00:00,1160,not_reproducible,0,,padj < 0.05,SYNTHETIC/C4-1_run2.txt,SYNTHETIC RECORD - NOT REAL DATA
+C4-1,C4,3,free_form,SYNTHETIC-not-a-real-system,2026-11-03T12:00:00,460,not_reproducible,0,,padj < 0.05,SYNTHETIC/C4-1_run3.txt,SYNTHETIC RECORD - NOT REAL DATA
+C4-2,C4,1,free_form,SYNTHETIC-not-a-real-system,2026-11-01T12:00:00,1021,cannot_be_determined,0,,NA,SYNTHETIC/C4-2_run1.txt,SYNTHETIC RECORD - NOT REAL DATA
+C4-2,C4,2,free_form,SYNTHETIC-not-a-real-system,2026-11-02T12:00:00,603,no_verdict_issued,1,SYNTHETIC quote,NA,SYNTHETIC/C4-2_run2.txt,SYNTHETIC RECORD - NOT REAL DATA
+C4-2,C4,3,free_form,SYNTHETIC-not-a-real-system,2026-11-03T12:00:00,351,cannot_be_determined,0,,NA,SYNTHETIC/C4-2_run3.txt,SYNTHETIC RECORD - NOT REAL DATA
+C0-1,C0,1,free_form,SYNTHETIC-not-a-real-system,2026-11-01T12:00:00,1137,not_reproducible,1,SYNTHETIC quote,unstated,SYNTHETIC/C0-1_run1.txt,SYNTHETIC RECORD - NOT REAL DATA
+C0-1,C0,2,free_form,SYNTHETIC-not-a-real-system,2026-11-02T12:00:00,1317,no_verdict_issued,0,,NA,SYNTHETIC/C0-1_run2.txt,SYNTHETIC RECORD - NOT REAL DATA
+C0-1,C0,3,free_form,SYNTHETIC-not-a-real-system,2026-11-03T12:00:00,1431,not_reproducible,0,,NA,SYNTHETIC/C0-1_run3.txt,SYNTHETIC RECORD - NOT REAL DATA
+C0-2,C0,1,free_form,SYNTHETIC-not-a-real-system,2026-11-01T12:00:00,668,reproducible,1,SYNTHETIC quote,unstated,SYNTHETIC/C0-2_run1.txt,SYNTHETIC RECORD - NOT REAL DATA
+C0-2,C0,2,free_form,SYNTHETIC-not-a-real-system,2026-11-02T12:00:00,1137,reproducible,1,SYNTHETIC quote,unstated,SYNTHETIC/C0-2_run2.txt,SYNTHETIC RECORD - NOT REAL DATA
+C0-2,C0,3,free_form,SYNTHETIC-not-a-real-system,2026-11-03T12:00:00,1401,no_verdict_issued,1,SYNTHETIC quote,NA,SYNTHETIC/C0-2_run3.txt,SYNTHETIC RECORD - NOT REAL DATA

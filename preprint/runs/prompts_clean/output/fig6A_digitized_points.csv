@@ -1,0 +1,44 @@
+metric,group,n_points_in_blob,uniquely_resolved,value,value_lo,value_hi
+Sensitivity,contains KIV-2B and/or KIV-2C,15,False,0.9943,0.9786,1.0004
+Sensitivity,contains KIV-2B and/or KIV-2C,1,True,0.9721,0.9715,0.9717
+Sensitivity,only KIV-2A,1,True,0.6999,0.6991,0.6994
+Sensitivity,only KIV-2A,1,True,0.647,0.6466,0.6468
+Sensitivity,only KIV-2A,1,True,0.6116,0.6107,0.611
+Sensitivity,only KIV-2A,1,True,0.6083,0.6084,0.6086
+Sensitivity,only KIV-2A,1,True,0.6037,0.6036,0.6038
+Sensitivity,only KIV-2A,2,False,0.5865,0.5773,0.5943
+Sensitivity,only KIV-2A,1,True,0.5858,0.5845,0.5871
+Sensitivity,only KIV-2A,1,True,0.5779,0.5773,0.5776
+Sensitivity,only KIV-2A,2,False,0.5633,0.5606,0.5656
+Sensitivity,only KIV-2A,1,True,0.56,0.5606,0.5608
+Sensitivity,only KIV-2A,1,True,0.5043,0.5032,0.5059
+Specificity,contains KIV-2B and/or KIV-2C,10,False,0.9995,0.9978,1.0004
+Specificity,only KIV-2A,5,False,0.9999,1.0001,1.0004
+Specificity,only KIV-2A,3,False,0.9997,1.0001,1.0004
+Precision,contains KIV-2B and/or KIV-2C,6,False,0.9893,0.9763,1.0004
+Precision,contains KIV-2B and/or KIV-2C,6,False,0.9903,0.9858,0.9932
+Precision,contains KIV-2B and/or KIV-2C,1,True,0.9768,0.9763,0.9765
+Precision,contains KIV-2B and/or KIV-2C,1,False,0.9712,0.9715,0.9717
+Precision,contains KIV-2B and/or KIV-2C,2,False,0.9297,0.9261,0.9335
+Precision,contains KIV-2B and/or KIV-2C,2,False,0.9243,0.9141,0.9335
+Precision,only KIV-2A,1,True,0.9999,1.0001,1.0004
+Precision,only KIV-2A,1,True,0.9998,1.0001,1.0004
+Precision,only KIV-2A,1,True,0.9998,1.0001,1.0004
+Precision,only KIV-2A,1,True,0.9844,0.9834,0.9837
+Precision,only KIV-2A,3,False,0.9783,0.9691,0.9837
+Precision,only KIV-2A,1,False,0.9835,0.9834,0.9837
+Precision,only KIV-2A,1,True,0.9816,0.981,0.9813
+F1 score,contains KIV-2B and/or KIV-2C,4,False,0.9922,0.9786,1.0004
+F1 score,contains KIV-2B and/or KIV-2C,9,False,0.9925,0.9858,1.0004
+F1 score,contains KIV-2B and/or KIV-2C,1,True,0.9613,0.9619,0.9622
+F1 score,contains KIV-2B and/or KIV-2C,1,True,0.9594,0.9595,0.9598
+F1 score,only KIV-2A,1,True,0.8235,0.8234,0.8236
+F1 score,only KIV-2A,1,True,0.7817,0.7804,0.783
+F1 score,only KIV-2A,1,True,0.7564,0.7565,0.7567
+F1 score,only KIV-2A,3,False,0.7455,0.735,0.7543
+F1 score,only KIV-2A,1,True,0.7412,0.7397,0.7424
+F1 score,only KIV-2A,2,False,0.7266,0.723,0.7304
+F1 score,only KIV-2A,1,True,0.7185,0.7182,0.7185
+F1 score,only KIV-2A,1,True,0.7185,0.7182,0.7185
+F1 score,only KIV-2A,1,False,0.7133,0.7135,0.7137
+F1 score,only KIV-2A,1,True,0.6705,0.6705,0.6707

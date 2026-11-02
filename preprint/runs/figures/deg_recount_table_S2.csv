@@ -1,0 +1,12 @@
+mfuzz_cluster,rows_in_table_GO_expanded,unique_gene_ids,pct_of_recovered_total
+1,25720.0,8837,20.39
+2,17044.0,5901,13.61
+3,15208.0,5779,13.33
+4,12011.0,3976,9.17
+5,17867.0,5837,13.47
+6,8934.0,3070,7.08
+7,20904.0,6459,14.9
+8,9265.0,3484,8.04
+TOTAL (C1-C8),126953.0,43343,100.0
+REPORTED in Fig. 2d caption,,43699,
+DIFFERENCE,,356,

@@ -1,0 +1,61 @@
+{
+  "version": 3,
+  "created_at": "2026-10-06T00:12:04.174Z",
+  "task_summary": "Reproduce the 688 / 2130 rod DEG counts in Fig. 4a from GSE295253",
+  "agents": [],
+  "phases": [
+    {
+      "name": "Plan",
+      "delegations": [
+        {
+          "steps": [
+            {
+              "title": "Pin down the authors' exact DEG definition",
+              "description": "From the downloaded GitHub script (Rat/20230922_rat_retina_with_GEO.R) and the Methods/Fig. 4 legend, document the precise call that produces the Fig. 4a rod numbers: FindMarkers(p60seurat/p90seurat, ident.1='Cell_Treated', group.by='treatment', subset.ident='ROD') with Seurat defaults (wilcox, logfc.threshold=0.25, min.pct=0.1, Bonferroni p_val_adj), significance filter p_val_adj < 0.05, DefaultAssay set to RNA. Record the discrepancy between the Methods (Wilcoxon for retinal cells) and the Fig. 4a legend (MAST, two-sided). Write this as criteria.md."
+            },
+            {
+              "title": "Download GSE295253 rat retina matrices",
+              "description": "Fetch the 9 rat retina filtered_feature_bc_matrix.h5 files from GSE295253_RAW.tar (P60 untreated x3, P60 treated x3, P90 untreated x1, P90 treated x2) plus the two WT h5 files (GSE295253_16/17). Verify cell and gene counts per sample and record them in a table sample_qc_table.csv."
+            },
+            {
+              "title": "Apply the authors' QC filters",
+              "description": "Build a merged AnnData, compute percent.mt (^Mt-), percent.ribo (^Rp[sl]), percent.mt.ribo (^Mrp[sl]), percent.hb (^Hb[abq]) exactly as the script does, z-score each across the merged object and drop cells with any z >= 3. Report pre/post cell counts per sample and compare the total with the paper's 118,478 high-quality cells."
+            },
+            {
+              "title": "Cluster and annotate, isolating rods",
+              "description": "Log-normalize, select HVGs, PCA, batch-correct across the 11 samples (Harmony), build a neighbor graph and Leiden-cluster at a resolution giving the paper's major retinal populations. Annotate clusters with canonical markers (Rho/Nrl/Gnat1/Pde6b rods; Arr3/Opn1sw cones; Prkca RBC; Glul/Rlbp1 Muller; C1qa/Cx3cr1 microglia). Save a UMAP figure (umap_celltypes.png) coloured by cell type and a bar chart of rod counts per sample/condition; compare the rod total with the paper's 14,675."
+            },
+            {
+              "title": "Reproduce the rod DEG counts",
+              "description": "Implement Seurat v4 FindMarkers semantics exactly (min.pct=0.1 and logfc.threshold=0.25 prefilter on log-normalized RNA data, two-sided Wilcoxon rank-sum, Bonferroni adjustment over all genes in the assay) and validate the log2FC formula against Seurat's definition. Run hNPC-treated vs untreated within rods at P60 and at P90, count genes with p_val_adj < 0.05, and save the full DEG tables rod_P60_treated_vs_untreated.csv and rod_P90_treated_vs_untreated.csv."
+            },
+            {
+              "title": "Sensitivity analysis over analytic choices",
+              "description": "Re-count DEGs across the choices that plausibly move the number: test (Wilcoxon vs MAST-equivalent), significance (Bonferroni vs BH), log2FC/min.pct thresholds, rod definition (Leiden cluster vs marker-gated), and gene universe for the Bonferroni denominator. Produce sensitivity_counts.csv and a figure deg_count_sensitivity.png showing where 688 and 2130 sit relative to the reproduced counts."
+            },
+            {
+              "title": "Volcano plots matching Figure 4a",
+              "description": "Render publication-quality volcano plots of the reproduced P60 and P90 rod treated-vs-untreated comparisons in the style of Fig. 4a (log2FC vs -log10 adjusted P, top up/down genes labelled, significance colouring), annotated with the reproduced DEG counts and the authors' reported values. Save fig4a_rod_volcanoes.png."
+            },
+            {
+              "title": "Write the reproduction report",
+              "description": "Assemble reproduction_report.md: the authors' stated numbers, the exact criteria recovered from their code, the numbers obtained here at each analytic choice, the degree of agreement, and the specific sources of divergence (integration method, cell-type assignment, Seurat version, Methods-vs-legend test discrepancy). State plainly whether 688 and 2130 reproduce. Save all artifacts."
+            }
+          ]
+        }
+      ],
+      "id": "phase-0"
+    }
+  ],
+  "desired_outputs": [
+    "reproduction_report.md — verdict on whether 688 / 2130 reproduce",
+    "rod_P60_treated_vs_untreated.csv and rod_P90_treated_vs_untreated.csv — full DEG tables",
+    "sensitivity_counts.csv + deg_count_sensitivity.png",
+    "fig4a_rod_volcanoes.png",
+    "umap_celltypes.png"
+  ],
+  "feasibility": {
+    "rationale": "The raw 10x matrices are public (GEO GSE295253, plus the two WT samples) and the authors' full Seurat analysis script is on GitHub, so the exact DEG call (FindMarkers, hNPC-treated vs untreated within the ROD cell type, Seurat defaults, p_val_adj < 0.05) can be identified rather than guessed. The main uncertainty is upstream: clustering/cell-type assignment depends on SCTransform-anchor integration that is impractical in 16 GB RAM, so rods will be identified with an equivalent batch-corrected pipeline plus marker gating. DEG counts in Seurat are sensitive to the rod cell set and to the Bonferroni gene universe, so the deliverable includes a sensitivity sweep rather than a single number.",
+    "confidence": "medium"
+  }
+}

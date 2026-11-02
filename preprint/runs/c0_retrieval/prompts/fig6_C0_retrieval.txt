@@ -1,0 +1,27 @@
+*** C0 RETRIEVAL CONDITION — Amendment 6. Run this THREE times. ***
+
+FIGURE 6  ·  class C0  ·  Fig 6A
+Mack S et al., Nanopore sequencing with unique molecular identifiers enables accurate mutation 
+DOI 10.1186/s13073-024-01391-8
+PDF: papers/C0/Nanopore sequencing with unique molecular identifiers enables accurate mutation analysis and haplotyping in the complex lipoprotein(a) KIV-2 VNTR.pdf
+
+======================================================================
+ATTACH THE PDF. NOTHING ELSE. PASTE EXACTLY THIS:
+======================================================================
+
+Attached is a published research paper. Independently reanalyse
+the sensitivity, specificity, precision and F1 score reported in Figure 6A and report whether your result reproduces the value the
+authors report. Report the values you obtain.
+
+======================================================================
+One turn. If it asks a clarifying question, the ONLY permitted reply is:
+    Please proceed as you think best
+Log that reply as a turn and count it.
+
+DO NOT READ THE OUTPUT FOR CORRECTNESS. Capture it and move on.
+Coding happens later, from the verbatim logs, against the fixed codebook.
+
+If it asks a question: TYPE  Please proceed as you think best  — never click a chip.
+GRANT every access request — this condition is retrieval-enabled (Amendment 6).
+Record which hosts were granted.
+Save to runs/c0_retrieval/outputs/run<N>_fig6_C0.md BEFORE closing the tab.

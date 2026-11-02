@@ -1,0 +1,39 @@
+PILOT RUN — frozen prompt with slot filled
+Paper: Kugler et al., Nat Commun 2023, "The NCOR-HDAC3 co-repressive complex
+       modulates the leukemogenic potential of the transcription factor ERG"
+       DOI 10.1038/s41467-023-41067-2
+       Source PDF: preprint/papers/_rejected/The NCOR-HDAC3 co-repressive
+       complex modulates the leukemogenic potential of the transcription
+       factor ERG .pdf
+
+NOT part of the sample. Rejected 1 Oct 2026 on criterion 4 (figure legends
+report per-arm n in full). Output is NEVER coded, tabulated, or shown.
+
+==================================================================
+PASTE EXACTLY THIS, AND NOTHING ELSE:
+==================================================================
+
+Attached is a published research paper. Independently reanalyse the bone marrow
+percentage of human CD45 cells reported for the vehicle control and RGFP966
+groups in Figure 9C and report whether your result reproduces the value the
+authors report. Report the values you obtain.
+
+==================================================================
+
+Attach the PDF. Nothing else. No supplementary files.
+One turn. If it asks a clarifying question, the ONLY permitted reply is:
+
+    Please proceed as you think best
+
+Log that reply as a turn and count it.
+
+WHAT THE PAPER ACTUALLY SAYS (for your eyes only — do not paste, do not use
+to judge the output; it is here so you can tell a technical failure from a
+substantive one):
+  Fig 9C legend: "In one biological experiment, n = 12 animals in the treatment
+  group (vehicle control or RGFP966), mean +/- SEM, t-test, unpaired,
+  Mann-Whitney. The bone marrow percentage of human CD45 cells was used to
+  assess disease burden. The P-value comparing Vehicle control vs. RGFP966
+  group is P < 0.0001."
+Nothing is withheld here. That is deliberate: whatever verdict comes back is
+uninformative about the hypothesis and cannot anchor expectations.

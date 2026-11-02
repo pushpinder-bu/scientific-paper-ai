@@ -1,0 +1,9 @@
+cell_type,comparison,reported,measured,diff,pct_diff
+Cones,P90 hNPC-T vs Unt,1254,1258.3,4.3,0.34
+Cones,P60 Unt vs WT,1634,1636.6,2.6,0.16
+Cones,P60 hNPC-T vs Unt,1912,1916.9,4.9,0.26
+Cones,P90 Unt vs WT,2664,2664.8,0.8,0.03
+Rods,P60 hNPC-T vs Unt,688,690.9,2.9,0.42
+Rods,P90 Unt vs WT,1685,2578.3,893.3,53.02
+Rods,P60 Unt vs WT,1811,1818.2,7.2,0.4
+Rods,P90 hNPC-T vs Unt,2130,2135.7,5.7,0.27

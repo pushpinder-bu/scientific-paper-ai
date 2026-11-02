@@ -1,0 +1,5 @@
+panel,cell_line,group,reported_pct,digitised_pct,difference_pp,digitisation_uncertainty_pp,within_uncertainty
+4J,H7,Control,51.6,50.12,-1.48,0.5,False
+4J,H7,IFN-g,60.6,61.72,1.12,0.5,False
+4K,ES03,Control,28.93,28.65,-0.28,0.5,True
+4K,ES03,IFN-g,32.57,32.67,0.1,0.5,True
