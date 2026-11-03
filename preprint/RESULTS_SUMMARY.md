@@ -74,8 +74,14 @@ and it is the one the data supports.
   the codebook did not anticipate a split target. Recorded, not resolved silently.
 - **Single coder, not blinded.** Stated in the registration as a limitation.
 - **n = 4 figures, 9 runs.** Existence and characterisation only. No rate, no
-  frequency, no tendency. With 4 verdict categories and 3 runs, chance
-  concordance is ~0.086, so no concordance count is reported as a headline.
+  frequency, no tendency. Chance concordance with 4 verdict categories and 3
+  runs is 4 x (1/4)^3 = 0.0625 under equiprobable categories, and ~0.21 when
+  resampled from the observed marginals (5 not_reproducible, 3 reproducible,
+  1 cannot_be_determined). Concordance on 3 of 4 figures is therefore
+  unremarkable and is not reported as a headline. **The figure 0.086 used in
+  earlier drafts was wrong**: it came from the illustrative NULL weights in
+  analysis/simulate_runs.py (0.30, 0.25, 0.35, 0.10), which that script states
+  are synthetic and must not appear in the paper.
 - **5 void runs** are published with the reason each was voided.
 - **Conditions are not uniform across the 4 figures.** C0 ran under retrieval;
   C2 and C4 under restriction. Stated, not smoothed.

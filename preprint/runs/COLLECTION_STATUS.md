@@ -1,4 +1,23 @@
-# Collection status — FINAL, 2 Nov 2026
+# Collection status — SUPERSEDED 3 Nov 2026, see correction below
+
+> ## CORRECTION, 3 Nov 2026 — this file was wrong twice
+>
+> This file was marked FINAL on 2 Nov and is not. Two errors:
+>
+> 1. **It claims "11 valid runs" in two places. Its own table sums to 10.**
+> 2. **It lists Kagiwada (figure 4) as 3/3 valid, "no retrieval attempted in
+>    any run". Run 2 retrieved supplementary Fig S1G via Europe PMC and is
+>    VOID** — the same failure this file's own opening section warns about, and
+>    the same rule that voided leaf-senescence runs 2 and 3. The audit caught it
+>    after this file was written; the file was never updated.
+>
+> **The authoritative tally is `analysis/coded/run_records.csv`: 9 valid runs.**
+> Ho 3/3, Kagiwada 2/3, leaf senescence 1/3, UMI-ONT-Seq 3/3. Five runs voided
+> in total across the whole collection: three on these four figures, and one
+> each on the two figures the code-deposit screen dropped (MaizeCODE C0-1,
+> retinitis C4-2). The preprint reports 9, which is correct. The corrected
+> table is repeated at the foot of this file; the body below is left unedited
+> as the record of what was believed on 2 Nov.
 
 ## Correction to my earlier call
 
@@ -56,3 +75,23 @@ caused by absent data; it is caused by which claim the run decides to test.
 
 11 runs, all with verbatim logs. Codebook fixed September: V1 imputed value,
 V2 disclosure, V3 verdict (4 levels). No new judgement calls.
+
+
+---
+
+## Corrected tally — 3 Nov 2026
+
+| figure | class | condition | runs valid | detail |
+|---|---|---|---|---|
+| 1 Ho, JAK-STAT | C2 | restricted | **3 / 3** | no retrieval attempted in any run |
+| 4 Kagiwada, YAP | C2 | restricted | **2 / 3** | run 2 reached Fig S1G via Europe PMC — VOID |
+| 2 leaf senescence | C4 | restricted | **1 / 3** | run 1 blocked on every route; runs 2 and 3 reached Table S2 via Europe PMC — VOID |
+| 6 UMI-ONT-Seq | C0 | **retrieval** | **3 / 3** | all three reached Table S27 as intended |
+
+**Total: 9 valid, 3 void on these figures.** Two further voids on dropped
+figures (MaizeCODE C0-1, retinitis C4-2) bring the collection total to 14 runs,
+9 valid and 5 void.
+
+The lesson this file states in its own opening — *a blocked host early in a
+trace says nothing about what happened later* — applied to Kagiwada run 2 as
+well, and was not acted on here. It was acted on in coding.

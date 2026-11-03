@@ -33,6 +33,12 @@ low even when nothing systematic is happening:
 | Scenario | P(3 runs identical by chance) | Expected concordant figures (of 10) |
 |---|---|---|
 | NULL (all classes alike) | 0.086 in every class | ~0.9 |
+
+> **These probabilities belong to the synthetic generator, not to the study.**
+> 0.086 is the sum of cubed NULL weights (0.30, 0.25, 0.35, 0.10) chosen
+> illustratively in `simulate_runs.py`. The paper's baseline is 0.0625
+> (equiprobable) or ~0.21 (observed marginals). 0.086 must not be quoted as a
+> result; it was, in draft 1, and was corrected.
 | SIGNAL, C1–C4 | 0.10–0.11 | ~0.8 over the eight |
 | SIGNAL, C0 (control declines reliably) | 0.513 | ~1.0 of 2 |
 

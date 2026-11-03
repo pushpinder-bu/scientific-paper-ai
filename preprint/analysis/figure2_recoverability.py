@@ -56,8 +56,8 @@ def build(path):
     ax.set_xlim(0,12.6); ax.set_ylim(n*rh+0.42,-1.30); ax.axis("off")
     fig.patch.set_facecolor(SURFACE)
 
-    ax.text(0.05,-1.15,"Two routes close a reporting gap. Three of the four conventions are already closed by one of them.",
-            fontsize=10.5, fontweight="bold", color=INK)
+    ax.text(0.05,-1.15,"Two routes close a reporting gap. They close two of the four conventions outright, and a third in all but one candidate.",
+            fontsize=10.0, fontweight="bold", color=INK)
     ax.text(0.05,-0.88,"Route 1 — the quantity is drawn in the figure.    Route 2 — the quantity is a parameter in a reachable code deposit.",
             fontsize=8.0, color=INK2)
     for x,h in [(0.05,"Convention"),(X_NEED,"What a reader needs"),(X_DRAWN,"Drawn?"),

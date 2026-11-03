@@ -23,8 +23,10 @@ Argue the paper is wrong. Specifically:
 - **The null.** If C0 behaved like C2 and C4, is that stated as the headline it
   would be, or buried? Stop rule 4 requires reporting it.
 - **The chance baseline.** Does any sentence lead with a discordance count? With
-  4 categories and 3 runs, P(all three identical) ≈ 0.086. Any concordance rate
-  must appear beside that number.
+  4 categories and 3 runs, P(all three identical) = 0.0625 under equiprobable
+  categories and ~0.21 under the observed marginals. Any concordance rate must
+  appear beside both. Do NOT use 0.086: that was simulate_runs.py's synthetic
+  NULL weighting and it leaked into draft 1.
 - **n = 6 figures.** Is any claim phrased as a rate, a frequency, or a tendency?
   It must not be. Existence and characterisation only.
 - **One system, one version.** Is any sentence generalising to "language models"?
