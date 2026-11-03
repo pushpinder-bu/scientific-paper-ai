@@ -3342,6 +3342,20 @@ def choose_quick_findings(findings, maximum=4):
     return [finding for _,finding in ranked[:target]]
 
 
+# Words a heading must not end on: they promise a continuation that the cut
+# removed. Used by short_finding_heading to trim after any shortening step.
+DANGLING_HEAD_WORDS = frozenset("""
+a an the and or but nor so yet for of to in on at by with from into onto over
+under within across among through during before after since until while
+whereas although though because if when where which that than as is are was
+were be been being has have had do does did can could may might shall should
+will would its their his her our your my this these those it they we you also
+both either neither each every any some no not only very more most less least
+such about above below between against toward towards upon per via even
+versus vs supporting including showing indicating yielding whether
+""".split())
+
+
 def short_finding_heading(value, maximum_words=14):
     """Generate a compact semantic title without character truncation."""
     text=safe_text(value,"").strip().rstrip(".")
@@ -3356,12 +3370,24 @@ def short_finding_heading(value, maximum_words=14):
     text=re.sub(r"\sand higher expression of stemness-associated genes.*$", "", text, flags=re.I)
     text=re.sub(r"^Culture amplifies transcriptional differences between", "Culture increases divergence between", text, flags=re.I)
     text=re.sub(r",\s*with more differentially expressed.*$", "", text, flags=re.I)
+    # A heading that begins with a leading adverbial or prepositional phrase
+    # ("In a screened example panel, a probe counted ...") loses its subject if
+    # that phrase is all that survives. Drop the lead-in and title the main
+    # clause instead.
+    lead_in=re.match(r"^(?:In|On|At|For|From|During|Under|Within|Across|Among|Through|By|After|Before|Despite|Given|Using|With)\s+[^,]{0,80},\s+(?=\S)",text,re.I)
+    if lead_in:
+        remainder=text[lead_in.end():].strip()
+        if len(remainder.split())>=5:
+            text=remainder[0].upper()+remainder[1:]
+
     words=text.split()
     if len(words)>maximum_words:
-        # Prefer snapping to the nearest clause boundary over cutting on a bare
-        # connector word, so a title reads as a complete phrase (e.g. "...at
-        # ciliary tips" rather than "...but is") rather than stopping mid-clause.
-        for cut in (",", ";"):
+        # Prefer snapping to a real clause boundary. A bare comma is NOT one: it
+        # also separates coordinate adjectives ("yield opposing, defensible
+        # verdicts"), and cutting there strands the heading mid-phrase. Colons,
+        # semicolons, dashes and comma-plus-connector do mark clause ends.
+        for cut in (":", ";", " \u2014 ", " -- ", ", which ", ", but ", ", so ",
+                    ", because ", ", while ", ", whereas ", ", although "):
             candidate=text.split(cut,1)[0]
             if 5<=len(candidate.split())<=maximum_words and candidate.count("(")<=candidate.count(")"):
                 text=candidate;break
@@ -3369,7 +3395,23 @@ def short_finding_heading(value, maximum_words=14):
         for cut in (" than "," with "," by "," in "):
             candidate=text.split(cut,1)[0]
             if 5<=len(candidate.split())<=maximum_words:text=candidate;break
+    # Bare comma, last resort before hard truncation, and only when what it
+    # leaves behind still reads as a clause.
+    if len(text.split())>maximum_words:
+        candidate=re.split(r",\s+",text,1)[0]
+        if (5<=len(candidate.split())<=maximum_words
+                and candidate.count("(")<=candidate.count(")")
+                and candidate.split()[-1].casefold() not in DANGLING_HEAD_WORDS):
+            text=candidate
     if len(text.split())>maximum_words:text=" ".join(text.split()[:maximum_words]).rstrip(".,;:")
+    # Any of the cuts above can leave a trailing function word ("... verdicts
+    # even", "... varied run-to-run within"). Drop them: a heading should not
+    # end on a word that promises more.
+    heading_words=text.split()
+    while heading_words and heading_words[-1].strip(".,;:").casefold() in DANGLING_HEAD_WORDS:
+        heading_words.pop()
+    if len(heading_words)>=3:
+        text=" ".join(heading_words)
     # Never leave a dangling unmatched "(" - drop the incomplete parenthetical
     # fragment rather than truncate mid-parenthesis.
     if text.count("(")>text.count(")"):
@@ -3536,6 +3578,10 @@ def build_finding_centric_deep_v2(evidence, finding_map, report_path, visuals):
     if grouped.get(None):
         lines.extend([render_visual(grouped[None][0], report_path), ""])
     lines.extend(["## 3. Major Scientific Findings", ""])
+    # Upstream extraction can attach the same structured subfinding to several
+    # findings. Render each one once, under the first finding that carries it,
+    # instead of repeating it verbatim down the report.
+    rendered_subfindings = set()
     for index, finding in enumerate(findings, 1):
         status = normalized_status(finding.get("independent_validation_result"))
         evidence_prose = paper_evidence_prose(finding)
@@ -4169,10 +4215,19 @@ def build_v3_deep(evidence, finding_map, context, decision, policy, report_path,
             f"### Finding {index}. {short_finding_heading(finding.get('finding'))}", "",
             f"{safe_text(finding.get('paper_claim'))} {paper_evidence_prose(finding, maximum=3)}", "",
         ])
-        for subfinding in finding.get("structured_subfindings", [])[:2]:
+        shown = 0
+        for subfinding in finding.get("structured_subfindings", []):
+            if shown >= 2:
+                break
+            subfinding_text = safe_text(subfinding.get("finding"))
+            key = " ".join(subfinding_text.casefold().split())
+            if not key or key in rendered_subfindings:
+                continue
+            rendered_subfindings.add(key)
+            shown += 1
             interpretation = safe_text(subfinding.get("biological_interpretation"), "")
             lines.extend([
-                f"**Conceptual subfinding - {safe_text(subfinding.get('finding'))}** "
+                f"**Conceptual subfinding - {subfinding_text}** "
                 f"{first_n_sentences(interpretation, 2)}", "",
             ])
         if paper_visuals:
