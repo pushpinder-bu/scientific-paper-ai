@@ -982,6 +982,9 @@ def cluster_objects(
     return clusters
 
 
+DEGENERATE_EXTENT_EPS = 1e-6
+
+
 def should_merge_visual_clusters(
     a,
     b,
@@ -1099,6 +1102,10 @@ def should_merge_visual_clusters(
         )
     )
 
+    # A degenerate cluster (zero or negative extent) can reach here: a hairline
+    # rule, a link rectangle, or a clipped image region. max(..., EPS) keeps the
+    # ratio identical for real boxes and yields 0.0 similarity instead of
+    # ZeroDivisionError when both extents are zero.
     width_similarity = (
         min(
             a_width,
@@ -1107,7 +1114,8 @@ def should_merge_visual_clusters(
         /
         max(
             a_width,
-            b_width
+            b_width,
+            DEGENERATE_EXTENT_EPS
         )
     )
 
@@ -1119,7 +1127,8 @@ def should_merge_visual_clusters(
         /
         max(
             a_height,
-            b_height
+            b_height,
+            DEGENERATE_EXTENT_EPS
         )
     )
 
