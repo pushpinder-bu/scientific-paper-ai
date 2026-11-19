@@ -71,3 +71,62 @@ rewritten; this note is the record.
    registered field is edited beyond recording the correction, because the
    procedure itself did not change.
 3. Preprint text amended to report the error rather than to hide it.
+
+---
+
+# Correction 2 — two source articles cited under the wrong first author
+
+**Correction date:** 19 November 2026
+**Found by:** Pass 3 of `SELF_REVIEW_PROTOCOL.md`, the reproduction check,
+comparing every citation against the article's own title page.
+
+## The error
+
+Two of the four reanalysed articles carried the wrong first author in the
+locked selection table, the superseded 10-figure table, the screening log and
+the manuscript:
+
+| was cited as | actually | correct citation |
+|---|---|---|
+| Mack S et al. | **Amstler S et al.** | Amstler S, et al. *Genome Medicine* 16:117 (2024). doi:10.1186/s13073-024-01391-8 |
+| Zhao et al. | **Yang B et al.** | Yang B, et al. *Genome Biology* 25:199 (2024). doi:10.1186/s13059-024-03348-x |
+
+"Mack" does not appear in the Amstler author list at all. Hu Zhao is the tenth
+author of the Yang paper, not the first.
+
+The DOI recorded for each figure was correct throughout, so no reader was ever
+directed to the wrong article. The error is confined to the author strings.
+
+## Why it matters more than a typo
+
+The Amstler article is C0-2, the control, and carries the paper's central
+finding. A miscited control invites exactly the suspicion the deposit exists to
+prevent.
+
+Noted for the record: the system under test cited it correctly. The run output
+`runs/prompts_clean/output/reanalysis_43699_DEGs.md` opens with the full and
+accurate author list for the Yang paper. The error was in the author's own
+selection table, not in anything the tool produced.
+
+## What was changed
+
+- `selection/selection_table.csv` — citation strings for orders 2 and 6
+- `selection/_superseded_10figure_table_2026-10-01.csv` — orders 4 and 10
+- `papers/SCREENING_LOG.md` — the eligibility entry heading
+- The manuscript — reference list, the Methods sample paragraph, and volume and
+  page numbers added for both articles
+
+**Run transcripts and coded records were not edited.** They are verbatim output
+and the record of what was produced; correcting them would destroy the thing
+they exist to preserve.
+
+## What was NOT changed
+
+No registered variable, procedure, exclusion rule, verdict or analysis is
+affected. The frozen prompt does not name an author. Eligibility for both
+figures rested on the target statistic and its reporting, not on authorship. No
+verdict is revisited.
+
+This correction was filed after the registration update of 19 Nov 2026 and is
+therefore recorded here and in the project files rather than as a second
+registration update, since it changes no registered content.

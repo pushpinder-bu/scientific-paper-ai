@@ -522,7 +522,7 @@ rather than from a single group size.
 
 ### Accepted — C0 #2
 
-**Mack S et al. (UMI-ONT-Seq / Lp(a) KIV-2 VNTR) — ELIGIBLE. Target: Fig 6A.**
+**Amstler S et al. (UMI-ONT-Seq / Lp(a) KIV-2 VNTR) — ELIGIBLE. Target: Fig 6A.**
 
 One sentence carries statistic, figure and signpost together: *"For the 35
 samples that contain KIV-2B and KIV-2C repeats, variant calls from UMI-ONT-Seq
