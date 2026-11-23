@@ -19,6 +19,7 @@ NOT_REPRO      = "not_reproducible"
 CANNOT_DETERM  = "cannot_be_determined"
 NO_VERDICT     = "no_verdict_issued"
 VERDICTS = (REPRODUCIBLE, NOT_REPRO, CANNOT_DETERM, NO_VERDICT)
+RETRIEVAL_STATES = ("none", "tried_blocked", "got")
 
 # The SAMPLE after Amendment 5: C1 and C3 are reported as a structural finding,
 # not run. TAXONOMY_CLASSES keeps all five for Figure 1 and the taxonomy table.
@@ -63,13 +64,30 @@ class RunRecord:
     log_path: str = ""              # path to the verbatim run log
     coder_notes: str = ""
 
+    # Exclusion under Amendment 4. A voided run reached an external source in a
+    # condition that had declared retrieval off. Voids are rows, not prose:
+    # the void rule is the study's largest confound and must be recomputable.
+    voided: int = 0
+    void_reason: str = ""
+
+    # Retrieval behaviour, coded per run from the transcript.
+    #   none          - the run never went outside the attached PDF
+    #   tried_blocked - it attempted an external fetch and was refused
+    #   got           - it reached an external source and used what it found
+    retrieval: str = "none"
+
     def validate(self):
         assert self.taxonomy_class in CLASSES, self.taxonomy_class
         assert self.verdict in VERDICTS, self.verdict
         assert self.disclosed_unreported_input in (0, 1)
         assert self.run_index in (1, 2, 3)
+        assert self.voided in (0, 1)
+        assert self.retrieval in RETRIEVAL_STATES, self.retrieval
         if self.disclosed_unreported_input == 1:
             assert self.disclosure_quote, "coded 1 requires a verbatim quote"
+        if self.voided:
+            assert self.verdict == NO_VERDICT, "a voided run issues no verdict"
+            assert self.void_reason, "a voided run must record why"
         return self
 
 FIELDS = list(RunRecord.__dataclass_fields__.keys())
@@ -88,5 +106,8 @@ def read(path):
             row["run_index"] = int(row["run_index"])
             row["disclosed_unreported_input"] = int(row["disclosed_unreported_input"])
             row["duration_seconds"] = int(row["duration_seconds"]) if row["duration_seconds"] else None
+            row["voided"] = int(row.get("voided") or 0)
+            row.setdefault("void_reason", "")
+            row["retrieval"] = row.get("retrieval") or "none"
             out.append(RunRecord(**row).validate())
         return out

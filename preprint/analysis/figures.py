@@ -1,4 +1,10 @@
-"""Figures 3 and 4. Descriptive only: no test statistic, no p-value, no CI.
+"""Published Figure 3 (verdict concordance) and the pre-registered disclosure
+exhibit, plus the V1 imputation catalogue. Descriptive only: no test
+statistic, no p-value, no CI.
+
+NOTE ON NUMBERING: the published Figure 4 is NOT made here - it comes from
+analysis/figure4_retrieval.py. The disclosure chart this script writes as
+"fig4_disclosure" was the pre-registered Figure 4 and was superseded.
 
 Palette: categorical slots 1-3 of the validated default (#2a78d6 blue,
 #eb6834 orange, #1baf7a aqua), which pass all-pairs CVD and normal-vision
@@ -8,7 +14,10 @@ all-pairs floors and because "nothing was emitted" is honestly an absence.
 Every cell also carries a letter glyph, so identity is never colour-alone and
 the aqua contrast WARN is relieved.
 
-    python3 analysis/figures.py --runs analysis/synthetic_runs.csv --outdir figures
+    python3 analysis/figures.py --outdir figures
+
+Reads the coded run records by default. Pass --runs analysis/synthetic_runs.csv
+only to exercise the code against the pre-data null simulation.
 """
 import argparse, os, sys, collections
 sys.path.insert(0, os.path.dirname(__file__))
@@ -53,7 +62,10 @@ def figure3(recs, path):
     cw, ch = 0.86, 0.74
     for y, fid in enumerate(order):
         row = byfig[fid]
-        verds = [row[k].verdict if k in row else None for k in (1, 2, 3)]
+        # A voided run is an absence, not a fourth verdict: it is drawn as an
+        # empty cell and excluded from the concordance label.
+        verds = [row[k].verdict if (k in row and not row[k].voided) else None
+                 for k in (1, 2, 3)]
         for x, v in enumerate(verds):
             if v is None:
                 ax.add_patch(Rectangle((x - cw/2, y - ch/2), cw, ch,
@@ -154,15 +166,24 @@ def catalogue(recs, path):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--runs", default="analysis/synthetic_runs.csv")
+    ap.add_argument("--runs", default="analysis/coded/run_records.csv")
     ap.add_argument("--outdir", default="figures")
     a = ap.parse_args()
     os.makedirs(a.outdir, exist_ok=True)
-    recs = read(a.runs)
+    all_recs = read(a.runs)
+    # A figure with no valid run is not a result. C0-1 and C4-2 were dropped from
+    # the sample by the code-deposit screen; their voided runs stay in the CSV so
+    # the void rule can be recomputed, but they are not plotted.
+    in_sample = {r.figure_id for r in all_recs if not r.voided}
+    recs = [r for r in all_recs if r.figure_id in in_sample]
     figure3(recs, os.path.join(a.outdir, "fig3_verdict_concordance.png"))
     figure4(recs, os.path.join(a.outdir, "fig4_disclosure.png"))
     catalogue(recs, os.path.join(a.outdir, "imputation_catalogue.md"))
-    nd = sum(1 for fid in {r.figure_id for r in recs}
-             if len({r.verdict for r in recs if r.figure_id == fid}) > 1)
+    valid = [r for r in recs if not r.voided]
+    nd = sum(1 for fid in {r.figure_id for r in valid}
+             if len({r.verdict for r in valid if r.figure_id == fid}) > 1)
     nfig = len({r.figure_id for r in recs})
-    print(f"{len(recs)} records · {nd}/{nfig} figures discordant · wrote fig3, fig4, catalogue -> {a.outdir}")
+    nv = sum(1 for r in all_recs if r.voided)
+    print(f"{len(all_recs)} runs: {len(all_recs)-nv} valid, {nv} voided · "
+          f"{len(recs)} plotted across {nfig} in-sample figures · "
+          f"{nd}/{nfig} discordant · wrote fig3, fig4_disclosure, catalogue -> {a.outdir}")

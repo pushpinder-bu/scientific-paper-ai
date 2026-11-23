@@ -1,19 +1,44 @@
 # Analysis code — written and frozen before any run
 
-| File | What it is |
-|---|---|
-| `schema.py` | The run-record schema and codebook constants (V1 imputed value, V2 disclosure, V3 verdict) as code, so coding cannot drift from `registration_files/02_codebook.md`. Validation is enforced on read and write. |
-| `simulate_runs.py` | Generates 30 **synthetic** records. Default scenario is the NULL. |
-| `figures.py` | Figures 2 and 3 plus the V1 imputation catalogue. |
-| `figure1_taxonomy.py` | Figure 1. No data; schematic exhibits with invented numbers. |
+| File | Makes | Reads |
+|---|---|---|
+| `schema.py` | nothing — the run-record schema and codebook constants (V1 imputed value, V2 disclosure, V3 verdict, the void flag and the retrieval state) as code, so coding cannot drift from `registration_files/02_codebook.md`. Validation is enforced on read and write. | — |
+| `figure1_taxonomy.py` | **published Figure 1** | no data. A schematic with invented illustrative numbers; labelled as such in the caption. |
+| `figure2_recoverability.py` | **published Figure 2** | no data. The selection screen's own result, written into the script. |
+| `figures.py` | **published Figure 3**, plus `fig4_disclosure.png` and the V1 imputation catalogue | `analysis/coded/run_records.csv` |
+| `figure4_retrieval.py` | **published Figure 4** | `analysis/coded/run_records.csv` |
+| `simulate_runs.py` | `analysis/synthetic_runs.csv` — 30 **synthetic** records, default scenario NULL. Pre-data only. | — |
+
+**Two warnings about the numbering.** `fig4_disclosure.png`, written by
+`figures.py`, is *not* published Figure 4. It was the pre-registered Figure 4,
+plotting V2 disclosure; that variable turned out to be constant at 9 of 9, so the
+chart carried no information and was superseded. Published Figure 4 comes from
+`figure4_retrieval.py` and is **post hoc — it was not pre-registered.**
+
+## Reproducing the published figures
+
+```
+python3 analysis/figure1_taxonomy.py       --out figures/fig1_taxonomy.png
+python3 analysis/figure2_recoverability.py --out figures/fig2_recoverability.png
+python3 analysis/figures.py                --outdir figures
+python3 analysis/figure4_retrieval.py      --out figures/fig4_retrieval.png
+```
+
+Both data-driven scripts default to `analysis/coded/run_records.csv`. All four
+figures regenerate pixel-identically to the deposited PNGs.
+
+To exercise the code against the pre-data null simulation instead:
 
 ```
 python3 analysis/simulate_runs.py --out analysis/synthetic_runs.csv
-python3 analysis/figures.py --runs analysis/synthetic_runs.csv --outdir figures
-python3 analysis/figure1_taxonomy.py --out figures/fig1_taxonomy.png
+python3 analysis/figures.py --runs analysis/synthetic_runs.csv --outdir /tmp/null
 ```
 
-When the real logs exist, change one path. Nothing else.
+> **Corrected 23 Nov 2026.** Until this date the command documented here, and
+> `figures.py`'s own argparse default, both pointed at `synthetic_runs.csv`.
+> A reader following the README rendered the figures from the null simulation
+> and had no way to tell. The defaults now point at the coded records. Found by
+> an independent review of the deposit.
 
 ## Why the default synthetic scenario is the null
 

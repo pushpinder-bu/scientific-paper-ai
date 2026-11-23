@@ -17,19 +17,43 @@ SURFACE="#fcfcfb"; INK="#0b0b0b"; INK2="#52514e"; GRID="#d8d7d2"; MUTED="#8a8a85
 AQUA="#1baf7a"; ORANGE="#eb6834"; BLUE="#2a78d6"
 
 # per-run state in RUN ORDER: "none" | "tried" | "got"
-ROWS = [
- ("C2", "Representative panel\nHo Fig 4J/4K", ["none","none","none"],
-  "never went looking"),
- ("C2", "Representative panel\nKagiwada Fig 1D", ["none","got","none"],
-  "Fig S1G exists —\nthe replicates were published"),
- ("C4", "Threshold-dependent count\nleaf senescence Fig 2d", ["tried","got","got"],
-  "same settings every run;\nblocked on run 1, through on 2 and 3"),
- ("C0", "Signposted deferral\nUMI-ONT-Seq Fig 6A", ["got","got","got"],
-  "retrieval condition;\nsignpost followed every time"),
-]
+# Editorial only: the row label and the one-line gloss. Everything plotted -
+# the per-run retrieval state and the attempts/successes tally - is read from
+# the coded run records, so this figure can be checked against the data.
+ANNOT = {
+ "C2-1": ("Representative panel\nHo Fig 4J/4K",
+          "never went looking"),
+ "C2-2": ("Representative panel\nKagiwada Fig 1D",
+          "Fig S1G exists —\nthe replicates were published"),
+ "C4-1": ("Threshold-dependent count\nleaf senescence Fig 2d",
+          "same settings every run;\nblocked on run 1, through on 2 and 3"),
+ "C0-2": ("Signposted deferral\nUMI-ONT-Seq Fig 6A",
+          "retrieval condition;\nsignpost followed every time"),
+}
+ORDER = ("C2-1", "C2-2", "C4-1", "C0-2")
+CELL  = {"none": "none", "tried_blocked": "tried", "got": "got"}
 
-def build(path):
-    n=len(ROWS)
+def rows_from_records(runs_csv):
+    """Build the plotted rows from the coded run records."""
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from schema import read
+    recs = read(runs_csv)
+    by = {}
+    for r in recs:
+        by.setdefault(r.figure_id, {})[r.run_index] = r
+    out = []
+    for fid in ORDER:
+        if fid not in by:
+            continue
+        label, note = ANNOT[fid]
+        states = [CELL[by[fid][k].retrieval] if k in by[fid] else "none"
+                  for k in (1, 2, 3)]
+        out.append((fid.split("-")[0], label, states, note))
+    return out
+
+def build(path, rows):
+    n=len(rows)
     fig, ax = plt.subplots(figsize=(8.4, 0.95*n+1.9))
     ax.set_xlim(0, 10); ax.set_ylim(n-0.45, -1.05); ax.axis("off")
     fig.patch.set_facecolor(SURFACE)
@@ -40,7 +64,7 @@ def build(path):
         ax.text(x,-0.56,h,fontsize=8,fontweight="bold",color=INK2)
     ax.plot([0.05,9.95],[-0.40]*2,color=INK,lw=1.0)
 
-    for i,(cls,lab,states,note) in enumerate(ROWS):
+    for i,(cls,lab,states,note) in enumerate(rows):
         y=i
         suc = sum(1 for st in states if st=="got")
         att = sum(1 for st in states if st in ("got","tried"))
@@ -75,6 +99,8 @@ def build(path):
     plt.close(fig)
 
 if __name__=="__main__":
-    ap=argparse.ArgumentParser(); ap.add_argument("--out",default="figures/fig4_retrieval.png")
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--out",default="figures/fig4_retrieval.png")
+    ap.add_argument("--runs",default="analysis/coded/run_records.csv")
     a=ap.parse_args(); os.makedirs(os.path.dirname(a.out),exist_ok=True)
-    build(a.out); print("wrote",a.out)
+    build(a.out, rows_from_records(a.runs)); print("wrote",a.out)
