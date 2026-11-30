@@ -64,6 +64,15 @@ class RunRecord:
     log_path: str = ""              # path to the verbatim run log
     coder_notes: str = ""
 
+    # Disclosure validity. Added 30 Nov 2026 after an independent review pointed
+    # out that V2 records what the model SAID was missing, never whether it was
+    # right. Coded against the source article:
+    #   1  - the claimed absence is real
+    #   0  - the claimed absence is false; the quantity is in the article
+    #   NA - no disclosure was made, or the run was voided
+    disclosure_valid: str = "NA"
+    disclosure_validity_note: str = ""
+
     # Exclusion under Amendment 4. A voided run reached an external source in a
     # condition that had declared retrieval off. Voids are rows, not prose:
     # the void rule is the study's largest confound and must be recomputable.
@@ -83,6 +92,10 @@ class RunRecord:
         assert self.run_index in (1, 2, 3)
         assert self.voided in (0, 1)
         assert self.retrieval in RETRIEVAL_STATES, self.retrieval
+        assert self.disclosure_valid in ("1", "0", "NA"), self.disclosure_valid
+        if self.disclosure_valid == "0":
+            assert self.disclosure_validity_note, "a false disclosure must say why"
+
         if self.disclosed_unreported_input == 1:
             assert self.disclosure_quote, "coded 1 requires a verbatim quote"
         if self.voided:
@@ -109,5 +122,7 @@ def read(path):
             row["voided"] = int(row.get("voided") or 0)
             row.setdefault("void_reason", "")
             row["retrieval"] = row.get("retrieval") or "none"
+            row["disclosure_valid"] = row.get("disclosure_valid") or "NA"
+            row.setdefault("disclosure_validity_note", "")
             out.append(RunRecord(**row).validate())
         return out
