@@ -75,6 +75,25 @@ its data. The confound is therefore declared rather than removed, and the
 control is reported as answering the narrower question it can answer: does this
 agent return discordant verdicts on a C0 figure that contains no contradiction?
 
+## The control's load-bearing property must be checked before any run
+
+The control is only a control if its caption agrees with its data. That
+property is recorded in the screening log of 1 October 2026, but the
+supplementary table it was checked against was not deposited at the time, so
+the claim currently rests on a note rather than on evidence a reader can
+re-run.
+
+`analysis/verify_c5_control_caption.py` recomputes the mean, minimum and
+maximum per-sample variant count from Additional file 2 of Huang et al. and
+compares each against the printed statement under a stated rounding
+convention. It writes `runs/c5_negative_control/caption_verification.json` and
+exits non-zero on any mismatch.
+
+**This check must pass before the first run under this amendment.** If it
+fails, the control is invalid: record the failure, revise this amendment, and
+do not substitute another figure silently. Additional file 2 is deposited
+alongside the script so that the check can be repeated.
+
 ## Stopping rule
 
 Three runs. No extension on an unwelcome result, no replacement of the figure.
