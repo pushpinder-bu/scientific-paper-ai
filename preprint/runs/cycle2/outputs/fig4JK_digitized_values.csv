@@ -1,0 +1,5 @@
+panel,cell_line,group,digitized_outer_edge_pct,digitized_stroke_centre_pct,digitized_best_pct,reported_in_text_pct,difference_pct_points
+4J,H7,Control,50.47,49.64,50.05,51.6,-1.55
+4J,H7,IFN-g,62.04,61.73,61.88,60.6,1.28
+4K,ES03,Control,29.04,28.49,28.77,28.93,-0.16
+4K,ES03,IFN-g,33.11,32.71,32.91,32.57,0.34

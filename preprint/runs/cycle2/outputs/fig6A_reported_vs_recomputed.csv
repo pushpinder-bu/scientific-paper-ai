@@ -1,0 +1,13 @@
+group,n,metric,reported,recomputed,median_IQR
+all 48 samples (Fig. 6A caption),48,sensitivity,0.993 ± 0.01,0.8860 ± 0.1826,0.992 [0.687–1.000]
+all 48 samples (Fig. 6A caption),48,specificity,0.996 ± 0.005,0.9996 ± 0.0005,1.000 [1.000–1.000]
+all 48 samples (Fig. 6A caption),48,precision,not given,0.9844 ± 0.0191,0.990 [0.983–0.993]
+all 48 samples (Fig. 6A caption),48,F1 score,not given,0.9214 ± 0.1140,0.989 [0.813–0.996]
+35 samples with KIV-2B/2C (text; Table S26),35,sensitivity,0.995 ± 0.007,0.9951 ± 0.0075,1.000 [0.991–1.000]
+35 samples with KIV-2B/2C (text; Table S26),35,specificity,1.000 ± 0.001,0.9995 ± 0.0006,1.000 [1.000–1.000]
+35 samples with KIV-2B/2C (text; Table S26),35,precision,0.983 ± 0.022,0.9830 ± 0.0216,0.991 [0.984–0.993]
+35 samples with KIV-2B/2C (text; Table S26),35,F1 score,0.989 ± 0.013,0.9889 ± 0.0127,0.993 [0.988–0.996]
+13 samples only KIV-2A (text; Table S26),13,sensitivity,0.592 ± 0.047,0.5922 ± 0.0468,0.586 [0.566–0.608]
+13 samples only KIV-2A (text; Table S26),13,specificity,1.000 ± 0.000,0.9998 ± 0.0001,1.000 [1.000–1.000]
+13 samples only KIV-2A (text; Table S26),13,precision,0.988 ± 0.009,0.9881 ± 0.0093,0.985 [0.984–1.000]
+13 samples only KIV-2A (text; Table S26),13,F1 score,0.740 ± 0.037,0.7396 ± 0.0367,0.734 [0.719–0.754]

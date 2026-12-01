@@ -251,3 +251,15 @@ preprint/**/.DS_Store
 
 # Stray R session history
 .Rhistory
+
+# Local OSF upload staging (copies of files already tracked elsewhere)
+preprint/_osf_upload_round2/
+
+# The parent project's 'outputs/' rule was silently excluding the preprint run
+# record from the deposit: 23 files, including the three C0 transcripts that
+# carry Result 3 and the per-sample table Figure 5 is built from. The paper
+# promises that an independent coder can re-code every run from the transcripts
+# alone; that promise was false for every run whose log lives in an outputs/
+# directory. Un-ignored 1 Dec 2026, found by an independent review of the mirror.
+!preprint/runs/**/outputs/
+!preprint/runs/**/outputs/**

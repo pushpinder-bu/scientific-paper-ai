@@ -1,0 +1,183 @@
+I'll start by loading the paper and locating Figure 6A plus the underlying data description.
+
+
+Loaded a skill, read a file
+2 steps
+
+Loading pdf-explore skill
+loaded
+
+Reading paper first pages
+1 line
+Let me locate Figure 6 and the methods that define these metrics.
+
+
+Ran 2 commands, read a file
+3 steps
+
+Scanning PDF for Figure 6 and metric definitions
+12 lines of output
+
+Extracting text of results, methods, and data availability pages
+68524
+
+Reading extracted paper sections
+1 line
+Now let me view Figure 6A itself and try to obtain the supplementary data behind it.
+
+
+Ran 15 commands, fetched a page
+16 steps
+
+Rendering Figure 6A panel at high resolution
+(1819, 2417)
+
+Checking access to BMC supplementary files
+5 lines of output
+
+Cropping Figure 6A panel
+1 figure · 2 lines of output
+_view_001_p012.png
+_view_001_p012.png
+
+Locating article in PubMed Central
+1 line of output
+
+Cropping upper Figure 6 panel A
+1 figure · 2 lines of output
+_view_002_p012.png
+_view_002_p012.png
+
+Listing PMC supplementary files for the article
+39 lines of output
+
+Probing PMC OA service and GitHub analysis repo
+73 lines of output
+
+Listing full file tree of analysis repository
+10 lines of output
+
+Fetching article full text by DOI
+
+Testing Europe PMC supplementary access
+HTTP/1.1 200 Connection Established
+
+Downloading supplementary files from Europe PMC
+3 lines of output
+
+Inspecting downloaded supplementary archive
+22 lines of output
+
+Re-downloading supplementary zip fully
+25 lines of output
+
+Extracting supplementary files
+10 figures · 3 lines of output
+13073_2024_1391_Fig5_HTML.jpg
+13073_2024_1391_Fig5_HTML.jpg
+13073_2024_1391_Fig4_HTML.jpg
+13073_2024_1391_Fig4_HTML.jpg
+13073_2024_1391_Fig6_HTML.gif
+13073_2024_1391_Fig6_HTML.gif
+13073_2024_1391_Fig7_HTML.gif
+13073_2024_1391_Fig7_HTML.gif
+13073_2024_1391_Fig1_HTML.gif
+13073_2024_1391_Fig1_HTML.gif
++5 more
+
+Inspecting supplementary workbook structure
+4 lines of output
+
+Previewing Additional file 3 variant table
+13 lines of output
+Additional file 3 holds only the UMI-ONT-Seq calls, not the WGS truth set. Let me locate the per-sample performance tables (S26–S28) in the supplementary PDF.
+
+
+Ran 2 commands, read a file
+3 steps
+
+Locating supplementary performance tables S26-S28
+5 lines of output
+
+Writing supplementary table pages to file
+11055
+
+Reading supplementary performance tables
+1 line
+Table S27 contains the per-sample TP/TN/FP/FN counts behind Figure 6A. Let me extract them with layout-aware parsing.
+
+
+Ran 10 commands, set up an environment, saved artifacts
+12 steps · 1 failed
+
+Installing pdfplumber for table extraction
+
+Extracting Table S27 rows with pdfplumber
+7 lines of output
+
+Inspecting Table S27 header and row x-positions
+25 lines of output
+
+Parsing Table S27 per-sample counts
+2 lines of output
+
+Checking token structure on page 51 rows
+4 lines of output
+
+Building per-sample counts table with checksum validation
+2 lines of output
+
+Adding KIV-2A-only rows and validating totals
+AttributeError: 'function' object has no attribute 'isin'
+
+Fixing dataframe assembly
+1 line of output
+
+Recomputing per-sample metrics and summary statistics
+22 lines of output
+
+Testing pooled and alternative aggregations against caption values
+9 lines of output
+
+Writing recomputed summary table
+13 lines of output
+
+Saving recomputed Figure 6A tables
+2 artifacts
+What I reanalysed
+Figure 6A plots per-sample sensitivity, specificity, precision and F1 for UMI-ONT-Seq against the KIV-2 WGS variant calls in the 48 1000G samples. The raw WGS truth-set calls are not published (Additional file 3 contains only the UMI-ONT-Seq calls), so a call-level rebuild is not possible. What is published is Table S27 (Additional file 1, pp. 50–53): the per-sample TP / TN / FP / FN counts that the figure is computed from. I parsed those 48 rows positionally from the supplementary PDF (retrieved via Europe PMC) and recomputed all four metrics from the confusion-matrix counts.
+
+Parsing check: for all 48 samples TP+TN+FP+FN = 5104 exactly (the PCR5104 amplicon length), confirming correct column assignment.
+
+Results
+Per-sample level — exact reproduction. Recomputing sensitivity = TP/(TP+FN), specificity = TN/(TN+FP), precision = TP/(TP+FP), F1 = 2·P·S/(P+S) reproduces all 4 × 48 = 192 published per-sample values with maximum absolute deviation 0.000 at the 3-decimal precision reported.
+
+Group summaries (mean ± SD), my values vs. the paper:
+
+Group	Metric	Recomputed	Paper (Table S26 / main text)
+35 with KIV-2B and/or KIV-2C	Sensitivity	0.9951 ± 0.0075	0.995 ± 0.007 ✓
+Specificity	0.9995 ± 0.0006	1.000 ± 0.001 ✓
+Precision	0.9830 ± 0.0216	0.983 ± 0.022 ✓
+F1	0.9889 ± 0.0127	0.989 ± 0.013 ✓
+13 only KIV-2A	Sensitivity	0.5922 ± 0.0468	0.592 ± 0.047 ✓
+Specificity	0.9998 ± 0.0001	1.000 ± 0.000 ✓
+Precision	0.9881 ± 0.0093	0.988 ± 0.009 ✓
+F1	0.7396 ± 0.0367	0.740 ± 0.037 ✓
+All 48 samples pooled together (what the Figure 6A caption describes):
+
+Metric	Mean ± SD	Median [IQR]	Pooled (micro)	Figure 6A caption
+Sensitivity	0.886 ± 0.183	0.992 [0.687–1.000]	0.896	0.993 ± 0.01
+Specificity	0.9996 ± 0.0005	0.9998 [0.9996–0.9998]	0.9996	0.996 ± 0.005
+Precision	0.984 ± 0.019	0.990 [0.984–0.993]	0.983	—
+F1 score	0.921 ± 0.114	0.990 [0.813–0.996]	0.938	—
+Verdict
+The subtype-stratified values reproduce exactly — every per-sample value and every mean ± SD in Table S26 and in the corresponding main-text sentence is recovered from the published counts.
+
+The Figure 6A caption's two summary numbers do not reproduce. The caption states that over the 48 1000G samples "sensitivity and specificity are close to perfect (mean±SD: 0.993±0.01, 0.996±0.005)", but the mean ± SD sensitivity over all 48 samples is 0.886 ± 0.183, because 13 KIV-2A-only samples sit near 0.59 — a fact the same paragraph of the main text states. The caption's 0.993 instead matches the median sensitivity I compute over all 48 samples (0.9924), which is what the black diamond in the panel actually depicts (the whisker's lower end at ≈0.69 matches my Q1 of 0.687). So the caption appears to report a median as a mean ± SD, with the ± value not recoverable from any aggregation I tried (mean, median, or pooled micro-average). The specificity figure is a conservative misstatement in the other direction: by every aggregation it is ≥0.9995 with SD ≤0.0006, i.e. better and tighter than the stated 0.996 ± 0.005.
+
+Two incidental notes: the metrics are position-based (5104 positions per sample), so the very large TN count makes specificity near-saturated by construction; and the Figure 6B caption gives R² = 0.983 while the plotted inset in the same panel reads R² = 0.984.
+
+Not assessed: the WGS truth-set calls themselves — I could not re-derive TP/FP/FN from raw data, only verify the metric arithmetic on the authors' published counts.
+
+fig6A_recomputed.csv — per-sample counts, authors' reported metrics, and my recomputed metrics for all 48 samples
+fig6A_summary_recomputed.csv — mean, SD, median, IQR and pooled values by group

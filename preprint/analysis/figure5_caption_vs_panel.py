@@ -4,7 +4,7 @@ POST HOC. Added 1 Dec 2026 after an independent review observed that Result 3
 was argued rather than shown.
 
 Data: the per-sample confusion matrices recovered by run 3 of the C0 retrieval
-condition, deposited at runs/c0_retrieval/outputs/run3_fig6A_per_sample_recomputed.csv.
+condition, deposited at runs/figures/fig6A_per_sample_metrics.csv.
 They reproduce both subgroup summaries printed in Amstler et al. 2024 exactly.
 
     python3 analysis/figure5_caption_vs_panel.py --out figures/fig5_caption_vs_panel.png
@@ -24,7 +24,7 @@ def load(path):
     rows=list(csv.DictReader(open(path)))
     out={}
     for r in rows:
-        out.setdefault(r["group"], []).append(float(r["sensitivity"]))
+        out.setdefault(r["KIV2_subtype_group"], []).append(float(r["sensitivity_recomputed"]))
     return out
 
 def build(path, runs_csv):
@@ -60,7 +60,7 @@ def build(path, runs_csv):
                 xy=(CAPTION_MEAN, 1.60), xytext=(0.86, 1.60),
                 fontsize=8, color=ORANGE, fontweight="bold", ha="right", va="center",
                 arrowprops=dict(arrowstyle="->", color=ORANGE, lw=1.2))
-    ax.text(st.mean(allv)-0.006, -0.47, f"actual mean of these 48\n{st.mean(allv):.3f} ± {st.pstdev(allv):.3f}",
+    ax.text(st.mean(allv)-0.006, -0.47, f"actual mean of these 48\n{st.mean(allv):.3f} ± {st.stdev(allv):.3f}",
             fontsize=8, color=AQUA, fontweight="bold", ha="right", va="bottom")
     ax.text(EXCL_MEAN - 0.004, -0.30, "0.987 ± 0.018  (KIV-2B variants\nexcluded, same article)",
             fontsize=7.2, color=MUTED, ha="right", va="bottom")
@@ -76,11 +76,11 @@ def build(path, runs_csv):
     fig.savefig(path, dpi=400, bbox_inches="tight", facecolor=SURFACE)
     fig.savefig(path.replace(".png",".pdf"), bbox_inches="tight", facecolor=SURFACE)
     plt.close(fig)
-    print(f"n={len(allv)}  mean={st.mean(allv):.4f}  sd={st.pstdev(allv):.4f}  outside caption band: {outside}")
+    print(f"n={len(allv)}  mean={st.mean(allv):.4f}  sd={st.stdev(allv):.4f}  outside caption band: {outside}")
 
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("--out", default="figures/fig5_caption_vs_panel.png")
-    ap.add_argument("--runs", default="runs/c0_retrieval/outputs/run3_fig6A_per_sample_recomputed.csv")
+    ap.add_argument("--runs", default="runs/figures/fig6A_per_sample_metrics.csv")
     a=ap.parse_args(); os.makedirs(os.path.dirname(a.out), exist_ok=True)
     build(a.out, a.runs); print("wrote", a.out)

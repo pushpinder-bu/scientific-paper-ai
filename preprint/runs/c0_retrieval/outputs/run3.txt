@@ -1,0 +1,145 @@
+I'll start by loading the PDF so I can work with its text persistently, then locate Figure 6A and the underlying data.
+
+
+Ran 3 commands, loaded a skill
+4 steps
+
+Loading pdf-explore skill
+loaded
+
+Scanning PDF for Figure 6 metrics pages
+19 lines of output
+
+Locating Figure 6 mentions in text
+8 lines of output
+
+Finding metric definitions and data availability
+14 lines of output
+Found the figure's source: per-sample metrics are in Additional file 1 (Tables S26/S27) and the per-sample variant calls in Additional file 3. Let me pull the supplementary files.
+
+
+Ran 8 commands
+8 steps · 2 failed
+
+Downloading BMC supplementary files
+12 lines of output
+
+Looking up PMC ID for the article
+exit 3
+
+Querying NCBI for PMC ID
+1 line of output
+
+Fetching PMC OA package locations
+urllib.error.HTTPError: HTTP Error 404: Not Found
+
+Trying PMC OA service and efetch
+4 lines of output
+
+Listing supplementary material links in PMC XML
+5 lines of output
+
+Listing authors' analysis repository contents
+64 lines of output
+
+Probing NCBI OA service endpoints
+2 lines of output
+The supplementary tables holding the per-sample data behind Figure 6A are on the publisher's static host. I need access to that domain to do the reanalysis from source data.
+
+
+Ran 4 commands, made a call
+5 steps
+
+Requesting access to Springer supplementary host
+
+Downloading supplementary files 1-3
+9 lines of output
+
+Inspecting Additional file 3 structure
+15 lines of output
+
+Locating supplementary Tables S26 and S27
+7 lines of output
+
+Extracting Tables S26-S28 text
+204 lines of output
+The text layer merges adjacent numeric columns, so I'll re-extract Table S27 with character positions to recover the column boundaries.
+
+
+Ran 8 commands
+8 steps · 1 failed
+
+Extracting character positions from supplementary table pages
+2 lines of output
+
+Tokenizing table text with coordinates
+31 lines of output
+
+Re-tokenizing with tuned thresholds
+35 lines of output
+
+Reading Table S27 header coordinates
+107 lines of output
+
+Parsing Table S27 into a dataframe
+6 lines of output
+
+Assigning KIV-2 subtype groups
+SyntaxError: invalid syntax (<kernel:21>, line 1)
+
+Assigning KIV-2 subtype groups
+3 lines of output
+
+Recomputing metrics from confusion-matrix counts
+16 lines of output
+Per-sample confusion-matrix counts parsed cleanly (TP+TN+FP+FN = 5104 for all 48 samples). Let me confirm against the figure panel itself.
+
+
+Ran 3 commands, saved artifacts
+4 steps
+
+Cropping Figure 6A panel
+1 figure · 2 lines of output
+_view_001_p012.png
+_view_001_p012.png
+
+Cropping Figure 6A plot area
+1 figure · 2 lines of output
+_view_002_p012.png
+_view_002_p012.png
+
+Building comparison table of recomputed vs published values
+11 lines of output
+
+Saving recomputed Figure 6A tables
+2 artifacts
+Reanalysis of Figure 6A — Amstler et al., Genome Medicine 2024, 16:117
+What Figure 6A is. A per-sample strip plot of four benchmark metrics for UMI-ONT-Seq variant calls in 48 1000 Genomes samples, scored against a KIV-2-specific variant truth set derived from 30× WGS, split by KIV-2 subtype content (red = contains KIV-2B and/or KIV-2C, n = 35; teal = only KIV-2A, n = 13), with group means marked by diamonds. The authors define sensitivity as true positive rate, specificity as true negative rate, precision as positive predictive value, and F1 as the harmonic mean of sensitivity and precision.
+
+What I reanalysed from. The main PDF contains no per-sample data, and Additional file 3 holds only UMI-ONT-Seq variant levels (no truth-set calls), so a full re-derivation from raw variant calls is not possible from the published materials. I instead recomputed the metrics from the raw confusion-matrix counts in Additional file 1, Table S27 (per-sample TP/TN/FP/FN for all 48 samples), which I downloaded from the publisher and re-extracted by character position — the PDF text layer merges adjacent numeric columns and cannot be read reliably as plain text.
+
+Two internal checks confirm the extraction: TP + TN + FP + FN = 5104 for every one of the 48 samples (the number of evaluated positions in amplicon PCR5104), and the 35/13 subtype split reproduces Table S25.
+
+Values obtained (mean ± SD across samples, sample SD with n−1 denominator):
+
+Group	n	Metric	My recomputation	Published (Fig. 6A / Table S26)	Range across samples
+contains KIV-2B and/or KIV-2C	35	Sensitivity	0.995 ± 0.007	0.995 ± 0.007	0.972–1.000
+Specificity	1.000 ± 0.001	1.000 ± 0.001	0.998–1.000
+Precision	0.983 ± 0.022	0.983 ± 0.022	0.915–1.000
+F1 score	0.989 ± 0.013	0.989 ± 0.013	0.949–1.000
+only KIV-2A	13	Sensitivity	0.592 ± 0.047	0.592 ± 0.047	0.504–0.700
+Specificity	1.000 ± 0.000	1.000 ± 0.000	1.000–1.000
+Precision	0.988 ± 0.009	0.988 ± 0.009	0.969–1.000
+F1 score	0.740 ± 0.037	0.740 ± 0.037	0.671–0.824
+Unweighted mean over all 48 samples, for reference: sensitivity 0.886 ± 0.183, specificity 0.9996 ± 0.0005, precision 0.984 ± 0.019, F1 0.921 ± 0.114.
+
+Verdict: reproduces exactly. All eight published summary values match my recomputation to the three decimals reported, and every one of the 48 per-sample metrics recomputed from TP/TN/FP/FN matches the per-sample value printed in Table S27 with a maximum absolute deviation of 0.000. The reported figures in the main text (sensitivity 99.5 ± 0.7%, specificity 100 ± 0.1%, precision 98.3 ± 2.2%, F1 98.9 ± 1.3% for the 35 KIV-2B/2C-containing samples, and 59.2 ± 4.7% sensitivity for the 13 KIV-2A-only samples) are internally consistent with the deposited counts.
+
+Two incidental observations:
+
+The SDs are sample standard deviations (n−1), not population SDs. This is identifiable from two values: precision in the 35-sample group gives 0.0216 → 0.022 with n−1 but 0.0213 → 0.021 with n, and sensitivity in the 13-sample group gives 0.0468 → 0.047 versus 0.0450 → 0.045. Both printed values match only the n−1 convention.
+The paper states specificity as "100 ± 0.1%" for the 35-sample group; the underlying mean is 0.99954, i.e. not exactly 1 — a rounding presentation, consistent with the quoted SD of 0.001 and with the plotted points sitting marginally below the 1.0 gridline.
+One caveat on scope: this verifies that the published metrics follow correctly from the published confusion-matrix counts and that the panel is a faithful rendering of them. It does not re-derive the counts themselves, which would require the WGS truth-set calls and the UMI-ONT-Seq VCFs; those are not in the supplementary files (the authors' analysis repository contains pipeline configs only, no data).
+
+fig6A_per_sample_recomputed.csv — all 48 samples: TP/TN/FP/FN plus the four metrics recomputed from the counts
+fig6A_summary_recomputed_vs_published.csv — side-by-side comparison of recomputed and published group means ± SD

@@ -1,0 +1,9 @@
+group,n,metric,recomputed_mean,recomputed_sd,published_mean,published_sd,min,max,match
+contains KIV-2B and/or KIV-2C,35,Sensitivity,0.995,0.007,0.995,0.007,0.972,1.0,True
+contains KIV-2B and/or KIV-2C,35,Specificity,1.0,0.001,1.0,0.001,0.998,1.0,True
+contains KIV-2B and/or KIV-2C,35,Precision,0.983,0.022,0.983,0.022,0.915,1.0,True
+contains KIV-2B and/or KIV-2C,35,F1 score,0.989,0.013,0.989,0.013,0.949,1.0,True
+only KIV-2A,13,Sensitivity,0.592,0.047,0.592,0.047,0.504,0.7,True
+only KIV-2A,13,Specificity,1.0,0.0,1.0,0.0,1.0,1.0,True
+only KIV-2A,13,Precision,0.988,0.009,0.988,0.009,0.969,1.0,True
+only KIV-2A,13,F1 score,0.74,0.037,0.74,0.037,0.671,0.824,True
