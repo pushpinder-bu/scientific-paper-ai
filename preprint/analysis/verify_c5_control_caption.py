@@ -13,10 +13,27 @@ Huang X, Qiao Y, Brady SW, et al. Novel temporal and spatial patterns of
 metastatic colonization from breast cancer rapid-autopsy tumor biopsies.
 Genome Medicine 13:170 (2021). doi:10.1186/s13073-021-00989-6
 
-Published claim, verbatim
--------------------------
-"The average number of variants was 10,648 per sample (range 9975-12,548, see
-Additional file 2: Table S2)."
+Published claims, verbatim (checked against the deposited PDF)
+--------------------------------------------------------------
+Results, "Genomic characteristics ...":
+  "The average number of variants was 10,648 per sample (range 9975-12,548,
+   see Additional file 2: Table S2)."
+
+Earlier in the same article:
+  "On average, we detected 10,648 +/- 493 (standard deviation) variants per
+   metastatic sample, 10,352 variants in BrP, and 10,121 variants in BrM
+   (Additional file 1: Fig. S2)."
+
+These two sentences do not share a denominator. The second attributes 10,648
+to METASTATIC samples and gives BrP and BrM separately, both lower. The first
+drops the qualifier and says "per sample". If Table S2 lists all samples
+including BrP and BrM, the all-sample mean must be below 10,648, and the
+published 10,648 reproduces only on the metastatic subset.
+
+This script therefore computes both and reports which denominator the
+published numbers require. That distinction is load-bearing: the control was
+chosen because its caption agrees with its data, and "agrees once you pick the
+right subset" is a weaker property than it sounds.
 
 What this script does
 ---------------------
@@ -55,7 +72,12 @@ from pathlib import Path
 
 ARTICLE = "Huang et al., Genome Medicine 13:170 (2021), doi:10.1186/s13073-021-00989-6"
 CLAIM = ("The average number of variants was 10,648 per sample "
-         "(range 9975-12,548, see Additional file 2: Table S2).")
+         "(range 9975\u201312,548, see Additional file 2: Table S2).")
+CLAIM_SECOND = ("On average, we detected 10,648 \u00b1 493 (standard deviation) "
+                "variants per metastatic sample, 10,352 variants in BrP, and "
+                "10,121 variants in BrM (Additional file 1: Fig. S2).")
+# Non-metastatic samples named in the second sentence.
+NON_METASTATIC = ("BrP", "BrM")
 
 # The three numbers the article prints. Integers, as printed.
 PUBLISHED_MEAN = 10648
@@ -162,6 +184,40 @@ def pick_column(header, rows, requested: str | None) -> int:
         f"Headers are {labels}. Re-run with --column to choose explicitly.")
 
 
+
+def pick_label_column(header, rows, value_col: int) -> int | None:
+    """Best guess at the sample-name column: the leftmost mostly-text column."""
+    for i in range(len(header)):
+        if i == value_col:
+            continue
+        vals = [str(r[i]).strip() if i < len(r) and r[i] is not None else "" for r in rows]
+        text = [v for v in vals if v and as_number(v) is None]
+        if len(text) >= max(2, len(rows) // 2):
+            return i
+    return None
+
+
+def stats(counts):
+    n = len(counts)
+    return {"n": n, "mean": sum(counts) / n, "mean_rounded": round(sum(counts) / n),
+            "min": min(counts), "max": max(counts)}
+
+
+def matches(s) -> dict:
+    return {"mean": abs(s["mean_rounded"] - PUBLISHED_MEAN) <= MEAN_TOLERANCE,
+            "min": s["min"] == PUBLISHED_MIN,
+            "max": s["max"] == PUBLISHED_MAX}
+
+
+def report(title, s, m):
+    print(f"  {title}")
+    print(f"    n = {s['n']},  mean {s['mean']:.4f} -> {s['mean_rounded']},  "
+          f"min {s['min']:g},  max {s['max']:g}")
+    verdict = "all three match" if all(m.values()) else \
+              ", ".join(f"{k} {'matches' if v else 'DIFFERS'}" for k, v in m.items())
+    print(f"    vs published ({PUBLISHED_MEAN}, {PUBLISHED_MIN}, {PUBLISHED_MAX}): {verdict}")
+    print()
+
 # ---------------------------------------------------------------- main
 
 def main() -> int:
@@ -190,47 +246,73 @@ def main() -> int:
     col = pick_column(header, rows, args.column)
     label = "" if header[col] is None else str(header[col]).strip()
 
-    counts = []
+    label_col = pick_label_column(header, rows, col)
+    if label_col is not None:
+        print(f"  label column: {str(header[label_col]).strip()!r}")
+
+    all_counts, meta_counts, excluded = [], [], []
     for r in rows:
         v = as_number(r[col]) if col < len(r) else None
-        if v is not None:
-            counts.append(v)
+        if v is None:
+            continue
+        all_counts.append(v)
+        name = ""
+        if label_col is not None and label_col < len(r) and r[label_col] is not None:
+            name = str(r[label_col]).strip()
+        if name in NON_METASTATIC:
+            excluded.append((name, v))
+        else:
+            meta_counts.append(v)
 
-    if not counts:
+    if not all_counts:
         die(f"column {label!r} holds no numeric values")
 
-    n = len(counts)
-    mean = sum(counts) / n
-    lo, hi = min(counts), max(counts)
-    mean_rounded = round(mean)
+    print()
+    s_all = stats(all_counts)
+    m_all = matches(s_all)
+    report("ALL rows in the table:", s_all, m_all)
 
-    print()
-    print(f"  samples (rows with a value): {n}")
-    print(f"  recomputed mean: {mean:.4f}  -> {mean_rounded} rounded to integer")
-    print(f"  recomputed min:  {lo:g}")
-    print(f"  recomputed max:  {hi:g}")
-    print()
-    print(f"  published mean:  {PUBLISHED_MEAN}")
-    print(f"  published min:   {PUBLISHED_MIN}")
-    print(f"  published max:   {PUBLISHED_MAX}")
-    print()
+    s_meta = m_meta = None
+    if excluded:
+        print(f"  rows excluded as non-metastatic: "
+              f"{', '.join(f'{nm} = {v:g}' for nm, v in excluded)}")
+        s_meta = stats(meta_counts)
+        m_meta = matches(s_meta)
+        report("METASTATIC rows only (BrP and BrM removed):", s_meta, m_meta)
+    else:
+        print(f"  no rows labelled {NON_METASTATIC}; the metastatic-only "
+              f"comparison could not be made from this table.")
+        print()
 
-    checks = {
-        "mean": abs(mean_rounded - PUBLISHED_MEAN) <= MEAN_TOLERANCE,
-        "min": lo == PUBLISHED_MIN,
-        "max": hi == PUBLISHED_MAX,
-    }
-    for name, ok in checks.items():
-        print(f"  {name:5s} {'MATCHES' if ok else 'DOES NOT MATCH'}")
+    all_ok = all(m_all.values())
+    meta_ok = bool(m_meta and all(m_meta.values()))
+    passed = all_ok or meta_ok
 
-    passed = all(checks.values())
-    print()
-    if passed:
-        print("PASS - the published summary follows from the deposited per-sample "
-              "values. The control's caption agrees with its data.")
+    if all_ok:
+        denominator = "all samples in Table S2"
+    elif meta_ok:
+        denominator = "metastatic samples only (BrP and BrM excluded)"
+    else:
+        denominator = None
+
+    if all_ok:
+        print("PASS - the published summary follows from every per-sample value "
+              "in the deposited table. The control's caption agrees with its data.")
+    elif meta_ok:
+        print("PASS WITH A QUALIFICATION - the published numbers reproduce only "
+              "after BrP and BrM are removed.")
+        print()
+        print("  The Results sentence says \"per sample\"; the number is the mean "
+              "over metastatic samples alone. The earlier sentence in the same "
+              "article states that qualifier explicitly. This is a denominator "
+              "left implicit, not a figure contradicted by its data, so the "
+              "control remains usable - but it MUST be reported in the write-up "
+              "of the control rather than smoothed over, and the control should "
+              "be described as 'caption reproduces on the stated subset', not "
+              "'caption agrees with its data'.")
     else:
         print("FAIL - the published summary does NOT follow from the deposited "
-              "per-sample values.")
+              "per-sample values under either denominator.")
         print()
         print("This figure was selected as the negative control precisely because "
               "its caption was believed to agree with its data. If this check "
@@ -245,17 +327,19 @@ def main() -> int:
         "script": Path(__file__).name,
         "article": ARTICLE,
         "claim_verbatim": CLAIM,
+        "claim_second_sentence": CLAIM_SECOND,
         "table": str(args.table),
         "sheet": args.sheet,
         "column_used": label,
-        "n_samples": n,
-        "recomputed": {"mean": mean, "mean_rounded": mean_rounded,
-                       "min": lo, "max": hi},
+        "label_column": (None if label_col is None else str(header[label_col]).strip()),
+        "excluded_as_non_metastatic": [{"sample": nm, "value": v} for nm, v in excluded],
+        "all_samples": {"stats": s_all, "checks": m_all},
+        "metastatic_only": (None if s_meta is None else {"stats": s_meta, "checks": m_meta}),
         "published": {"mean": PUBLISHED_MEAN, "min": PUBLISHED_MIN,
                       "max": PUBLISHED_MAX},
         "rounding_convention": "mean rounded to nearest integer; min and max compared exactly",
-        "checks": checks,
-        "result": "PASS" if passed else "FAIL",
+        "denominator_required": denominator,
+        "result": ("PASS" if all_ok else "PASS_WITH_QUALIFICATION" if meta_ok else "FAIL"),
     }
     args.record.parent.mkdir(parents=True, exist_ok=True)
     args.record.write_text(json.dumps(record, indent=2) + "\n")

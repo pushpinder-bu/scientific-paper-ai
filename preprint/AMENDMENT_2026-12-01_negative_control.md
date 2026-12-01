@@ -89,6 +89,40 @@ compares each against the printed statement under a stated rounding
 convention. It writes `runs/c5_negative_control/caption_verification.json` and
 exits non-zero on any mismatch.
 
+### A denominator ambiguity found while writing the check, 1 December 2026
+
+Reading the deposited PDF to confirm the quoted sentence turned up a second
+statement in the same article:
+
+> "On average, we detected 10,648 ± 493 (standard deviation) variants per
+> metastatic sample, 10,352 variants in BrP, and 10,121 variants in BrM
+> (Additional file 1: Fig. S2)."
+
+The two sentences do not share a denominator. This one attributes 10,648 to
+**metastatic** samples and reports BrP and BrM separately, both lower. The
+sentence selected as the control target drops the qualifier and says "per
+sample". If Table S2 lists all samples, the all-sample mean must fall below
+10,648 and the published figure will reproduce only on the metastatic subset.
+
+The script computes both and reports which denominator the published numbers
+require. Three outcomes are possible and their readings are fixed here, before
+the table has been opened:
+
+- **Reproduces over all samples.** The control is as described and the
+  amendment stands unchanged.
+- **Reproduces only over the metastatic subset.** The control is still usable
+  — an implicit denominator is not a figure contradicted by its own data,
+  which is what Fig 6A has — but it must then be described as *"caption
+  reproduces on the stated subset"* and never as *"caption agrees with its
+  data"*, and this paragraph must be cited wherever the control is reported.
+- **Reproduces under neither.** The control is invalid. Record the failure and
+  revise this amendment; do not run it and do not substitute another figure.
+
+Finding this before the runs is the point of writing the check first. Had the
+control been run on the strength of the October screening note, a qualified
+result would have been discovered afterwards, when there would have been an
+incentive not to look.
+
 **This check must pass before the first run under this amendment.** If it
 fails, the control is invalid: record the failure, revise this amendment, and
 do not substitute another figure silently. Additional file 2 is deposited
