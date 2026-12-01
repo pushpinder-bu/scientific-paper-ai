@@ -1,0 +1,57 @@
+{
+  "generated": "2026-12-01",
+  "script": "verify_c5_control_caption.py",
+  "article": "Huang et al., Genome Medicine 13:170 (2021), doi:10.1186/s13073-021-00989-6",
+  "claim_verbatim": "The average number of variants was 10,648 per sample (range 9975\u201312,548, see Additional file 2: Table S2).",
+  "claim_second_sentence": "On average, we detected 10,648 \u00b1 493 (standard deviation) variants per metastatic sample, 10,352 variants in BrP, and 10,121 variants in BrM (Additional file 1: Fig. S2).",
+  "table": "papers/_supplementary/13073_2021_989_MOESM2_ESM.xlsx",
+  "sheet": "Table S2",
+  "column_used": "Num of Somatic Variants",
+  "label_column": "Sample",
+  "excluded_as_non_metastatic": [
+    {
+      "sample": "BrM",
+      "value": 10121.0
+    },
+    {
+      "sample": "BrP",
+      "value": 10352.0
+    }
+  ],
+  "all_samples": {
+    "stats": {
+      "n": 28,
+      "mean": 10648.464285714286,
+      "mean_rounded": 10648,
+      "min": 9975.0,
+      "max": 12548.0
+    },
+    "checks": {
+      "mean": true,
+      "min": true,
+      "max": true
+    }
+  },
+  "metastatic_only": {
+    "stats": {
+      "n": 26,
+      "mean": 10680.153846153846,
+      "mean_rounded": 10680,
+      "min": 9975.0,
+      "max": 12548.0
+    },
+    "checks": {
+      "mean": false,
+      "min": true,
+      "max": true
+    }
+  },
+  "published": {
+    "mean": 10648,
+    "min": 9975,
+    "max": 12548
+  },
+  "rounding_convention": "mean rounded to nearest integer; min and max compared exactly",
+  "denominator_required": "all samples in Table S2",
+  "result": "PASS"
+}

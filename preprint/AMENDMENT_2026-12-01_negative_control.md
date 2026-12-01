@@ -123,6 +123,36 @@ control been run on the strength of the October screening note, a qualified
 result would have been discovered afterwards, when there would have been an
 incentive not to look.
 
+### Result of the check, 1 December 2026 — PASS
+
+Additional file 2 was obtained and deposited at
+`papers/_supplementary/13073_2021_989_MOESM2_ESM.xlsx`. The check was run and
+its record is `runs/c5_negative_control/caption_verification.json`.
+
+Table S2 holds 28 samples, **including BrP and BrM**. Over all 28:
+
+| | recomputed | published |
+|---|---|---|
+| mean | 10,648.46 → 10,648 | 10,648 |
+| minimum | 9,975 | 9975 |
+| maximum | 12,548 | 12,548 |
+
+All three match. **The control target sentence is exact over the full
+deposited table**, and the anticipated subset problem does not arise: the
+denominator the published numbers require is all samples, not a subset.
+
+The ambiguity turns out to sit in the *other* sentence. The metastatic-only
+mean, with BrP and BrM removed, is 10,680.15 — not 10,648. So the earlier
+sentence, *"we detected 10,648 ± 493 ... variants per metastatic sample,
+10,352 variants in BrP, and 10,121 variants in BrM"*, attributes the
+all-sample mean to the metastatic subset while naming BrP and BrM as excluded
+from it. The discrepancy is 32 variants, about 0.3%, and it is recorded here
+for completeness rather than reported as a finding: it is not the control
+target, it is not in a figure, and it has no bearing on the control's validity.
+
+**The control stands as specified**, and may be described as a figure whose
+published summary agrees with its own deposited per-sample values.
+
 **This check must pass before the first run under this amendment.** If it
 fails, the control is invalid: record the failure, revise this amendment, and
 do not substitute another figure silently. Additional file 2 is deposited

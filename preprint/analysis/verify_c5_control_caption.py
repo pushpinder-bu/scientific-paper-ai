@@ -91,9 +91,11 @@ PUBLISHED_MAX = 12548
 MEAN_TOLERANCE = 0  # integer difference permitted after rounding
 
 DEFAULT_TABLE = Path("papers/_supplementary/13073_2021_989_MOESM2_ESM.xlsx")
+DEFAULT_SHEET = "Table S2"
 RECORD_PATH = Path("runs/c5_negative_control/caption_verification.json")
 
 COLUMN_HINT = re.compile(r"variant", re.IGNORECASE)
+HEADER_HINT = re.compile(r"variant|mutation", re.IGNORECASE)
 
 
 # ---------------------------------------------------------------- loading
@@ -109,7 +111,7 @@ def load_rows(path: Path, sheet: str | None):
             rows = [r for r in csv.reader(fh, delimiter=delim)]
         if not rows:
             die(f"{path} is empty")
-        return rows[0], rows[1:]
+        return locate_header(rows)
 
     if suffix in (".xlsx", ".xlsm"):
         try:
@@ -124,9 +126,30 @@ def load_rows(path: Path, sheet: str | None):
         if not rows:
             die(f"{path} sheet {ws.title!r} is empty")
         print(f"  sheet: {ws.title!r} (of {wb.sheetnames})")
-        return rows[0], rows[1:]
+        return locate_header(rows)
 
     die(f"unsupported table format: {suffix}")
+
+
+def locate_header(rows):
+    """Skip leading title rows. Return (header, data_rows).
+
+    Supplementary sheets often carry a title line above the real header
+    (e.g. "Table S2: Number of somatic mutations"). The header is taken to be
+    the first row containing a cell that matches /variant|mutation/i AND at
+    least two populated cells; everything after it is data.
+    """
+    for i, r in enumerate(rows):
+        populated = [c for c in r if c is not None and str(c).strip()]
+        if len(populated) < 2:
+            continue
+        if any(HEADER_HINT.search(str(c)) for c in populated):
+            if i:
+                skipped = " | ".join(str(c).strip() for c in rows[0] if c is not None)
+                print(f"  skipped {i} leading row(s); first was: {skipped[:80]!r}")
+            return list(r), rows[i + 1:]
+    # Nothing matched: fall back to the first populated row.
+    return list(rows[0]), rows[1:]
 
 
 def die(msg: str) -> "NoReturn":  # type: ignore[valid-type]
@@ -225,7 +248,8 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--table", type=Path, default=DEFAULT_TABLE,
                     help=f"Additional file 2 (default: {DEFAULT_TABLE})")
-    ap.add_argument("--sheet", default=None, help="worksheet name, if not the first")
+    ap.add_argument("--sheet", default=DEFAULT_SHEET,
+                    help=f"worksheet name (default: {DEFAULT_SHEET!r})")
     ap.add_argument("--column", default=None, help="exact header of the variant-count column")
     ap.add_argument("--record", type=Path, default=RECORD_PATH,
                     help=f"where to write the deposited record (default: {RECORD_PATH})")
