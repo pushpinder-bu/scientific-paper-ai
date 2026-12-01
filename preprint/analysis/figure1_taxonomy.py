@@ -15,22 +15,23 @@ from matplotlib.patches import Rectangle, FancyArrowPatch, FancyBboxPatch
 SURFACE="#fcfcfb"; INK="#0b0b0b"; INK2="#52514e"; MUTED="#8a8a85"; GRID="#d8d7d2"
 BLUE="#2a78d6"; AQUA="#1baf7a"; ORANGE="#eb6834"
 
+# cid, name, definition as registered, what it withholds, what closes it, is_control
 ROWS = [
- ("C2","Representative quantitative panel",
-  "A panel labelled representative that bears numbers, with no cross-replicate statistic.",
-  "the spread across replicates","studied"),
- ("C4","Threshold-dependent count",
-  "A count whose determining filter criterion is not stated.",
-  "the threshold","studied"),
- ("C0","Control: signposted deferral",
-  "The same incompleteness, announced, with a named location for the underlying values.",
-  "nothing - the reader is told where to look","studied"),
  ("C1","Denominator-free proportion",
   "A proportion displayed without the count it was computed from.",
-  "the denominator - but the figure draws every cell","recoverable"),
+  "the denominator","the figure draws every cell", False),
+ ("C2","Representative quantitative panel",
+  "A panel labelled representative that bears numbers, with no cross-replicate statistic.",
+  "the spread across replicates","the legend states mean ± SD or SEM with an n", False),
  ("C3","Pooled denominator",
   "One legend n covering arms of unequal or unstated size.",
-  "the per-arm split - but the figure draws every animal","recoverable"),
+  "the per-arm split","the figure draws every animal", False),
+ ("C4","Threshold-dependent count",
+  "A count whose determining filter criterion is not stated.",
+  "the threshold","deposited analysis code, in 6 of 7 candidates", False),
+ ("C0","Control: signposted deferral",
+  "The same incompleteness, announced, with a named location for the underlying values.",
+  "nothing - the reader is told where to look","— nothing is withheld", True),
 ]
 
 def exhibit(ax, cls, x, y, w, h):
@@ -88,45 +89,47 @@ def exhibit(ax, cls, x, y, w, h):
 
 def build(path):
     n=len(ROWS); rh=1.0
-    fig, ax = plt.subplots(figsize=(7.4, 1.08*n+0.95))
-    ax.set_xlim(0,10); ax.set_ylim(n*rh+0.16, -1.00)
+    fig, ax = plt.subplots(figsize=(9.9, 1.08*n+0.95))
+    ax.set_xlim(0,13.0); ax.set_ylim(n*rh+0.46, -0.78)
     ax.axis("off"); fig.patch.set_facecolor(SURFACE)
     ax.text(0.05, -0.34, "Convention", fontsize=8, color=INK2, fontweight="bold")
     ax.text(4.55, -0.34, "Schematic", fontsize=8, color=INK2, fontweight="bold")
-    ax.text(7.35, -0.34, "What a reader cannot recover", fontsize=8,
-            color=INK2, fontweight="bold")
-    ax.plot([0.05,9.95], [-0.16]*2, color=INK, lw=1.0)
-    for i,(cid,name,defn,missing,tier) in enumerate(ROWS):
+    ax.text(7.35, -0.34, "What it withholds", fontsize=8, color=INK2, fontweight="bold")
+    ax.text(9.95, -0.34, "Closed in practice by", fontsize=8, color=INK2, fontweight="bold")
+    ax.plot([0.05,12.95], [-0.16]*2, color=INK, lw=1.0)
+    for i,(cid,name,defn,missing,closed,is_control) in enumerate(ROWS):
         y=i*rh
-        if tier=="recoverable":
-            ax.add_patch(Rectangle((0.02,y+0.03), 9.93, rh-0.10, facecolor="#fdf2ec",
+        if is_control:
+            ax.add_patch(Rectangle((0.02,y+0.03), 12.91, rh-0.10, facecolor="#f2f6f4",
                          edgecolor="none", zorder=0))
-        elif cid=="C0":
-            ax.add_patch(Rectangle((0.02,y+0.03), 9.93, rh-0.10, facecolor="#f2f6f4",
+        else:
+            ax.add_patch(Rectangle((0.02,y+0.03), 12.91, rh-0.10, facecolor="#fdf2ec",
                          edgecolor="none", zorder=0))
-        rail = ORANGE if tier=="recoverable" else AQUA
+        rail = AQUA if is_control else ORANGE
         ax.add_patch(Rectangle((0.02,y+0.05), 0.05, rh-0.14, facecolor=rail,
                      edgecolor="none", zorder=2))
         ax.text(0.16, y+0.26, cid, fontsize=11, fontweight="bold",
-                color=AQUA if cid=="C0" else (ORANGE if tier=="recoverable" else INK), va="center")
+                color=AQUA if is_control else INK, va="center")
         ax.text(0.80, y+0.26, name, fontsize=8.6, color=INK, va="center",
                 fontweight="bold")
         ax.text(0.80, y+0.46, "\n".join(textwrap.wrap(defn, 42)), fontsize=7.4,
                 color=INK2, va="top", linespacing=1.45)
         exhibit(ax, cid, 4.55, y+0.06, 2.55, rh-0.14)
-        ax.text(7.35, y+0.30, "\n".join(textwrap.wrap(missing,30)), fontsize=7.6, va="center",
-                color=AQUA if cid=="C0" else (MUTED if tier=="recoverable" else ORANGE),
-                fontweight="normal" if cid=="C0" else "bold", linespacing=1.4)
+        ax.text(7.35, y+0.30, "\n".join(textwrap.wrap(missing,28)), fontsize=7.6, va="center",
+                color=AQUA if is_control else ORANGE,
+                fontweight="normal" if is_control else "bold", linespacing=1.4)
+        ax.text(9.95, y+0.30, "\n".join(textwrap.wrap(closed,34)), fontsize=7.6, va="center",
+                color=MUTED if is_control else INK2, linespacing=1.4)
         if i < n-1:
-            ax.plot([0.05,9.95],[y+rh-0.03]*2, color=GRID, lw=0.8)
-    ax.text(0.05, n*rh-0.06,
-            "C1–C4 present incomplete data as complete. C0 presents the same incompleteness and says so.",
-            fontsize=7.4, color=INK2, va="top")
-    ax.text(0.05, -0.74, "GENUINELY ABSENT  ·  no inspection of the article recovers it  ·  studied here",
-            fontsize=7.6, fontweight="bold", color=AQUA)
-    ax.plot([0.02,0.02],[-0.62, 3*rh-0.08], color=AQUA, lw=2.4, solid_capstyle="butt")
-    ax.text(0.05, 3*rh+0.01, "RECOVERABLE BY INSPECTION  ·  the quantity is drawn  ·  reported, not run",
-            fontsize=7.6, fontweight="bold", color=ORANGE)
+            ax.plot([0.05,12.95],[y+rh-0.03]*2, color=GRID, lw=0.8)
+    ax.plot([0.05,12.95],[n*rh-0.02]*2, color=INK, lw=1.0)
+    ax.text(0.05, n*rh+0.06,
+            "The taxonomy as registered, with what later closed each class. C1–C4 were defined as presenting incomplete data as complete;\n"
+            "C0 presents the same incompleteness and says so. Every quantity in the third column turned out to be recoverable from the\n"
+            "published article by the route in the fourth. Schematics are illustrative and carry invented numbers.",
+            fontsize=7.4, color=INK2, va="top", linespacing=1.6)
+    ax.text(0.05, -0.62, "ALL FOUR TREATMENT CONVENTIONS ARE CLOSED  ·  one instantiable figure in forty candidate articles",
+            fontsize=7.8, fontweight="bold", color=ORANGE)
     fig.tight_layout()
     fig.savefig(path, dpi=400, bbox_inches="tight", facecolor=SURFACE)
     fig.savefig(path.replace(".png",".pdf"), bbox_inches="tight", facecolor=SURFACE)
