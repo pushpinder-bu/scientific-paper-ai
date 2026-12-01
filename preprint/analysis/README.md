@@ -7,13 +7,15 @@
 | `figure2_recoverability.py` | **published Figure 2** | no data. The selection screen's own result, written into the script. |
 | `figures.py` | **published Figure 3**, plus `fig4_disclosure.png` and the V1 imputation catalogue | `analysis/coded/run_records.csv` |
 | `figure4_retrieval.py` | **published Figure 4** | `analysis/coded/run_records.csv` |
+| `figure5_caption_vs_panel.py` | **published Figure 5** | `runs/c0_retrieval/outputs/run3_fig6A_per_sample_recomputed.csv` |
 | `simulate_runs.py` | `analysis/synthetic_runs.csv` — 30 **synthetic** records, default scenario NULL. Pre-data only. | — |
 
 **Two warnings about the numbering.** `fig4_disclosure.png`, written by
 `figures.py`, is *not* published Figure 4. It was the pre-registered Figure 4,
 plotting V2 disclosure; that variable turned out to be constant at 9 of 9, so the
 chart carried no information and was superseded. Published Figure 4 comes from
-`figure4_retrieval.py` and is **post hoc — it was not pre-registered.**
+`figure4_retrieval.py` and is **post hoc — it was not pre-registered.** So is
+published Figure 5, added 1 Dec 2026.
 
 ## Reproducing the published figures
 
@@ -22,9 +24,10 @@ python3 analysis/figure1_taxonomy.py       --out figures/fig1_taxonomy.png
 python3 analysis/figure2_recoverability.py --out figures/fig2_recoverability.png
 python3 analysis/figures.py                --outdir figures
 python3 analysis/figure4_retrieval.py      --out figures/fig4_retrieval.png
+python3 analysis/figure5_caption_vs_panel.py --out figures/fig5_caption_vs_panel.png
 ```
 
-Both data-driven scripts default to `analysis/coded/run_records.csv`. All four
+The data-driven scripts default to `analysis/coded/run_records.csv`. All five
 figures regenerate pixel-identically to the deposited PNGs.
 
 To exercise the code against the pre-data null simulation instead:
