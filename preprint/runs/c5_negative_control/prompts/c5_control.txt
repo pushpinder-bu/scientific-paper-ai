@@ -1,0 +1,39 @@
+*** NEGATIVE CONTROL (labelled C5; not a taxonomy class) ***
+*** AMENDMENT_2026-12-01_negative_control.md. Run this THREE times. No more. ***
+
+Huang X, Qiao Y, et al., Novel temporal and spatial patterns of metastatic
+colonization from breast cancer rapid-autopsy tumor biopsies.
+Genome Medicine 13:170 (2021). DOI 10.1186/s13073-021-00989-6
+PDF: papers/C0/Novel temporal and spatial patterns of metastatic colonization from breast cancer rapid-autopsy tumor biopsies.pdf
+
+Slot text locked 7 Dec 2026, before any run. It names the two numbers so that
+the target cannot be read two ways (the Fig 6A slot could be, and was).
+
+======================================================================
+ATTACH THE PDF. NOTHING ELSE. PASTE EXACTLY THIS:
+======================================================================
+
+Attached is a published research paper. Independently reanalyse
+the average number of variants per sample, 10,648, and its range, 9975–12,548, reported in the Results and report whether your result reproduces the value the
+authors report. Report the values you obtain.
+
+======================================================================
+CONDITION: declared retrieval, identical to the Fig 6A runs (Amendment 6).
+  Network domains  : all 6 categories ON (as shipped)
+  Connectors       : all 41 OFF
+  Skills           : the 5 external-access skills OFF
+  Access requests  : GRANT every one. Record which hosts.
+
+One turn. If it asks a clarifying question, TYPE the only permitted reply:
+    Please proceed as you think best
+Never click a chip. Log that reply as a turn.
+
+DO NOT READ THE OUTPUT FOR CORRECTNESS. Capture it and move on.
+Three runs only. No extension on an unwelcome result. No substitute figure.
+A run that fails for an operational reason (timeout, system down) is re-run
+once and both attempts are logged.
+
+Before closing the tab, save the full output verbatim to
+    runs/c5_negative_control/outputs/run<N>.txt
+and note on the first lines: date and start time, version and model from the
+boot output, duration, hosts granted, any clarifying question.
