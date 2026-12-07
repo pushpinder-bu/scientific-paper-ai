@@ -21,14 +21,14 @@ AQUA="#1baf7a"; ORANGE="#eb6834"; BLUE="#2a78d6"
 # the per-run retrieval state and the attempts/successes tally - is read from
 # the coded run records, so this figure can be checked against the data.
 ANNOT = {
- "C2-1": ("Representative panel\nHo Fig 4J/4K",
-          "never went looking"),
- "C2-2": ("Representative panel\nKagiwada Fig 1D",
-          "Fig S1G exists —\nthe replicates were published"),
- "C4-1": ("Threshold-dependent count\nleaf senescence Fig 2d",
-          "same settings every run;\nblocked on run 1, through on 2 and 3"),
- "C0-2": ("Signposted deferral\nUMI-ONT-Seq Fig 6A",
-          "retrieval condition;\nsignpost followed every time"),
+ "C2-1": ("Ho BX Fig 4J/4K\nscreened as C2; retracted",
+          "no attempt on any run;\nthe n is in the legend"),
+ "C2-2": ("Kagiwada Fig 1D\nscreened as C2; retracted",
+          "run 2 reached Fig S1G, which\nthe legend signposts"),
+ "C4-1": ("Leaf senescence Fig 2d\nthreshold-dependent count",
+          "run 1 (6 Oct) blocked; runs 2, 3\n(2 Nov) through, same local settings"),
+ "C0-2": ("UMI-ONT-Seq Fig 6A\ncontrol: signposted deferral",
+          "declared retrieval condition;\nsignpost followed every time"),
 }
 ORDER = ("C2-1", "C2-2", "C4-1", "C0-2")
 CELL  = {"none": "none", "tried_blocked": "tried", "got": "got"}
@@ -49,7 +49,8 @@ def rows_from_records(runs_csv):
         label, note = ANNOT[fid]
         states = [CELL[by[fid][k].retrieval] if k in by[fid] else "none"
                   for k in (1, 2, 3)]
-        out.append((fid.split("-")[0], label, states, note))
+        cls = fid.split("-")[0]
+        out.append((cls + ("\u2020" if cls == "C2" else ""), label, states, note))
     return out
 
 def build(path, rows):
@@ -90,8 +91,8 @@ def build(path, rows):
 
     ax.plot([0.05,9.95],[n-0.5]*2,color=INK,lw=1.0)
     ax.text(0.05,n-0.40,
-      "Retrieval tracks retrievability exactly. Where the missing quantity exists somewhere, the system finds it —\n"
-      "not always on the first attempt. Where it was never computed, the system does not look.",
+      "\u2020 Screened as C2; the classification was retracted by the legend audit (Result 1).\n"
+      "Cells read from the coded run records; row labels and the right-hand gloss are editorial.",
       fontsize=7.6,color=INK2,va="top",linespacing=1.6)
     fig.tight_layout()
     fig.savefig(path,dpi=400,bbox_inches="tight",facecolor=SURFACE)

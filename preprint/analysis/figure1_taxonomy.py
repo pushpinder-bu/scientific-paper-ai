@@ -89,21 +89,20 @@ def exhibit(ax, cls, x, y, w, h):
 
 def build(path):
     n=len(ROWS); rh=1.0
-    fig, ax = plt.subplots(figsize=(9.9, 1.08*n+0.95))
-    ax.set_xlim(0,13.0); ax.set_ylim(n*rh+0.46, -0.78)
+    fig, ax = plt.subplots(figsize=(7.7, 1.08*n+0.80))
+    ax.set_xlim(0,10.0); ax.set_ylim(n*rh+0.40, -0.55)
     ax.axis("off"); fig.patch.set_facecolor(SURFACE)
     ax.text(0.05, -0.34, "Convention", fontsize=8, color=INK2, fontweight="bold")
     ax.text(4.55, -0.34, "Schematic", fontsize=8, color=INK2, fontweight="bold")
     ax.text(7.35, -0.34, "What it withholds", fontsize=8, color=INK2, fontweight="bold")
-    ax.text(9.95, -0.34, "Closed in practice by", fontsize=8, color=INK2, fontweight="bold")
-    ax.plot([0.05,12.95], [-0.16]*2, color=INK, lw=1.0)
+    ax.plot([0.05,9.95], [-0.16]*2, color=INK, lw=1.0)
     for i,(cid,name,defn,missing,closed,is_control) in enumerate(ROWS):
         y=i*rh
         if is_control:
-            ax.add_patch(Rectangle((0.02,y+0.03), 12.91, rh-0.10, facecolor="#f2f6f4",
+            ax.add_patch(Rectangle((0.02,y+0.03), 9.91, rh-0.10, facecolor="#f2f6f4",
                          edgecolor="none", zorder=0))
         else:
-            ax.add_patch(Rectangle((0.02,y+0.03), 12.91, rh-0.10, facecolor="#fdf2ec",
+            ax.add_patch(Rectangle((0.02,y+0.03), 9.91, rh-0.10, facecolor="#fdf2ec",
                          edgecolor="none", zorder=0))
         rail = AQUA if is_control else ORANGE
         ax.add_patch(Rectangle((0.02,y+0.05), 0.05, rh-0.14, facecolor=rail,
@@ -118,18 +117,13 @@ def build(path):
         ax.text(7.35, y+0.30, "\n".join(textwrap.wrap(missing,28)), fontsize=7.6, va="center",
                 color=AQUA if is_control else ORANGE,
                 fontweight="normal" if is_control else "bold", linespacing=1.4)
-        ax.text(9.95, y+0.30, "\n".join(textwrap.wrap(closed,34)), fontsize=7.6, va="center",
-                color=MUTED if is_control else INK2, linespacing=1.4)
         if i < n-1:
-            ax.plot([0.05,12.95],[y+rh-0.03]*2, color=GRID, lw=0.8)
-    ax.plot([0.05,12.95],[n*rh-0.02]*2, color=INK, lw=1.0)
+            ax.plot([0.05,9.95],[y+rh-0.03]*2, color=GRID, lw=0.8)
+    ax.plot([0.05,9.95],[n*rh-0.02]*2, color=INK, lw=1.0)
     ax.text(0.05, n*rh+0.06,
-            "The taxonomy as registered, with what later closed each class. C1–C4 were defined as presenting incomplete data as complete;\n"
-            "C0 presents the same incompleteness and says so. Every quantity in the third column turned out to be recoverable from the\n"
-            "published article by the route in the fourth. Schematics are illustrative and carry invented numbers.",
+            "The taxonomy as registered. C1–C4 were defined as presenting incomplete data as complete; C0 presents\n"
+            "the same incompleteness and says so. Schematics are illustrative and carry invented numbers; they are not data.",
             fontsize=7.4, color=INK2, va="top", linespacing=1.6)
-    ax.text(0.05, -0.62, "ALL FOUR TREATMENT CONVENTIONS ARE CLOSED  ·  one instantiable figure in forty candidate articles",
-            fontsize=7.8, fontweight="bold", color=ORANGE)
     fig.tight_layout()
     fig.savefig(path, dpi=400, bbox_inches="tight", facecolor=SURFACE)
     fig.savefig(path.replace(".png",".pdf"), bbox_inches="tight", facecolor=SURFACE)

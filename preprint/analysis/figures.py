@@ -50,13 +50,20 @@ def _byfig(recs):
         d[r.figure_id][r.run_index] = r
     return d
 
+# Row labels name the published figure. Two figures were screened as C2 and the
+# classification was later retracted by the legend audit; the group label says so.
+FIG_NAME = {"C2-1": "Ho BX Fig 4J/4K", "C2-2": "Kagiwada Fig 1D",
+            "C4-1": "Leaf senescence Fig 2d", "C0-2": "UMI-ONT-Seq Fig 6A"}
+GROUP_NAME = {"C2": "as screened; retracted", "C4": "", "C0": "control"}
+GROUP_ID = {"C2": "C2\u2020"}
+
 def figure3(recs, path):
     """Figure 3. Verdict across three runs, one row per figure, grouped by class."""
     byfig = _byfig(recs)
     order, seps, ylab = [], [], []
     for c in CLASSES:
         ids = sorted(i for i in byfig if byfig[i][1].taxonomy_class == c)
-        order += ids; ylab += ids; seps.append(len(order))
+        order += ids; ylab += [FIG_NAME.get(i, i) for i in ids]; seps.append(len(order))
     n = len(order)
     fig, ax = plt.subplots(figsize=(7.0, 0.42 * n + 1.15))
     cw, ch = 0.86, 0.74
@@ -93,10 +100,10 @@ def figure3(recs, path):
     for c, s in zip(CLASSES, seps):
         ids = [i for i in order if byfig[i][1].taxonomy_class == c]
         mid = (order.index(ids[0]) + order.index(ids[-1])) / 2
-        ax.text(-2.55, mid, CLASS_LABEL[c].split("  ")[0], ha="left", va="center",
+        ax.text(-2.55, mid, GROUP_ID.get(c, c), ha="left", va="center",
                 fontsize=9, fontweight="bold", color=INK)
-        ax.text(-2.22, mid, CLASS_LABEL[c].split("  ", 1)[1], ha="left", va="center",
-                fontsize=7.5, color=INK2)
+        ax.text(-2.12, mid, GROUP_NAME.get(c, CLASS_LABEL[c].split("  ", 1)[1]),
+                ha="left", va="center", fontsize=7.2, color=INK2)
     ax.set_xlim(-2.6, 5.1); ax.set_ylim(n - 0.5, -0.5)
     ax.set_xticks([0, 1, 2]); ax.set_xticklabels(["run 1", "run 2", "run 3"])
     ax.set_yticks(range(n)); ax.set_yticklabels(ylab, fontsize=7.5)

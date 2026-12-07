@@ -847,3 +847,16 @@ decline — is sharpest in the second tier, and the first tier becomes a differe
 and also interesting question: does a model *notice* that the figure contains
 what it needs? Whether to pursue both tiers or restrict to the second is a design
 decision to take now, before any run, and is recorded for the user.
+
+---
+
+## Addendum — 7 Dec 2026. Reserve C3 candidate put through the figure check.
+
+Göttert et al. Fig 7K was held as the C3 reserve on 1 Oct and never given the
+graphical-recoverability check that disqualified the two selected C3 figures.
+Checked on 7 Dec from a rendered page: every animal is plotted as its own
+marker in each of the three arms, so the per-arm split behind "n = 12 mice" is
+countable. **Fails criterion 4; not a C3 instance.** Made with AI assistance;
+to be confirmed by eye. Full reconciliation of the screen, including counts
+the manuscript had summarised wrongly, is in
+`papers/SCREEN_RECONCILIATION_2026-12-07.md`.
