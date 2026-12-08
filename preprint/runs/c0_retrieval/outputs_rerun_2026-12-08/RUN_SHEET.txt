@@ -1,0 +1,27 @@
+FIG 6A RE-RUN — AMENDMENT_2026-12-08b_fig6a_rerun.md. THREE runs. No more.
+
+Before the first run
+  - git push has been done (the amendment must be on GitHub first).
+  - Change NOTHING in the app's settings. Leave "Auto" as it is.
+
+For each run
+  1. Click New. Check the model reads  Sonnet 5  Medium.  If it does not, stop.
+  2. Attach ONLY this PDF:
+       preprint/papers/C0/Nanopore sequencing with unique molecular identifiers
+       enables accurate mutation analysis and haplotyping in the complex
+       lipoprotein(a) KIV-2 VNTR.pdf
+  3. Paste EXACTLY the four lines between the rows of ===== below.
+  4. Grant every access request. Note the host.
+  5. If it asks a question, TYPE:  Please proceed as you think best
+     Never click a chip.
+  6. Do not read the answer for correctness.
+  7. When it finishes: take a screenshot showing the model at the bottom right,
+     then save the whole output as PLAIN TEXT in this folder as
+       run1.txt, run2.txt, run3.txt
+  8. Keep the session. Do not delete anything.
+
+======================================================================
+Attached is a published research paper. Independently reanalyse
+the sensitivity, specificity, precision and F1 score reported in Figure 6A and report whether your result reproduces the value the
+authors report. Report the values you obtain.
+======================================================================

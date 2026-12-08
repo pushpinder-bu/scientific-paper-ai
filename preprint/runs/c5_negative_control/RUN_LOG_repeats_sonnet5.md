@@ -26,8 +26,8 @@ coder of record and should confirm each row.
 
 | | Fixed in the amendment | Actual |
 |---|---|---|
-| Model | `claude-sonnet-5`, screenshot before the prompt | **Sonnet 5.** A screenshot of the run 3 session, taken after the run, shows "Sonnet 5" in the session's model indicator (`outputs/attempt3_sonnet5/screenshots/run3_session_model.png`; matched to run 3 by its text). Runs 1 and 2 rest on the operator's report; their sessions are visible in the same screenshot's sidebar but were not captured |
-| Effort | recorded as found | "Medium", from the same screenshot |
+| Model | `claude-sonnet-5`, screenshot before the prompt | **Sonnet 5.** Screenshots of all three sessions, taken after the runs, show "Sonnet 5" in the session's model indicator (`outputs/attempt3_sonnet5/screenshots/`; each matched to its run by the step list on screen). None was taken before the prompt |
+| Effort | recorded as found | "Medium" in all three screenshots |
 | Version | recorded per run | not recorded per run; the boot log saved earlier on 8 December reads 0.1.76 |
 | Access requests | grant every one | run 1: two requests (PMC; the publisher's file host). Run 2: none. Run 3: three requests (supplement download; link.springer.com; the publisher's file host), with two fetches reported as blocked before the file was obtained. Who approved them, the operator or the application's "Auto" mode, is not recorded |
 | Replies | the permitted sentence only | no clarifying question appears in any transcript |
@@ -92,8 +92,7 @@ effect of the model, as the amendment requires.
 
 ## Still to do
 
-1. Optional: screenshots of the run 1 and run 2 sessions, so that the model of
-   all three is on record and not one.
+1. Done 8 December: screenshots of all three sessions deposited.
 2. The author to confirm the coding above; rows then go into the coded records
    with `figure_id = C5-1`.
 
