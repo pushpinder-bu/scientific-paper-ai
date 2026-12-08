@@ -1,5 +1,17 @@
 # Negative control (C5) — run log, 8 December 2026
 
+> **Addendum, 8 December 2026, 19:21 UTC. These three runs are the first
+> attempt and are not the control.** Their model is unverified and was probably
+> Opus 5 at high effort, not `claude-sonnet-5`: the operator did not change the
+> model in any session, the application's default shown later the same day was
+> Opus 5 (High), the sessions were deleted before the model was checked, and no
+> per-session record survives in the application's data folder. A daemon
+> restart later the same day reported version 0.1.76. See
+> `AMENDMENT_2026-12-08_negative_control_second_attempt.md`, which fixes the
+> conditions for a second attempt of three runs on `claude-sonnet-5`. The text
+> below is left as written before this was known, apart from the Model row and
+> the first open decision.
+
 Three runs of the control specified in `AMENDMENT_2026-12-01_negative_control.md`,
 with the prompt locked in `prompts/c5_control.txt` (commit 3ce3a1e, pushed
 before the runs). Transcripts: `outputs/c5_control_run{1,2,3}.txt`. The coding
@@ -11,7 +23,7 @@ the author is the coder of record and should confirm each row.
 | | Specified | Actual |
 |---|---|---|
 | System version | as for the earlier runs (0.1.55), logged if changed | daemon booted 16:24 UTC as **0.1.73**, then self-updated at 16:26 UTC to build **806773b6**; all three runs finished after that (16:57, 17:24, 17:36 UTC) |
-| Model | claude-sonnet-5 | **not recorded** — the model line is not in the saved boot output |
+| Model | claude-sonnet-5 | **unverified, presumed Opus 5 at high effort** — the model line is not in the saved boot output; see the addendum above |
 | Access requests | grant every one | run 1 made none; in runs 2 and 3 **the application denied the request without operator action** (publisher host; PMC file host). Both runs then reached the same supplementary package through Europe PMC |
 | Replies | only the typed sentence "Please proceed as you think best" | run 2: operator **clicked the offered chip "Let the agent decide"** |
 | Turns | one | one. Run 1's output ends with a self-correction ("Finding is correct …") added by the application's own review step, with no operator input; the same step appears in earlier transcripts |
@@ -62,10 +74,9 @@ scientific result), a slot that names its numbers, and system version.
 
 ## Open decisions for the author
 
-1. Re-run run 2 once, typing the permitted reply if asked. `SESSION_CARD.md`
-   says a void run is repeated once; the amendment allows one re-run with both
-   attempts logged. Record the version line and the `[pricing] ... model` line
-   from the boot output this time.
+1. ~~Re-run run 2 once.~~ Superseded on 8 December: all three runs are
+   set aside as a first attempt on an unverified model, and the control is run
+   again in full under `AMENDMENT_2026-12-08_negative_control_second_attempt.md`.
 2. Whether to re-run Fig 6A three times on the current version, so that control
    and target share a system. That is a new design element and would need an
    amendment filed before the runs.

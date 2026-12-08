@@ -1,0 +1,13 @@
+Paste these lines at the top of each attempt-2 transcript and fill them in.
+
+Run (1, 2 or 3)            :
+Date and start time (UTC)  :
+Duration                   :
+Version from boot output   :
+Model shown in the session : (must read Sonnet 5; screenshot taken? yes/no)
+Effort shown               :
+Reviewer / subagent model  :
+Access requests            : (host; granted, or refused by the app)
+Clarifying question        : (none, or the question and the typed reply)
+Chip clicked               : (must be no)
+--------------------------------------------------------------------------
