@@ -1,0 +1,6 @@
+"definition of ""variant present in sample""",n_samples,mean,min,max
+purity-corrected VAF >= 0.05 (reproduces Table S2),28,10648.46,9975,12548
+purity-corrected VAF > 0.1,28,9490.79,8774,10829
+raw VAF > 0.1,28,8897.71,7951,9596
+genotype called non-reference (0/1 or 1/1),28,7881.14,7092,8626
+authors Table S2 (as reported),28,10648.46,9975,12548

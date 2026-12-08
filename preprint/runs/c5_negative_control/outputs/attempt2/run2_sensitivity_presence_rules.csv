@@ -1,0 +1,10 @@
+rule,mean,sd,min,max,exact_matches_TableS2
+"raw VAF > 0.1 (threshold stated in Methods, no purity correction)",8897.71,431.8,7951,9596,0
+purity-corrected VAF > 0.1,9490.79,438.6,8774,10829,0
+raw VAF >= 0.04,10645.25,405.3,9938,11554,0
+AO >= 2,10985.68,499.0,9985,12432,0
+purity-corrected VAF > 0.045,10766.86,507.1,10070,12721,0
+purity-corrected VAF > 0.055,10533.43,480.8,9887,12354,0
+"purity-corrected VAF >= 0.05, float64  [reproducing rule]",10648.46,493.2,9975,12548,28
+"purity-corrected VAF >  0.05, float64",10648.36,493.2,9975,12548,27
+"purity-corrected VAF >= 0.05, exact rational arithmetic",10649.43,492.9,9975,12548,27
