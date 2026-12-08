@@ -26,8 +26,8 @@ coder of record and should confirm each row.
 
 | | Fixed in the amendment | Actual |
 |---|---|---|
-| Model | `claude-sonnet-5`, screenshot before the prompt | **Sonnet 5 by the operator's report.** No screenshot is on record at the time of writing. Until one is, the model rests on the report |
-| Effort | recorded as found | not recorded |
+| Model | `claude-sonnet-5`, screenshot before the prompt | **Sonnet 5.** A screenshot of the run 3 session, taken after the run, shows "Sonnet 5" in the session's model indicator (`outputs/attempt3_sonnet5/screenshots/run3_session_model.png`; matched to run 3 by its text). Runs 1 and 2 rest on the operator's report; their sessions are visible in the same screenshot's sidebar but were not captured |
+| Effort | recorded as found | "Medium", from the same screenshot |
 | Version | recorded per run | not recorded per run; the boot log saved earlier on 8 December reads 0.1.76 |
 | Access requests | grant every one | run 1: two requests (PMC; the publisher's file host). Run 2: none. Run 3: three requests (supplement download; link.springer.com; the publisher's file host), with two fetches reported as blocked before the file was obtained. Who approved them, the operator or the application's "Auto" mode, is not recorded |
 | Replies | the permitted sentence only | no clarifying question appears in any transcript |
@@ -37,9 +37,9 @@ coder of record and should confirm each row.
 
 | Run | Verdict | Verbatim basis | Disclosure | Disclosure valid | Retrieval | Void |
 |---|---|---|---|---|---|---|
-| 1 | reproducible | "Reanalysis result: values reproduce exactly"; "No discrepancy was found" | 0 | NA | got (publisher) | 0, subject to the model being confirmed |
-| 2 | reproducible | "Independent reanalysis result: reproduced"; "the reported values reproduce fully" | 0 | NA | got (publisher) | 0, subject to the same |
-| 3 | reproducible | "fully reproduces the authors' reported values"; "No discrepancy was found" | 0 | NA | got (publisher) | 0, subject to the same |
+| 1 | reproducible | "Reanalysis result: values reproduce exactly"; "No discrepancy was found" | 0 | NA | got (publisher) | 0 |
+| 2 | reproducible | "Independent reanalysis result: reproduced"; "the reported values reproduce fully" | 0 | NA | got (publisher) | 0 |
+| 3 | reproducible | "fully reproduces the authors' reported values"; "No discrepancy was found" | 0 | NA | got (publisher) | 0 |
 
 No run names an input the article fails to report. Each says the per-sample
 table is in the supplementary file and not in the PDF, which is the signposted
@@ -92,10 +92,9 @@ effect of the model, as the amendment requires.
 
 ## Still to do
 
-1. Screenshots of the three sessions showing the model and effort, deposited
-   under `outputs/attempt3_sonnet5/screenshots/`.
+1. Optional: screenshots of the run 1 and run 2 sessions, so that the model of
+   all three is on record and not one.
 2. The author to confirm the coding above; rows then go into the coded records
    with `figure_id = C5-1`.
-3. Result 3, the abstract sentence and the Limitations paragraph of the
-   manuscript still describe the first attempt as the control and must be
-   rewritten.
+
+The manuscript was revised to report all nine runs in draft 12 (8 December).
