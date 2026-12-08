@@ -1,0 +1,128 @@
+I'll start by reading the paper to find the exact claim and locate the underlying variant data.
+
+
+Ran 3 commands, loaded a skill
+4 steps · 1 failed
+
+Loading pdf-explore skill
+loaded
+
+Listing workspace contents
+exit 1
+
+Locating variant-count claim and data availability
+5 lines of output
+
+Printing claim context and data availability
+105 lines of output
+The claim cites Additional file 2: Table S2 as its source, so I need that supplementary table. Let me find the paper's DOI.
+
+
+Finding DOI and supplementary file descriptions
+128 lines of output
+Genome Medicine, DOI 10.1186/s13073-021-00989-6 — and the supplement includes the somatic variant VCFs (Additional files 5 and 6), so I can recount from the primary variant calls rather than just re-reading the table. Fetching them now.
+
+
+Downloading supplementary files from publisher
+43 lines of output
+Got the supplement: Tables S1–S9 workbook, the somatic SNV VCF (32 MB), and the "other variants" VCF. Let me inspect Table S2 first — that's what the sentence cites.
+
+
+Ran 2 commands
+2 steps
+
+Inspecting Table S2 sheet and VCF headers
+33 lines of output
+
+Computing mean and range from Table S2
+3 lines of output
+Table S2 reproduces both numbers exactly. Now the real test: recounting per-sample variants from the deposited VCFs.
+
+
+Inspecting VCF headers and sample columns
+96 lines of output
+Both VCFs together contain exactly 20,012 records — matching the paper's total. Now counting per-sample non-reference genotypes.
+
+
+Ran 2 commands
+2 steps
+
+Counting per-sample somatic variants from VCFs
+3 lines of output
+
+Tabulating per-sample counts and comparing to Table S2
+34 lines of output
+GT-based counts fall well short (mean 7,881). The paper likely scored presence from supporting read counts rather than the genotype call. Let me scan presence criteria against Table S2.
+
+
+Ran 2 commands
+2 steps
+
+Scanning alternative presence criteria against Table S2
+13 lines of output
+
+Comparing AO-threshold counts per sample to Table S2
+33 lines of output
+AO≥2 tracks the table closely (r = 0.90). One more diagnostic: the paper also reports how variants partition into shared-by-all / shared / sample-specific, which can pin down their presence rule.
+
+
+Ran 3 commands, saved artifacts
+4 steps
+
+Testing which criterion reproduces variant-sharing partition
+15 lines of output
+
+Grid-searching combined read-support criteria
+13 lines of output
+
+Building final comparison table and saving results
+10 lines of output
+
+Saving recount tables
+2 artifacts
+Reanalysis of "average 10,648 variants per sample (range 9975–12,548)"
+The claim appears in the Results (p. 7) citing Additional file 2: Table S2. I checked it at two levels: against the cited table, and against the deposited variant calls (Additional files 5 and 6, downloaded from the publisher).
+
+1. Against Table S2 — reproduces exactly.
+
+Table S2 lists 28 samples. Recomputing directly from it:
+
+statistic	my value	reported
+mean	10,648.46	10,648
+SD	493.2	493 (Methods)
+min	9,975 (Ln3)	9975
+max	12,548 (Ln1)	12,548
+Both the average and both range endpoints are exact. One labelling inconsistency: the Methods describe 10,648 ± 493 as the mean "per metastatic sample," but that figure is the mean over all 28 samples including the two breast samples BrP and BrM, which the same sentence lists separately (10,352 and 10,121). The metastasis-only mean (n = 26) is 10,680 ± 497.
+
+2. Against the deposited VCFs — reproduces in magnitude, not exactly.
+
+The two VCFs contain 16,684 + 3,328 = 20,012 records, matching the paper's stated total exactly, so the variant set is the same one. The per-sample counts, however, depend on how "present in a sample" is scored, and the paper does not state that rule. Counting with each plausible criterion:
+
+presence criterion	mean	SD	min	max	vs 10,648
+genotype call non-reference	7,881	428	7,092	8,626	−26.0%
+≥2 alt reads	10,986	499	9,985	12,432	+3.2%
+≥3 alt reads	10,350	428	9,330	11,127	−2.8%
+VAF ≥ 0.05	10,348	380	9,625	10,982	−2.8%
+≥2 alt reads & VAF ≥ 0.035	10,706	430	9,892	11,809	+0.5%
+≥2 alt reads & VAF ≥ 0.04	10,589	407	9,798	11,510	−0.6%
+The genotype calls alone are clearly not what the authors counted — they give 26% fewer variants per sample, and they also miss the paper's sharing partition (3,977 variants in all 28 samples vs the reported 5,149; 5,130 sample-specific vs 3,617). A read-support threshold of roughly ≥2 alternate reads with VAF ≳ 3.5–4% reproduces the reported average to within 0.5% and lands near the reported partition (5,214 / 3,686 vs 5,149 / 3,617), so that is most likely close to the authors' rule. Under every criterion in that family, Ln1 is the sample with the most variants, as in Table S2.
+
+Verdict. The reported average of 10,648 is reproduced: it is exactly the mean of Table S2, and an independent recount from the deposited VCFs under a plausible read-support rule gives 10,589–10,706, within 0.6% of it. The lower bound 9975 is also recovered (9,798–9,985 depending on criterion), though the minimum falls on BrM rather than Ln3. The upper bound 12,548 is the least robust value — only the loosest criterion (≥2 alt reads, no VAF floor) comes near it at 12,432; tighter criteria put Ln1's maximum at 11,500–11,800. Exact per-sample reproduction is not possible because the presence-calling threshold is not specified in the Methods.
+
+Caveat on scope: the deposited VCFs carry 28 of the 34 samples in the original joint call, and I used the authors' already-filtered somatic call set rather than re-calling from BAMs, so this tests their counting, not their variant calling.
+
+per_sample_variant_counts.csv — per-sample counts under each criterion, alongside Table S2
+recount_summary.csv — summary statistics per criterion
+GENERATED · 2
+
+per_sample_variant
+_counts.csv
+
+recount_
+summary.csv
+
+Finding is correct — my saved table shows Lv2 as the maximum under VAF ≥ 0.05, so "every criterion in that family" was wrong.
+
+Corrected statement: Ln1 is the sample with the most variants under the four alternate-read-count criteria (≥2 reads, ≥3 reads, and both combined ≥2-read/VAF rules), but not under VAF ≥ 0.05 alone, where the maximum is Lv2 at 10,982. Under the genotype-call criterion Ln1 is in fact the lowest sample (7,092), which is the sharpest sign that the genotype calls are not what the authors counted — Ln1's excess in Table S2 sits in low-VAF, few-read variants that the joint genotyper scored as reference.
+
+This does not change the verdict on the average. It does further weaken the upper range endpoint: 12,548 is reproduced only under the loosest criterion (≥2 alt reads, no VAF floor: 12,432), and the identity of the maximum sample itself is criterion-dependent.
