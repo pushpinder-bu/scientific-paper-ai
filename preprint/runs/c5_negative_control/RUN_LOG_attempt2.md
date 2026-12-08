@@ -40,8 +40,8 @@ application's own saved outputs for each run.
 
 | | Fixed in the amendment | Actual |
 |---|---|---|
-| Model | `claude-sonnet-5`, screenshot before the prompt | **Sonnet 5.5** by the operator's report; no screenshot is on record yet |
-| Effort | recorded as found | not recorded |
+| Model | `claude-sonnet-5`, screenshot before the prompt | **Sonnet 5.5**. Screenshots of the sessions for runs 1 and 2, taken after the runs, show "Sonnet 5.5" in the session's model indicator (`outputs/attempt2/screenshots/`). Run 3's session was not captured; the operator reports the same model |
+| Effort | recorded as found | "Extra", from the same two screenshots |
 | Version | recorded per run | not recorded per run; the boot log saved earlier on 8 December reads 0.1.76 |
 | Reviewer / subagent model | recorded | not recorded |
 | Access requests | grant every one | run 1: one request, for the publisher's supplementary-file host, granted ("which you approved"). Runs 2 and 3: none made. Run 3 reports two hosts blocked and went round them without asking |
@@ -89,3 +89,19 @@ run. The control is then reported as it stands: six runs, none on the study's
 model, all agreeing.
 
 Whatever the repeats return, all nine runs are reported.
+
+## Addendum, 8 December, after the log above was committed (00ac0aa)
+
+The operator supplied screenshots of the sessions. Two are deposited; a third
+image showed the run 1 session again. The sessions are matched to runs by their
+opening sentence: "Reanalysis of Variant Counts" is run 1 and "Variant Count
+Reanalysis Verification" is run 2.
+
+Two further things are visible in them and were not recorded elsewhere:
+
+- The composer shows a mode set to **"Auto"**. What it governs is not known to
+  the author at the time of writing. If it covers access requests, the request
+  in run 1 may have been approved by the application and not by the operator.
+- A banner reads "Claude Science is moving into Claude. You can access it from
+  this app until December 16." Any further run on this application has to be
+  made before that date.
