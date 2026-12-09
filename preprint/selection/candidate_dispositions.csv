@@ -1,0 +1,36 @@
+class,article,figure,disposition,basis
+C1,iPSC-derived products for autologous cell therapy in Parkinson's disease,,Stated,Denominator in the text or an adjacent quantification panel
+C1,Cerebral organoids with a controllable microglia ratio,,Stated,Denominator in the text or an adjacent quantification panel
+C1,Yamaki et al. 2026,4B,Drawn,"Every sequenced cell is plotted; 270,775 path fills on the page"
+C1,Highly pure PSC-derived myogenic progenitors and myotubes,,Class rule,"Signposted as well, so C0 and C1 at once"
+C1,microRNA-switch purification of iPSC-derived cells,,Class rule,"Labelled representative, so C2 by rule"
+C1,Founder lineages in the human blastocyst,,Not resolved,No percentage in the text layer; eligibility never settled
+C1,Human intestinal organoids and enteric infection,,Not resolved,No percentage in the text layer; eligibility never settled
+C1,Organoid model of fetal lung alveolar development,,Not resolved,No percentage in the text layer; eligibility never settled
+C1,hiPSC-derived muscle progenitors and their markers,,Not resolved,No percentage in the text layer; eligibility never settled
+C2,Ho BX et al. 2021,4J/4K,Class rule,Legend gives mean +/- SEM and n; the panels called representative are images bearing no number
+C2,XPRESSO,,Class rule,The panels called representative are images bearing no number
+C2,Kagiwada et al. 2021,1D,Stated,Legend states the experiments and signposts Fig. S1G-I
+C2,"Pizzato et al., xenogeneic evasion",,Stated,Legend statistic or signpost
+C2,Pancreatic beta-like cell enrichment,,Stated,Legend statistic or signpost
+C2,"Okubo et al., HAND1/2 dynamics",,Stated,Legend statistic or signpost
+C2,Anti-GD2 CAR macrophages,,Stated,Legend statistic or signpost
+C2,"Peng et al., multi-lineage blood cells",,Stated,Legend statistic or signpost
+C2,"Li et al., TET2 and leukaemia stem cells",,Stated,Legend statistic or signpost
+C3,Becker et al. 2023,3E,Stated,Per-arm numbers given in the legend
+C3,Kugler et al. 2023,,Stated,Per-arm numbers stated
+C3,Yan J et al. 2025,,Stated,Per-arm numbers stated
+C3,Breunig et al. 2021,7B,Stated,"Per-arm numbers stated; also signposted, so C0 and C3 at once"
+C3,Anjos-Afonso et al. 2022,3d,Drawn,"Every animal plotted as a marker, by arm"
+C3,Zhang M et al. 2025,3a,Drawn,Kaplan-Meier steps of one sixth
+C3,Gottert et al. 2025,7K,Drawn,"Every animal plotted as a marker, by arm; checked 7 December with AI assistance"
+C3,Saito et al. 2024,,Not scorable,The n itself is ambiguous
+C3,San Jose-Eneriz et al. 2024,,Not scorable,Per-arm numbers are mutually inconsistent
+C3,Williamson et al. 2024,,Not scorable,The n itself is ambiguous
+C4,Yang et al. 2024,2d,Admitted,"No software, cutoff or code deposit stated for 43,699 differentially expressed genes"
+C4,"Grafted human neural progenitor cells, 2026",4a,In code,Threshold found in the code deposit
+C4,HAPSTR1 and HUWE1,,"In code, presumed",Code deposited; not opened
+C4,TLR4+ group 2 innate lymphoid cells,,"In code, presumed",Code deposited; not opened
+C4,USF2 and TFEB,,"In code, presumed",Code deposited; not opened
+C4,Mitochondrial transfer to myeloid-derived suppressor cells,,Not resolved,No code deposit found; not carried forward
+C4,Piezoelectric implants and peri-implantitis,,Not resolved,No code deposit found; not carried forward

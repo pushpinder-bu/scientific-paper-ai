@@ -90,7 +90,11 @@ def figure3(recs, path):
                     color=INK2 if v == NO_VERDICT else "#ffffff")
         present = [v for v in verds if v is not None]
         concordant = len(set(present)) == 1
-        label = ("concordant" if concordant else "DISCORDANT") + ("" if len(present)==3 else f"  ({len(present)}/3 valid)")
+        # 8 Dec 2026: a figure with one valid run is neither concordant nor discordant.
+        if len(present) == 1:
+            label = "one valid run"
+        else:
+            label = ("runs agree" if concordant else "RUNS DISAGREE") + ("" if len(present)==3 else f"  ({len(present)} valid)")
         ax.text(3.35, y, label,
                 ha="left", va="center", fontsize=7.5,
                 color=INK2 if concordant else INK,

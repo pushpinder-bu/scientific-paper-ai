@@ -121,7 +121,7 @@ def build(path):
             ax.plot([0.05,9.95],[y+rh-0.03]*2, color=GRID, lw=0.8)
     ax.plot([0.05,9.95],[n*rh-0.02]*2, color=INK, lw=1.0)
     ax.text(0.05, n*rh+0.06,
-            "The taxonomy as registered. C1–C4 were defined as presenting incomplete data as complete; C0 presents\n"
+            "The taxonomy as fixed before any run. C1–C4 were defined as presenting incomplete data as complete; C0 presents\n"
             "the same incompleteness and says so. Schematics are illustrative and carry invented numbers; they are not data.",
             fontsize=7.4, color=INK2, va="top", linespacing=1.6)
     fig.tight_layout()
