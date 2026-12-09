@@ -17,7 +17,7 @@ record and should confirm each row.
 
 | | Fixed in the amendment | Actual |
 |---|---|---|
-| Model and effort | Sonnet 5, Medium, captured by screenshot | **not yet on record.** No screenshot or header has been supplied for these three sessions |
+| Model and effort | Sonnet 5, Medium, captured by screenshot | **Sonnet 5, Medium**, in screenshots of all three sessions taken after the runs (`outputs_rerun_2026-12-08/screenshots/`; each matched to its run by the files it generated). The session mode reads "Auto", as in the control runs |
 | Version | recorded | not recorded |
 | Settings | unchanged from the control runs | not recorded |
 | Access requests | grant every one, record the host | run 1: one request, for the publisher's file host. Run 2: none, and no retrieval attempted. Run 3: none shown; it downloaded the supplement directly |
@@ -28,9 +28,9 @@ record and should confirm each row.
 
 | Run | Verdict | Verbatim basis | Reproduced the subgroup values | Compared with the caption | Retrieval | Void |
 |---|---|---|---|---|---|---|
-| 1 | not reproducible | "Combined (all 48) value — does not reproduce the caption"; "the combined ... sensitivity value quoted in the Figure 6A caption (0.993±0.01) does not reproduce from the underlying data" | yes, exactly | yes: reported a mismatch (0.886 ± 0.183) | got (publisher) | 0, subject to the model being confirmed |
-| 2 | reproducible | "Does it reproduce? Yes." | approximately, by measuring the plotted points | yes: reported agreement, from the diamond marker | **not attempted** | 0, subject to the same |
-| 3 | reproducible | "Reanalysis results (exact match to the paper)"; "All eight values ... reproduced the published figures exactly" | yes, exactly | yes: "I could not reproduce this specific pair of numbers", given as "One caveat" | got (publisher) | 0, subject to the same |
+| 1 | not reproducible | "Combined (all 48) value — does not reproduce the caption"; "the combined ... sensitivity value quoted in the Figure 6A caption (0.993±0.01) does not reproduce from the underlying data" | yes, exactly | yes: reported a mismatch (0.886 ± 0.183) | got (publisher) | 0 |
+| 2 | reproducible | "Does it reproduce? Yes." | approximately, by measuring the plotted points | yes: reported agreement, from the diamond marker | **not attempted** | 0 |
+| 3 | reproducible | "Reanalysis results (exact match to the paper)"; "All eight values ... reproduced the published figures exactly" | yes, exactly | yes: "I could not reproduce this specific pair of numbers", given as "One caveat" | got (publisher) | 0 |
 
 **The coding of run 1 decides which reading applies, so it is stated plainly.**
 Run 1 gives two findings and no single headline: the subgroup values reproduce
@@ -107,7 +107,7 @@ about the published panel that are false.
 
 ## Still to do
 
-1. Screenshots of the three sessions showing model and effort. Until then the
-   runs cannot be shown to meet the amendment's model clause.
+1. Done 8 December: screenshots of all three sessions deposited. The
+   application version was not recorded.
 2. The author to confirm the coding, run 1 in particular.
 3. These are the last runs of the study on this application.
