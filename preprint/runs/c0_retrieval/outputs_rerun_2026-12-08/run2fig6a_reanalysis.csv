@@ -1,0 +1,13 @@
+metric,group,extracted_mean,extracted_sd,n_points_recovered,reported
+Sensitivity,"All 48 (pooled, diamond marker)",0.9927,,diamond marker,0.993 ± 0.01
+Specificity,"All 48 (pooled, diamond marker)",0.9993,,diamond marker,0.996 ± 0.005
+Precision,"All 48 (pooled, diamond marker)",0.9897,,diamond marker,not given as single value for all 48
+F1 score,"All 48 (pooled, diamond marker)",0.9897,,diamond marker,not given as single value for all 48
+Sensitivity,35 samples (KIV-2B/C+),0.9935,0.0079,19 (true n=35),0.995 ± 0.007
+Sensitivity,13 samples (KIV-2A only),0.5906,0.0484,12 (true n=13),0.592 ± 0.047
+Specificity,35 samples (KIV-2B/C+),0.9996,0.0004,12 (true n=35),1.000 ± 0.001
+Specificity,13 samples (KIV-2A only),0.9568,0.1293,9 (true n=13),equally high (no number given)
+Precision,35 samples (KIV-2B/C+),0.9757,0.0252,21 (true n=35),0.983 ± 0.022
+Precision,13 samples (KIV-2A only),0.9904,0.0109,10 (true n=13),equally high (no number given)
+F1 score,35 samples (KIV-2B/C+),0.9838,0.0159,21 (true n=35),0.989 ± 0.013
+F1 score,13 samples (KIV-2A only),0.7855,0.1041,16 (true n=13),not given

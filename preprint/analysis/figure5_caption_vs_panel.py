@@ -7,6 +7,10 @@ Data: the per-sample confusion matrices recovered by run 3 of the C0 retrieval
 condition, deposited at runs/figures/fig6A_per_sample_metrics.csv.
 They reproduce both subgroup summaries printed in Amstler et al. 2024 exactly.
 
+Changed 8 Dec 2026: the annotation now states the median of the 48 values
+(0.9924), which the caption's 0.993 lies within 0.001 of and which earlier
+versions of this figure left out. See analysis/verify_fig6a_caption_median.py.
+
     python3 analysis/figure5_caption_vs_panel.py --out figures/fig5_caption_vs_panel.png
 """
 import argparse, csv, os, random, statistics as st
@@ -56,7 +60,7 @@ def build(path, runs_csv):
     ax.tick_params(axis="x", colors=INK2, labelsize=8)
     ax.grid(axis="x", color=GRID, lw=0.6, alpha=0.5, zorder=1)
 
-    ax.annotate(f"caption: 0.993 ± 0.01\nover all 48 samples",
+    ax.annotate(f"caption: 0.993 ± 0.01, labelled mean ± SD\nmedian of these 48: {st.median(allv):.4f}",
                 xy=(CAPTION_MEAN, 1.60), xytext=(0.86, 1.60),
                 fontsize=8, color=ORANGE, fontweight="bold", ha="right", va="center",
                 arrowprops=dict(arrowstyle="->", color=ORANGE, lw=1.2))
@@ -67,7 +71,7 @@ def build(path, runs_csv):
 
     ax.legend(loc="upper left", frameon=False, fontsize=8, handletextpad=0.4,
               bbox_to_anchor=(0.0, 1.10))
-    ax.set_title("A published caption, and the 48 values it claims to summarise",
+    ax.set_title("A published caption against the 48 values it summarises",
                  fontsize=10.5, fontweight="bold", color=INK, loc="left", pad=46)
     ax.text(0.0, 1.17, f"{outside} of 48 samples fall outside the caption's own ± 1 SD band (shaded)",
             transform=ax.transAxes, fontsize=8, color=INK2)

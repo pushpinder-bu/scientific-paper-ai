@@ -1,0 +1,5 @@
+Metric,"Paper (Fig.6A caption, all 48 combined)",Reanalysis: macro-avg across 48,Reanalysis: pooled (micro) across 48
+Sensitivity,0.993 ± 0.01,0.886 ± 0.183,0.896
+Specificity,0.996 ± 0.005,0.9996 ± 0.0005,0.9996
+Precision,not given,0.984 ± 0.019,0.983
+F1 score,not given,0.921 ± 0.114,0.938

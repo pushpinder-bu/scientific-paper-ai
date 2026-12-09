@@ -1,0 +1,30 @@
+{
+  "n_samples": 48,
+  "source": "runs/figures/fig6A_per_sample_metrics.csv",
+  "metrics": {
+    "sensitivity": {
+      "caption_value": 0.993,
+      "caption_spread": 0.01,
+      "mean": 0.886,
+      "sd": 0.1826,
+      "median": 0.9924,
+      "q1": 0.6868,
+      "q3": 1.0,
+      "pooled_micro_average": 0.8961,
+      "caption_equals_mean_to_3dp": false,
+      "caption_within_0.001_of_median": true
+    },
+    "specificity": {
+      "caption_value": 0.996,
+      "caption_spread": 0.005,
+      "mean": 0.9996,
+      "sd": 0.0005,
+      "median": 0.9998,
+      "q1": 0.9996,
+      "q3": 0.9998,
+      "pooled_micro_average": 0.9996,
+      "caption_equals_mean_to_3dp": false,
+      "caption_within_0.001_of_median": false
+    }
+  }
+}
